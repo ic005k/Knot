@@ -17,10 +17,10 @@
    <item>
     <widget class="QFrame" name="f_gps">
      <property name="frameShape">
-      <enum>QFrame::StyledPanel</enum>
+      <enum>QFrame::Shape::StyledPanel</enum>
      </property>
      <property name="frameShadow">
-      <enum>QFrame::Raised</enum>
+      <enum>QFrame::Shadow::Raised</enum>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
       <item>
@@ -42,7 +42,7 @@
            <string>Direction</string>
           </property>
           <property name="alignment">
-           <set>Qt::AlignCenter</set>
+           <set>Qt::AlignmentFlag::AlignCenter</set>
           </property>
           <property name="wordWrap">
            <bool>true</bool>
@@ -52,7 +52,7 @@
         <item>
          <spacer name="horizontalSpacer">
           <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
           <property name="sizeHint" stdset="0">
            <size>
@@ -89,10 +89,10 @@
          </size>
         </property>
         <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
+         <enum>QFrame::Shape::NoFrame</enum>
         </property>
         <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
+         <enum>QFrame::Shadow::Raised</enum>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_44">
          <property name="spacing">
@@ -131,10 +131,10 @@
          </size>
         </property>
         <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
+         <enum>QFrame::Shape::NoFrame</enum>
         </property>
         <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
+         <enum>QFrame::Shadow::Raised</enum>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_54">
          <item>
@@ -161,96 +161,7 @@
          <item>
           <widget class="QRadioButton" name="rbCycling">
            <property name="styleSheet">
-            <string notr="true">/*QRadioButton::indicator {
-    width: 25px;
-    height: 25px;
-    
-    position: relative;
-    left: 0px;
-    right: 3px;
-    top: 2px;
-    bottom:4px;
-}
-
-QRadioButton::indicator:unchecked {
-    image: url(:/res/nosel.png);
-}
-
-QRadioButton::indicator:checked {
-    image: url(:/res/sel.png);
-}*/
-
-QRadioButton {
-    /* 基础按钮样式 */
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 4px 8px;
-    margin: 2px;
-    
-    /* 文本居中，类似普通按钮 */
-    text-align: center;
-    
-    /* 隐藏默认指示器 */
-    spacing: 3;
-}
-
-
-/* 自定义矩形指示器（核心修改） */
-QRadioButton::indicator {
-    width: 3px; /* 满足需求：宽度3 */
-    height: 16px; /* 高度接近按钮（按钮总高24px - 上下各4px padding = 16px） */
-    border-radius: 0; /* 取消圆角，确保是纯矩形 */
-    background-color: #999; /* 未选中时的矩形颜色（浅灰） */
-}
-
-/* 选中状态的矩形样式（区分选中/未选中） */
-QRadioButton::indicator:checked {
-    background-color: #2196F3; /* 选中时的矩形颜色（示例：蓝色） */
-    /* 可选：选中时加细边框，增强视觉区分 */
-    /* border: 1px solid #1976D2; */
-}
-
-/* 未选中状态 - 灰暗底色（类似电灯关闭） */
-QRadioButton:unchecked {
-    background-color: #f0f0f0;
-    color: #666;
-    border-color: #ddd;
-}
-
-/* 选中状态 - 亮绿色（类似电灯开启） */
-QRadioButton:checked {
-    background-color: #7FFF00; /* 亮绿色 */
-    color: #333;
-    border-color: #66cc00;
-}
-
-/* 可选：另一种选中色（亮黄色） */
-/* QRadioButton:checked {
-    background-color: #FFFF99; 亮黄色
-    color: #333;
-    border-color: #ffcc66;
-} */
-
-/* 交互反馈 */
-QRadioButton:hover:unchecked {
-    background-color: #e8e8e8;
-    border-color: #bbb;
-}
-
-QRadioButton:pressed {
-    transform: scale(0.98);
-}
-
-/* 禁用状态 */
-QRadioButton:disabled {
-    background-color: #f5f5f5;
-    color: #aaa;
-    border-color: #eee;
-}
-
-
-
-</string>
+            <string notr="true"/>
            </property>
            <property name="text">
             <string>Ride</string>
@@ -269,77 +180,7 @@ QRadioButton:disabled {
          <item>
           <widget class="QRadioButton" name="rbHiking">
            <property name="styleSheet">
-            <string notr="true">QRadioButton {
-    /* 基础按钮样式 */
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 4px 8px;
-    margin: 2px;
-    
-    /* 文本居中，类似普通按钮 */
-    text-align: center;
-    
-    /* 隐藏默认指示器 */
-    spacing: 3;
-}
-
-
-/* 自定义矩形指示器（核心修改） */
-QRadioButton::indicator {
-    width: 3px; /* 满足需求：宽度3 */
-    height: 16px; /* 高度接近按钮（按钮总高24px - 上下各4px padding = 16px） */
-    border-radius: 0; /* 取消圆角，确保是纯矩形 */
-    background-color: #999; /* 未选中时的矩形颜色（浅灰） */
-}
-
-/* 选中状态的矩形样式（区分选中/未选中） */
-QRadioButton::indicator:checked {
-    background-color: #2196F3; /* 选中时的矩形颜色（示例：蓝色） */
-    /* 可选：选中时加细边框，增强视觉区分 */
-    /* border: 1px solid #1976D2; */
-}
-
-/* 未选中状态 - 灰暗底色（类似电灯关闭） */
-QRadioButton:unchecked {
-    background-color: #f0f0f0;
-    color: #666;
-    border-color: #ddd;
-}
-
-/* 选中状态 - 亮绿色（类似电灯开启） */
-QRadioButton:checked {
-    background-color: #7FFF00; /* 亮绿色 */
-    color: #333;
-    border-color: #66cc00;
-}
-
-/* 可选：另一种选中色（亮黄色） */
-/* QRadioButton:checked {
-    background-color: #FFFF99; 亮黄色
-    color: #333;
-    border-color: #ffcc66;
-} */
-
-/* 交互反馈 */
-QRadioButton:hover:unchecked {
-    background-color: #e8e8e8;
-    border-color: #bbb;
-}
-
-QRadioButton:pressed {
-    transform: scale(0.98);
-}
-
-/* 禁用状态 */
-QRadioButton:disabled {
-    background-color: #f5f5f5;
-    color: #aaa;
-    border-color: #eee;
-}
-
-
-
-</string>
+            <string notr="true"/>
            </property>
            <property name="text">
             <string>Hike</string>
@@ -397,10 +238,10 @@ QRadioButton:disabled {
          </size>
         </property>
         <property name="frameShape">
-         <enum>QFrame::StyledPanel</enum>
+         <enum>QFrame::Shape::StyledPanel</enum>
         </property>
         <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
+         <enum>QFrame::Shadow::Raised</enum>
         </property>
         <layout class="QHBoxLayout" name="horizontalLayout_20">
          <item>
@@ -447,7 +288,7 @@ QRadioButton:disabled {
          <string>GPS Info</string>
         </property>
         <property name="alignment">
-         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+         <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
         </property>
        </widget>
       </item>
@@ -469,10 +310,10 @@ QRadioButton:disabled {
       </size>
      </property>
      <property name="frameShape">
-      <enum>QFrame::NoFrame</enum>
+      <enum>QFrame::Shape::NoFrame</enum>
      </property>
      <property name="frameShadow">
-      <enum>QFrame::Plain</enum>
+      <enum>QFrame::Shadow::Plain</enum>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout_7">
       <property name="leftMargin">
@@ -509,7 +350,7 @@ QRadioButton:disabled {
          </size>
         </property>
         <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextOnly</enum>
+         <enum>Qt::ToolButtonStyle::ToolButtonTextOnly</enum>
         </property>
        </widget>
       </item>
@@ -561,7 +402,7 @@ QRadioButton:disabled {
          </size>
         </property>
         <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextOnly</enum>
+         <enum>Qt::ToolButtonStyle::ToolButtonTextOnly</enum>
         </property>
        </widget>
       </item>

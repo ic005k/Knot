@@ -99,8 +99,6 @@ public slots:
   void isAlarm(int index);
   void insertRecycle(QString strTime, int type, QString strText, int curIndex);
 
-  void stopPlayVoice();
-
   void setChkVoice(bool value);
 
   void on_DelAlarm();
@@ -156,8 +154,6 @@ public:
   QString getTimeStr(QString str);
 
   void NewTodo();
-  void startRecordVoice();
-  void stopRecordVoice();
 
   bool isVoice(int row);
   QString getVoiceFile(int row);
@@ -182,7 +178,6 @@ public:
   void cppRefreshTodoCardList();
   void setDataToTodoList();
 private slots:
-  void on_ShowRecordTime();
 
   void on_ShowPlayProgress();
 
@@ -222,7 +217,6 @@ private:
 
   bool isRestore = false;
   QString getNumber(QString str);
-  QTimer *tmeRecordTime;
 
   int nRecordSec = 0;
   int nMSec = 0;

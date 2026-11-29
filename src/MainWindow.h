@@ -101,23 +101,6 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
-extern MainWindow *mw_one;
-extern QSettings *iniPreferences;
-
-extern CloudBackup *m_CloudBackup;
-extern QTreeWidgetItem *parentItem;
-extern Reader *m_Reader;
-extern Method *m_Method;
-extern Notes *m_Notes;
-extern NotesList *m_NotesList;
-extern StepsOptions *m_StepsOptions;
-extern Steps *m_Steps;
-extern QTabWidget *tabData;
-extern CategoryList *m_CategoryList;
-extern ColorDialog *colorDlg;
-extern PrintPDF *m_PrintPDF;
-extern QTreeWidget *twrb, *tw;
-
 class MainWindow : public QMainWindow {
   Q_OBJECT
 
@@ -247,8 +230,6 @@ public:
   QList<QTreeWidgetItem *> findItemList;
   bool isFindTextChange = false;
   int findPos = 0;
-
-  QTimer *tmeStartRecordAudio;
 
   static void readData(QTreeWidget *);
 
@@ -410,7 +391,6 @@ public slots:
   void btnAIReportAnalysis_clicked();
 
 private slots:
-  void on_StartRecordAudio();
 
   void onAndroidBackHandle();
 

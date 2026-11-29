@@ -25,7 +25,6 @@
 #include "src/Comm/GeoAddressResolver.h"
 #include "src/Exercise/CompassWidget.h"
 #include "src/Exercise/StepHillChart.h"
-#include "src/Exercise/StepsOptions.h"
 #include "src/Exercise/WeatherFetcher.h"
 #include "src/Exercise/ui_StepsOptions.h"
 #include "src/MainWindow.h"

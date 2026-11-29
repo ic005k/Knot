@@ -167,12 +167,6 @@ MainWindow::~MainWindow() {
     m_EditRecord = nullptr;
   }
 
-  // 停止所有定时器
-  tmeStartRecordAudio->stop();
-
-  // 释放定时器
-  delete tmeStartRecordAudio;
-
   if (m_ainetMgr) {
     // 1. 中止所有未完成AI网络请求
     const QList<QNetworkReply *> replies =
@@ -916,12 +910,6 @@ void MainWindow::on_CloseProgressBar() {
   mw_one->closeProgress();
 
   mw_one->ui->btnReader->setEnabled(true);
-}
-
-void MainWindow::on_StartRecordAudio() {
-  tmeStartRecordAudio->stop();
-
-  m_Todo->startRecordVoice();
 }
 
 void MainWindow::on_cboxWebDAV_currentTextChanged(const QString &arg1) {

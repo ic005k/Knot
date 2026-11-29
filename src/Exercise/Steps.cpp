@@ -1,6 +1,6 @@
 #include "Steps.h"
-
 #include "MainWindow.h"
+#include "StepsOptions.h"
 #include "defines.h"
 #include "ui_Steps.h"
 
@@ -180,9 +180,9 @@ Steps::~Steps() {
 }
 
 void Steps::initUI() {
-  QString rbStyle = ui->rbCycling->styleSheet();
-  ui->rbHiking->setStyleSheet(rbStyle);
-  ui->rbRunning->setStyleSheet(rbStyle);
+  ui->rbCycling->setStyleSheet(radioButtonStyle);
+  ui->rbHiking->setStyleSheet(radioButtonStyle);
+  ui->rbRunning->setStyleSheet(radioButtonStyle);
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
 
   ui->rbCycling->setChecked(Reg.value("/GPS/isCycling", 1).toBool());

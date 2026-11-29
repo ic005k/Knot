@@ -26,9 +26,6 @@ Todo::Todo(QWidget *parent) : QDialog(parent), ui(new Ui::Todo) {
   QString strTar = "/data/data/com.x/files/msg.mp3";
   QFile::copy(":/res/msg.mp3", strTar);
 
-  tmeRecordTime = new QTimer(this);
-  connect(tmeRecordTime, SIGNAL(timeout()), this, SLOT(on_ShowRecordTime()));
-
   tmePlayProgress = new QTimer(this);
   connect(tmePlayProgress, SIGNAL(timeout()), this,
           SLOT(on_ShowPlayProgress()));
@@ -253,8 +250,6 @@ void Todo::closeEvent(QCloseEvent *event) {
 }
 
 void Todo::closeTodo() {
-  stopPlayVoice();
-
   if (isAndroid) {
     m_Method->openMainEntranceWindow();
   } else {
@@ -1298,14 +1293,6 @@ void Todo::addToRecycle(int index) {
 
 void Todo::NewTodo() { mw_one->ui->btnTodo->click(); }
 
-void Todo::startRecordVoice() {}
-
-void Todo::on_ShowRecordTime() {}
-
-void Todo::stopRecordVoice() {}
-
-void Todo::stopPlayVoice() {}
-
 bool Todo::isVoice(int row) {
   QString strItem = getItemTodoText(row).trimmed();
   QStringList list0 = strItem.split(" ");
@@ -1426,7 +1413,6 @@ void Todo::openTodoUI() {
 
   refreshAlarm();
   setCurrentIndex(0);
-  stopPlayVoice();
 
   mw_one->safeCloseProgress();
 

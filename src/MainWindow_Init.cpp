@@ -134,10 +134,6 @@ void MainWindow::init_Instance() {
 
 void MainWindow::init_Thread_Timer() {
 
-  tmeStartRecordAudio = new QTimer(this);
-  connect(tmeStartRecordAudio, SIGNAL(timeout()), this,
-          SLOT(on_StartRecordAudio()));
-
   myReadEBookThread = new ReadEBookThread();
   connect(myReadEBookThread, &ReadEBookThread::isDone, this,
           &MainWindow::readEBookDone);

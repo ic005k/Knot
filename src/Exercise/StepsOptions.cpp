@@ -1,6 +1,5 @@
 #include "StepsOptions.h"
-
-#include "MainWindow.h"
+#include "Steps.h"
 #include "defines.h"
 #include "ui_StepsOptions.h"
 
@@ -10,6 +9,9 @@ StepsOptions::StepsOptions(QWidget *parent)
   this->installEventFilter(this);
   m_Method->set_ToolButtonStyle(this);
   setModal(true);
+
+  ui->rbOsm->setStyleSheet(radioButtonStyle);
+  ui->rbTencent->setStyleSheet(radioButtonStyle);
 
   ui->editMapKey->setFixedHeight(100);
 
