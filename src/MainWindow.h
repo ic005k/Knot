@@ -336,6 +336,8 @@ public slots:
   void btnAIBookExplanation_clicked(const QString &selectedText);
   void btnHome_clicked();
 
+  void onAndroidBackHandle();
+
   void on_tabWidget_currentChanged(int index);
   void safeCloseProgress();
   void on_actionOneDriveBackupData();
@@ -391,8 +393,6 @@ public slots:
   void btnAIReportAnalysis_clicked();
 
 private slots:
-
-  void onAndroidBackHandle();
 
   void on_btnMenu_clicked();
 

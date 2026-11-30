@@ -277,8 +277,9 @@ void Steps::setAddressResolverConnect() {
 void Steps::keyReleaseEvent(QKeyEvent *event) { Q_UNUSED(event) }
 
 bool Steps::eventFilter(QObject *obj, QEvent *event) {
+  auto *mouseEvent = static_cast<QMouseEvent *>(event);
   if (obj == ui->lblGpsInfo && event->type() == QEvent::MouseButtonRelease) {
-    auto *mouseEvent = static_cast<QMouseEvent *>(event);
+
     if (mouseEvent->button() == Qt::LeftButton) {
       if (isGpsRun) {
         if (isAndroid) {
@@ -290,6 +291,14 @@ bool Steps::eventFilter(QObject *obj, QEvent *event) {
         }
       }
       return true; // 消费事件，不再传递
+    }
+  }
+
+  if (event->type() == QEvent::KeyRelease) {
+    QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+    if (keyEvent->key() == Qt::Key_Back) {
+      mw_one->onAndroidBackHandle();
+      return true;
     }
   }
 

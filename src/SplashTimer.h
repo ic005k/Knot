@@ -18,17 +18,13 @@
 class SplashTimer : public QSplashScreen {
   Q_OBJECT
 
- public:
+public:
   explicit SplashTimer(bool isAndroid = false, bool isDark = false,
                        int width = 600, int height = 300,
                        Qt::WindowFlags flags = Qt::WindowFlags())
-      : QSplashScreen(QPixmap(), flags),
-        m_isAndroid(isAndroid),
-        m_isDark(isDark),
-        m_width(width),
-        m_height(height),
-        m_animationTimer(nullptr),
-        m_contextValid(true) {
+      : QSplashScreen(QPixmap(), flags), m_isAndroid(isAndroid),
+        m_isDark(isDark), m_width(width), m_height(height),
+        m_animationTimer(nullptr), m_contextValid(true) {
     init();
   }
 
@@ -48,7 +44,7 @@ class SplashTimer : public QSplashScreen {
     m_contextValid = false;
   }
 
- private:
+private:
   bool m_isAndroid;
   bool m_isDark;
   int m_width;
@@ -64,7 +60,7 @@ class SplashTimer : public QSplashScreen {
   qreal m_fontSize;
   const qreal m_maxFontRatio = 0.25;
   int m_animationFrame = 0;
-  QTimer* m_animationTimer = nullptr;
+  QTimer *m_animationTimer = nullptr;
   const qreal m_androidYOffset = 10.0;
   bool m_contextValid;
 
@@ -87,7 +83,8 @@ class SplashTimer : public QSplashScreen {
     m_animationTimer = new QTimer(this);
     m_animationTimer->setInterval(100);
     connect(m_animationTimer, &QTimer::timeout, this, [this]() {
-      if (!m_contextValid) return;
+      if (!m_contextValid)
+        return;
       m_animationFrame = (m_animationFrame + 1) % 60;
       updateDisplay();
     });
@@ -99,7 +96,7 @@ class SplashTimer : public QSplashScreen {
     m_dpr = qApp->primaryScreen()->devicePixelRatio();
 
     if (m_isAndroid) {
-      QScreen* screen = QGuiApplication::primaryScreen();
+      QScreen *screen = QGuiApplication::primaryScreen();
       if (screen) {
         QRect screenGeometry = screen->geometry();
         m_targetSize = screenGeometry.size() * m_dpr;
@@ -112,7 +109,7 @@ class SplashTimer : public QSplashScreen {
 
     qreal windowMinSize = qMin(m_targetSize.width(), m_targetSize.height());
     m_fontSize = windowMinSize * m_maxFontRatio;
-    m_fontSize = qMax(m_fontSize, 40.0 * m_dpr);
+    m_fontSize = qMax(m_fontSize, 36.0 * m_dpr);
   }
 
   // ✅ 颜色严格对齐 Android 端的 styles.xml
@@ -182,7 +179,7 @@ class SplashTimer : public QSplashScreen {
     update();
   }
 
-  void drawGlowEffect(QPainter& painter, const QRect& rect) {
+  void drawGlowEffect(QPainter &painter, const QRect &rect) {
     QLinearGradient glowGradient(0, 0, 0, rect.height());
     QColor glowColor =
         m_isDark ? QColor(100, 180, 240, 15) : QColor(41, 128, 185, 20);
@@ -197,8 +194,8 @@ class SplashTimer : public QSplashScreen {
     painter.drawEllipse(QPointF(rect.center()), radiusX, radiusY);
   }
 
-  void drawTextLetter(QPainter& painter, QChar letter,
-                      const QRectF& letterRect) {
+  void drawTextLetter(QPainter &painter, QChar letter,
+                      const QRectF &letterRect) {
     QFont font;
     if (m_isAndroid) {
       font.setFamilies({"Roboto", "Arial", "Sans Serif"});
@@ -217,7 +214,7 @@ class SplashTimer : public QSplashScreen {
       opacity = 0.95 + 0.05 * std::cos(phase);
     }
 
-    QFontMetrics fm(font);
+    QFontMetricsF fm(font);
     int charWidth = fm.horizontalAdvance(letter);
     int charAscent = fm.ascent();
     int charDescent = fm.descent();
@@ -247,7 +244,7 @@ class SplashTimer : public QSplashScreen {
     painter.restore();
   }
 
-  void drawHorizontalKNOT(QPainter& painter, const QPixmap& displayPix) {
+  void drawHorizontalKNOT(QPainter &painter, const QPixmap &displayPix) {
     const QString text = "KNOT";
     int letterCount = text.length();
     QRectF canvasRect = displayPix.rect();
@@ -275,14 +272,14 @@ class SplashTimer : public QSplashScreen {
     }
   }
 
-  void drawVerticalKNOT(QPainter& painter, const QPixmap& displayPix) {
+  void drawVerticalKNOT(QPainter &painter, const QPixmap &displayPix) {
     const QString text = "KNOT";
     int letterCount = text.length();
     QRectF canvasRect = displayPix.rect();
 
     qreal letterWidth = m_fontSize * 2.5;
-    qreal letterHeight = m_fontSize * 2.0;
-    qreal spacing = letterHeight * 0.5;
+    qreal letterHeight = m_fontSize * 1.6;
+    qreal spacing = letterHeight * 0.3;
     qreal totalHeight =
         letterCount * letterHeight + (letterCount - 1) * spacing;
     qreal totalWidth = letterWidth;
@@ -305,11 +302,11 @@ class SplashTimer : public QSplashScreen {
     }
   }
 
-  void closeEvent(QCloseEvent* event) override {
+  void closeEvent(QCloseEvent *event) override {
     stopAnimation();
     m_contextValid = false;
     QSplashScreen::closeEvent(event);
   }
 };
 
-#endif  // SPLASHTIMER_H
+#endif // SPLASHTIMER_H

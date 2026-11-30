@@ -41,8 +41,6 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 // 兼容库（必须）
@@ -96,8 +94,6 @@ public class MyActivity
 
     // 本地AI模型开关全局存储，C++同步、Qt读取
     public static boolean mLocalAIModelEnabled = false;
-
-    private OnBackInvokedCallback mBackCallback;
 
     // 标记Service是否已启动（静态，跨Activity实例共享）
     private static boolean isServiceStarted = false;
@@ -376,34 +372,6 @@ public class MyActivity
                 Log.e(TAG, "初始化异常", e);
             }
         }, 500); // 延迟500ms：适配你的Qt层mw_one实例创建时间（可根据实际调整）
-
-        // 拦截手势返回回调
-        if (
-            android.os.Build.VERSION.SDK_INT >=
-            android.os.Build.VERSION_CODES.TIRAMISU
-        ) {
-            OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
-            mBackCallback = new OnBackInvokedCallback() {
-                @Override
-                public void onBackInvoked() {
-                    // 关键：不写空！让系统先处理（关闭输入法/弹窗）
-                    // 自己不消费，让给下层处理
-                    dispatchKeyEvent(
-                        new KeyEvent(
-                            KeyEvent.ACTION_DOWN,
-                            KeyEvent.KEYCODE_BACK
-                        )
-                    );
-                    dispatchKeyEvent(
-                        new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK)
-                    );
-                }
-            };
-            dispatcher.registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT, // 必须是 DEFAULT，不是 OVERLAY！
-                mBackCallback
-            );
-        }
     }
 
     // ===== 处理共享Intent的简化方法 =====
@@ -453,39 +421,6 @@ public class MyActivity
             // Auto-generated method stub
         }
     };
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            // 正确判断：是否有对话框/弹窗正在显示
-            if (
-                getWindow().peekDecorView().getWindowToken() !=
-                getWindow().peekDecorView().getApplicationWindowToken()
-            ) {
-                return super.onKeyDown(keyCode, event);
-            } else {
-                CallJavaNotify_15();
-                return true;
-            }
-        }
-        return super.onKeyDown(keyCode, event);
-    }
-
-    // 辅助方法：判断当前是否有对话框显示
-    private boolean isDialogShowing() {
-        // 获取当前Activity的顶层窗口
-        Activity activity = this;
-        if (activity == null) return false;
-
-        // 检查是否有模态对话框正在显示
-        WindowManager.LayoutParams params = activity
-            .getWindow()
-            .getAttributes();
-        return (
-            params.type ==
-            WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG
-        );
-    }
 
     @Override
     public void onBackPressed() {
@@ -626,7 +561,7 @@ public class MyActivity
             sAppContext = null;
         }
 
-        // 新增：重置配置变更标记（避免后续复用实例时状态异常）
+        // 重置配置变更标记（避免后续复用实例时状态异常）
         isConfigChangeRecreate = false;
 
         super.onDestroy();
@@ -1107,8 +1042,10 @@ public class MyActivity
         }
 
         /** 保存文件filename为文件名，filecontent为存入的文件内容 例:configureActivity.saveFiletoSD("text.ini",""); */
-        public void saveFile(String filename, Properties properties)
-            throws Exception {
+        public void saveFile(
+            String filename,
+            Properties properties
+        ) throws Exception {
             // 设置Context.MODE_PRIVATE表示每次调用该方法会覆盖原来的文件数据
             FileOutputStream fileOutputStream; // = context.openFileOutput(filename, Context.MODE_PRIVATE);
             File file = new File(filename);
