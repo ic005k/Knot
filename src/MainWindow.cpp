@@ -686,14 +686,14 @@ bool MainWindow::eventFilter(QObject *watch, QEvent *evn) {
   if (loading)
     return QWidget::eventFilter(watch, evn);
 
-  if (evn->type() == QEvent::KeyPress) {
+  /*if (evn->type() == QEvent::KeyPress) {
     QKeyEvent *key = static_cast<QKeyEvent *>(evn);
     if (key->key() == Qt::Key_Back) {
       onAndroidBackHandle();
 
       return true;
     }
-  }
+  }*/
 
   return QWidget::eventFilter(watch, evn);
 }

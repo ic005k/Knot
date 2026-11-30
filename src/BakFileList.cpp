@@ -31,13 +31,13 @@ void BakFileList::closeEvent(QCloseEvent *event) { Q_UNUSED(event); }
 
 bool BakFileList::eventFilter(QObject *watch, QEvent *evn) {
   QMouseEvent *event = static_cast<QMouseEvent *>(evn);
-  if (evn->type() == QEvent::KeyRelease) {
+  /*if (evn->type() == QEvent::KeyRelease) {
     QKeyEvent *keyEvent = static_cast<QKeyEvent *>(evn);
     if (keyEvent->key() == Qt::Key_Back) {
       mw_one->onAndroidBackHandle();
       return true;
     }
-  }
+  }*/
 
   return QWidget::eventFilter(watch, evn);
 }

@@ -94,9 +94,9 @@ static void JavaNotify_14() {
 static void JavaNotify_15() {
   qDebug() << "C++ JavaNotify_15";
 
-  // if (mw_one != nullptr) {
-  //   mw_one->emitAndroidBackSignal();
-  // }
+  if (mw_one != nullptr) {
+    mw_one->emitAndroidBackSignal();
+  }
 }
 
 static void JavaNotify_16() {

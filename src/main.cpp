@@ -226,7 +226,10 @@ int main(int argc, char *argv[]) {
   g_currentIsDark =
       (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
   isDark = g_currentIsDark;
-  SplashTimer *splash = new SplashTimer(isAndroid, isDark, 200, 90);
+
+  SplashTimer *splash;
+
+  splash = new SplashTimer(isAndroid, isDark, 200, 90);
   splash->show();
 
   // 设置应用程序标识（为QML里面使用Settings做准备）
@@ -372,6 +375,7 @@ int main(int argc, char *argv[]) {
     qDebug() << "整体启动总耗时：" << strStartTotalTime << "秒";
 
     // ========== 堆对象的安全停止+释放 ==========
+
     if (splash) {
       splash->stopAnimation(); // 停止动画
       splash->close();         // 关闭窗口

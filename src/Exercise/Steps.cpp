@@ -294,13 +294,13 @@ bool Steps::eventFilter(QObject *obj, QEvent *event) {
     }
   }
 
-  if (event->type() == QEvent::KeyRelease) {
+  /*if (event->type() == QEvent::KeyRelease) {
     QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
     if (keyEvent->key() == Qt::Key_Back) {
       mw_one->onAndroidBackHandle();
       return true;
     }
-  }
+  }*/
 
   return QWidget::eventFilter(obj, event);
 }
@@ -452,6 +452,7 @@ void Steps::openStepsUI() {
 
   this->setGeometry(mw_one->geometry().x(), mw_one->geometry().y(),
                     mw_one->geometry().width(), mw_one->geometry().height());
+
   show();
 }
 
