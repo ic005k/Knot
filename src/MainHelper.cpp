@@ -17,8 +17,6 @@ void MainHelper::selectTab() {
   isSelectTab = true;
 }
 
-void MainHelper::clickBtnChart() {}
-
 void MainHelper::restoreTabRecycleFile(const QString &tabName,
                                        const QString &tabFilePath) {
   int count = mw_one->ui->tabWidget->tabBar()->count();
