@@ -142,6 +142,11 @@ bool NotesList::eventFilter(QObject *watch, QEvent *evn) {
     if (keyEvent->key() == Qt::Key_Return) {
       return true;
     }
+
+    if (keyEvent->key() == Qt::Key_Delete) {
+      delNoteItem();
+      return true;
+    }
   }
 
   return QWidget::eventFilter(watch, evn);
@@ -1008,33 +1013,7 @@ void NotesList::on_btnNoteMenu_clicked() {
   QAction *actDelete = menu->addAction(tr("Delete"));
   connect(actDelete, &QAction::triggered, this, [this]() {
     // TODO: Delete
-    int idx = getNoteListOrgIndex();
-    if (idx == -1)
-      return;
-
-    QString title = listNoteEntry.at(idx);
-
-    QMessageBox msgBox(this);
-    msgBox.setIcon(QMessageBox::Question);
-    msgBox.setWindowTitle(tr("Move to Trash"));
-    msgBox.setText(
-        tr("Are you sure you want to move the following note to trash?"));
-    msgBox.setInformativeText(
-        QStringLiteral("<b>%1</b>").arg(title.toHtmlEscaped()));
-
-    QPushButton *trashBtn =
-        msgBox.addButton(tr("Move to Trash"), QMessageBox::AcceptRole);
-    QPushButton *cancelBtn =
-        msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
-
-    msgBox.setDefaultButton(cancelBtn);
-    msgBox.setEscapeButton(cancelBtn);
-
-    msgBox.exec();
-
-    if (msgBox.clickedButton() == trashBtn) {
-      delNote(idx);
-    }
+    delNoteItem();
   });
 
   menu->addSeparator();
@@ -1285,5 +1264,35 @@ void NotesList::on_listNotes_clicked(const QModelIndex &index) {
     currentMDFile = MyAllNotes.at(originalRow);
     noteTitle = listNoteEntry.at(originalRow);
     qInfo() << "当前笔记:" << noteTitle << currentMDFile;
+  }
+}
+
+void NotesList::delNoteItem() {
+  int idx = getNoteListOrgIndex();
+  if (idx == -1)
+    return;
+
+  QString title = listNoteEntry.at(idx);
+
+  QMessageBox msgBox(this);
+  msgBox.setIcon(QMessageBox::Question);
+  msgBox.setWindowTitle(tr("Move to Trash"));
+  msgBox.setText(
+      tr("Are you sure you want to move the following note to trash?"));
+  msgBox.setInformativeText(
+      QStringLiteral("<b>%1</b>").arg(title.toHtmlEscaped()));
+
+  QPushButton *trashBtn =
+      msgBox.addButton(tr("Move to Trash"), QMessageBox::AcceptRole);
+  QPushButton *cancelBtn =
+      msgBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
+
+  msgBox.setDefaultButton(cancelBtn);
+  msgBox.setEscapeButton(cancelBtn);
+
+  msgBox.exec();
+
+  if (msgBox.clickedButton() == trashBtn) {
+    delNote(idx);
   }
 }

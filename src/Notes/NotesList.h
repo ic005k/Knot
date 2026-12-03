@@ -427,6 +427,7 @@ private:
   void popupAndroidNoteLinkList(QVector<SearchResult> adaptedResults);
   int calcNoteIndexInsideBook(QTreeWidgetItem *bookItem,
                               QTreeWidgetItem *targetNote);
+  void delNoteItem();
 };
 
 class SearchMapper {
