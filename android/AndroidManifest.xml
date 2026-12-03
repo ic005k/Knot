@@ -139,6 +139,7 @@
             android:exported="true"
             android:label="Knot"
             android:launchMode="singleTop"
+            android:clearTaskOnLaunch="false"
             android:screenOrientation="portrait"
             android:theme="@style/TransparentSplashTheme"
             android:windowSoftInputMode="stateUnspecified"

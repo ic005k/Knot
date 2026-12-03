@@ -316,10 +316,10 @@ public class MyActivity
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 原有配置变更标记逻辑保留
-        if (savedInstanceState != null) {
-            isConfigChangeRecreate = true;
-            Log.d(TAG, "检测到配置变更导致的Activity重构，跳过非必要初始化");
+        // 兜底：如果当前实例不是 Task 的根节点，直接关闭，让系统复用已有 Task
+        if (!isTaskRoot()) {
+            finish();
+            return;
         }
 
         // 轻量初始化（必须同步执行，确保JNI环境基础就绪）
