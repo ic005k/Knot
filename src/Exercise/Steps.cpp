@@ -453,6 +453,18 @@ void Steps::openStepsUI() {
   this->setGeometry(mw_one->geometry().x(), mw_one->geometry().y(),
                     mw_one->geometry().width(), mw_one->geometry().height());
 
+  /*
+  // 主动刷新一次天气（用已知位置 or 上次位置）
+  auto *wf = WeatherFetcher::instance();
+  // 1) 先立即把上次结果刷出来（无缓存则自动跳过）
+  wf->replayLastKnown();
+  // 2) 再尝试一次新请求（内部 60s 节流 + inFlight 保护）
+  if (latitude >= -90 && latitude <= 90 && longitude >= -180 &&
+      longitude <= 180) {
+    wf->fetchWeather(latitude, longitude);
+  }
+*/
+
   show();
 }
 
@@ -1190,7 +1202,7 @@ void Steps::updateGetGpsData() {
       }
 
       // Weather
-      int ti_w = 1800; // 30分钟=1800秒
+      int ti_w = 600; // 10分钟=600秒
       if (isGpsTest)
         ti_w = 16;
       if (m_lastFetchWeatherTime.secsTo(currentTime) >= ti_w) {

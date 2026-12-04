@@ -1,6 +1,7 @@
 #ifndef WEATHERFETCHER_H
 #define WEATHERFETCHER_H
 
+#include <QDateTime>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMutex>
@@ -14,59 +15,72 @@
 
 class WeatherFetcher : public QObject {
   Q_OBJECT
- public:
-  // 天气状况枚举
+public:
   enum WeatherCondition {
-    Clear,         // 晴
-    PartlyCloudy,  // 多云
-    Cloudy,        // 阴
-    Fog,           // 雾
-    Rain,          // 雨
-    Snow,          // 雪
-    Shower,        // 阵雨
-    Thunderstorm,  // 雷暴
-    Unknown        // 未知
+    Clear,
+    PartlyCloudy,
+    Cloudy,
+    Fog,
+    Rain,
+    Snow,
+    Shower,
+    Thunderstorm,
+    Unknown
   };
   Q_ENUM(WeatherCondition)
 
-  // 单例入口
-  static WeatherFetcher* instance();
+  static WeatherFetcher *instance();
+
+  // 进程退出前调用；内部 shutdown + quit + wait + delete 全部走完
+  static void destroyInstance();
 
   Q_INVOKABLE void shutdown();
 
-  QThread* workerThread() const { return m_workerThread; }
+  QThread *workerThread() const { return m_workerThread; }
 
-  // 核心方法：使用经纬度获取天气信息（线程安全）
   Q_INVOKABLE void fetchWeather(double latitude, double longitude);
 
-  // 静态转换工具方法
+  // 若已有缓存，立刻 emit 一次 weatherUpdated(3
+  // 参)，用于"打开界面先显示上次结果"
+  Q_INVOKABLE void replayLastKnown();
+
+  Q_INVOKABLE void setMinIntervalSec(int sec) { m_minIntervalSec = sec; }
+
   static WeatherCondition weatherCodeToCondition(int code);
   static QString conditionToChinese(WeatherCondition condition);
   static QString conditionToEnglish(WeatherCondition condition);
   static QString conditionToUnicode(WeatherCondition condition);
   static QString conditionToUnicode_test(WeatherCondition condition);
 
- signals:
+signals:
   void weatherUpdated(double apparentTemperature, int weatherCode);
   void weatherUpdated(double apparentTemperature, int weatherCode,
-                      const QString& weatherDesc);
-  void errorOccurred(const QString& errorMessage);
+                      const QString &weatherDesc);
+  void errorOccurred(const QString &errorMessage);
 
- private slots:
-  void onReplyFinished(QNetworkReply* reply);
+private slots:
+  void onReplyFinished(QNetworkReply *reply);
 
- private:
-  // 私有化构造，禁止拷贝赋值
-  explicit WeatherFetcher(QObject* parent = nullptr);
-  WeatherFetcher(const WeatherFetcher&) = delete;
-  WeatherFetcher& operator=(const WeatherFetcher&) = delete;
+private:
+  explicit WeatherFetcher(QObject *parent = nullptr);
+  WeatherFetcher(const WeatherFetcher &) = delete;
+  WeatherFetcher &operator=(const WeatherFetcher &) = delete;
 
-  // 延迟初始化网络管理器
   void initNetworkManager();
 
-  QNetworkAccessManager* m_networkManager;
+  QNetworkAccessManager *m_networkManager = nullptr;
+  QThread *m_workerThread = nullptr;
 
-  QThread* m_workerThread = nullptr;
+  // ★ 节流 + 并发保护（之前缺失的成员）
+  QDateTime m_lastRequestTime;
+  int m_minIntervalSec = 60;
+  bool m_inFlight = false;
+
+  // ★ 上次成功结果缓存
+  bool m_hasLastGood = false;
+  double m_lastGoodTemp = 0.0;
+  int m_lastGoodCode = -1;
+  QString m_lastGoodDesc;
 };
 
-#endif  // WEATHERFETCHER_H
+#endif // WEATHERFETCHER_H
