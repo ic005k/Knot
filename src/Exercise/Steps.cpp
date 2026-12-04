@@ -1142,6 +1142,7 @@ void Steps::updateGetGpsData() {
 
   strGpsInfo = tr("Current Distance") + " : " + str1 + "\n" +
                tr("Exercise Duration") + " : " + str2 + "\n" + strDurationTime +
+               "\n" + strCurrentTemp +
                "\nLon.-Lat.: " + QString::number(longitude) + " - " +
                QString::number(latitude) + "\n" + strGpsStatus + "\n" +
                tr("Total Distance") + " : " + strTotalDistance;
