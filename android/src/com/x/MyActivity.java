@@ -1268,6 +1268,17 @@ public class MyActivity
     }
 
     // =========================================================================================
+    public void openBackupList(ArrayList<String> backupFiles) {
+        runOnUiThread(() -> {
+            Intent intent = new Intent(this, BackupListActivity.class);
+            intent.putStringArrayListExtra(
+                BackupListActivity.EXTRA_FILES,
+                backupFiles
+            );
+            intent.putExtra(BackupListActivity.EXTRA_IS_DARK, isDark);
+            startActivity(intent);
+        });
+    }
 
     public void openNoteEditor() {
         Intent i = new Intent(getMyAppContext(), NoteEditor.class);

@@ -35,17 +35,19 @@ QString Method::getTempSwapStr() {
 #endif
 }
 
-void Method::setTempSwapStr(const QString& str) {
+void Method::setTempSwapStr(const QString &str) {
   Q_UNUSED(str);
 
 #ifdef Q_OS_ANDROID
-  auto* androidApp =
+  auto *androidApp =
       QCoreApplication::instance()
           ->nativeInterface<QNativeInterface::QAndroidApplication>();
-  if (!androidApp) return;
+  if (!androidApp)
+    return;
 
   QJniObject activity = QJniObject(androidApp->context());
-  if (!activity.isValid()) return;
+  if (!activity.isValid())
+    return;
 
   // 将QString转为JNI字符串对象
   QJniObject jStr = QJniObject::fromString(str);
@@ -65,7 +67,7 @@ void Method::openMainEntranceWindow() {
 
   for (int i = 0; i < tabData->count(); i++) {
     QString tabText = tabData->tabText(i);
-    QTreeWidget* tw = mw_one->get_tw(i);
+    QTreeWidget *tw = mw_one->get_tw(i);
     int isFlagToday = m_Method->getFlagToday(tw);
     list1.append(tabText + "|==|" + QString::number(isFlagToday));
   }
@@ -76,7 +78,7 @@ void Method::openMainEntranceWindow() {
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   QJniObject jArrayList("java/util/ArrayList", "()V");
 
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }
@@ -97,7 +99,8 @@ float Method::getSystemFontScale() {
 #ifdef Q_OS_ANDROID
 
   QJniObject ctx = QNativeInterface::QAndroidApplication::context();
-  if (!ctx.isValid()) return 1.0f;
+  if (!ctx.isValid())
+    return 1.0f;
 
   jfloat scale = QJniObject::callStaticMethod<jfloat>(
       "com/x/MyActivity", "getSystemFontScale", "(Landroid/content/Context;)F",
@@ -132,7 +135,7 @@ void Method::refreshMainEntranceCards() {
   QStringList list1;
   for (int i = 0; i < tabData->count(); i++) {
     QString tabText = tabData->tabText(i);
-    QTreeWidget* tw = mw_one->get_tw(i);
+    QTreeWidget *tw = mw_one->get_tw(i);
     int isFlagToday = m_Method->getFlagToday(tw);
     list1.append(tabText + "|==|" + QString::number(isFlagToday));
   }
@@ -142,7 +145,7 @@ void Method::refreshMainEntranceCards() {
 
   // 2. 构造 Java ArrayList<String>
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     // jArrayList.callMethod<bool>("add", "(Ljava/lang/Object;)Z",
     // jItem.object());
@@ -182,7 +185,7 @@ void Method::openMyEventWindow() {
 
   QJniObject jArrayList("java/util/ArrayList", "()V");
 
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     // jArrayList.callMethod<bool>("add", "(Ljava/lang/Object;)Z",
     // jItem.object());
@@ -204,7 +207,7 @@ void Method::refreshMainDate() {
 
   // 2. 构造 Java ArrayList<String>
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     // jArrayList.callMethod<bool>("add", "(Ljava/lang/Object;)Z",
     // jItem.object());
@@ -234,7 +237,7 @@ void Method::refreshMainDateDetail() {
   QStringList list1 = mw_one->listMainDateDetail;
 
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     // jArrayList.callMethod<bool>("add", "(Ljava/lang/Object;)Z",
     // jItem.object());
@@ -260,7 +263,7 @@ void Method::openTabRecycleBinActivity(QStringList list) {
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   QJniObject jArrayList("java/util/ArrayList", "()V");
 
-  for (const QString& item : list) {
+  for (const QString &item : list) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }
@@ -276,7 +279,7 @@ void Method::openActivity(QString callJavaName, QStringList list) {
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   QJniObject jArrayList("java/util/ArrayList", "()V");
 
-  for (const QString& item : list) {
+  for (const QString &item : list) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }
@@ -293,7 +296,7 @@ void Method::refreshJavaData(QString callJavaName, QString className,
 #ifdef Q_OS_ANDROID
 
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list) {
+  for (const QString &item : list) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }
@@ -320,7 +323,7 @@ void Method::refreshJavaData(QString mInstance, QString callJavaName,
 #ifdef Q_OS_ANDROID
 
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list) {
+  for (const QString &item : list) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }
@@ -366,7 +369,7 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
 
 // 重载：传入单个 QString
 void Method::execJavaFunc(QString mInstance, QString callJavaName,
-                          QString className, const QString& arg) {
+                          QString className, const QString &arg) {
 #ifdef Q_OS_ANDROID
   QString c1, c2;
   c1 = "com/x/" + className;
@@ -419,7 +422,7 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
 
 // 重载：传入 QStringList
 void Method::execJavaFunc(QString mInstance, QString callJavaName,
-                          QString className, const QStringList& arg) {
+                          QString className, const QStringList &arg) {
 #ifdef Q_OS_ANDROID
   QString c1, c2;
   c1 = "com/x/" + className;
@@ -429,7 +432,7 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
       c2.toUtf8().constData());
   if (instance.isValid()) {
     QJniObject jArrayList("java/util/ArrayList", "()V");
-    for (const auto& s : arg) {
+    for (const auto &s : arg) {
       jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z",
                                   QJniObject::fromString(s).object());
     }
@@ -455,7 +458,8 @@ QString Method::getJavaFunc(QString mInstance, QString callJavaName,
     //     callJavaName.toUtf8().constData(), "()Ljava/lang/String;");
     QJniObject retObj = instance.callObjectMethod(
         callJavaName.toUtf8().constData(), "()Ljava/lang/String;");
-    if (retObj.isValid()) return retObj.toString();
+    if (retObj.isValid())
+      return retObj.toString();
   }
 #endif
   qInfo() << mInstance << callJavaName << className;
@@ -541,7 +545,8 @@ QStringList Method::getJavaFuncStringList(QString mInstance,
     //     callJavaName.toUtf8().constData(), "()Ljava/util/ArrayList;");
     QJniObject jList = instance.callObjectMethod(
         callJavaName.toUtf8().constData(), "()Ljava/util/ArrayList;");
-    if (!jList.isValid()) return {};
+    if (!jList.isValid())
+      return {};
 
     // int size = jList.callMethod<int>("size", "()I");
     int size = static_cast<int>(jList.callMethod<jint>("size", "()I"));
@@ -552,11 +557,30 @@ QStringList Method::getJavaFuncStringList(QString mInstance,
       //     jList.callMethod<QJniObject>("get", "(I)Ljava/lang/Object;", i);
       QJniObject elem =
           jList.callObjectMethod("get", "(I)Ljava/lang/Object;", i);
-      if (elem.isValid()) res << elem.toString();
+      if (elem.isValid())
+        res << elem.toString();
     }
     return res;
   }
 #endif
   qInfo() << mInstance << callJavaName << className;
   return {};
+}
+
+void Method::openBackupList(QStringList list1) {
+#ifdef Q_OS_ANDROID
+
+  QJniObject activity = QNativeInterface::QAndroidApplication::context();
+
+  QJniObject jArrayList("java/util/ArrayList", "()V");
+
+  for (const QString &item : list1) {
+    QJniObject jItem = QJniObject::fromString(item);
+    bool ok = static_cast<bool>(jArrayList.callMethod<jboolean>(
+        "add", "(Ljava/lang/Object;)Z", jItem.object()));
+  }
+
+  activity.callMethod<void>("openBackupList", "(Ljava/util/ArrayList;)V",
+                            jArrayList.object());
+#endif
 }

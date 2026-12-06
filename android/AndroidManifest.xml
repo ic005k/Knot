@@ -316,6 +316,12 @@
         />
 
         <activity
+            android:name="com.x.BackupListActivity"
+            android:exported="false"
+        />
+
+
+        <activity
             android:name="com.x.MapActivity"
             android:label="Knot"
             android:launchMode="standard"

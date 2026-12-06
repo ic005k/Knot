@@ -82,8 +82,6 @@ void MainWindow::delTab() {
   saveTab();
 }
 
-void MainWindow::on_actionBakFileList() { m_BakFileList->loadBakFile(); }
-
 void MainWindow::on_actionOneDriveBackupData() {
   mw_one->ui->frameMain->hide();
 
@@ -169,7 +167,7 @@ void MainWindow::init_Menu(QMenu *mainMenu) {
   connect(actOneDrive, &QAction::triggered, mw_one,
           &MainWindow::on_actionOneDriveBackupData);
   connect(actBakFileList, &QAction::triggered, mw_one,
-          &MainWindow::on_actionBakFileList);
+          &MainWindow::on_BakFileList);
   connect(actAbout, &QAction::triggered, mw_one, &MainWindow::on_actionAbout);
 
   mainMenu->addAction(actPreferences);
@@ -179,3 +177,5 @@ void MainWindow::init_Menu(QMenu *mainMenu) {
 
   mainMenu->setStyleSheet(m_Method->qssMenu);
 }
+
+void MainWindow::on_BakFileList() { m_BakFileList->loadBakFile(); }

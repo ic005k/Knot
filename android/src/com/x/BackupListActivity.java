@@ -1,0 +1,193 @@
+package com.x;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BackupListActivity extends Activity {
+
+    public static final String EXTRA_FILES = "file_list";
+    public static final String EXTRA_IS_DARK = "is_dark";
+
+    private boolean mIsDark;
+    private List<String> mFileList;
+    private int mSelectedIndex = -1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        Intent intent = getIntent();
+        mIsDark = intent.getBooleanExtra(EXTRA_IS_DARK, false);
+        ArrayList<String> raw = intent.getStringArrayListExtra(EXTRA_FILES);
+        mFileList = raw == null ? new ArrayList<>() : raw;
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int padding = dp2px(12);
+        root.setPadding(padding, padding, padding, padding);
+
+        int bgRoot, textColor, itemBgNormal, itemBgSelected, btnBg, btnTextColor;
+        if (mIsDark) {
+            bgRoot = 0xFF212121;
+            textColor = 0xFFE0E0E0;
+            itemBgNormal = 0xFF2B2B2B;
+            itemBgSelected = 0xFF3F51B5;
+            btnBg = 0xFF304080;
+            btnTextColor = Color.WHITE;
+        } else {
+            bgRoot = 0xFFF4F4F4;
+            textColor = 0xFF000000;
+            itemBgNormal = Color.WHITE;
+            itemBgSelected = 0xFFB8DAF5;
+            btnBg = 0xFF4285F4;
+            btnTextColor = Color.WHITE;
+        }
+        root.setBackgroundColor(bgRoot);
+
+        // 标题行
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView titleTv = new TextView(this);
+        titleTv.setText(isZh() ? "备份文件列表" : "Backup File List");
+        titleTv.setTextSize(18);
+        titleTv.setTextColor(textColor);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1.0f
+        );
+        titleTv.setLayoutParams(titleLp);
+
+        Button btnBackup = new Button(this);
+        btnBackup.setText(isZh() ? "备份" : "Backup");
+        btnBackup.setBackgroundColor(btnBg);
+        btnBackup.setTextColor(btnTextColor);
+        btnBackup.setOnClickListener(v -> {
+            MyActivity.PublicJavaCallCpp("backup_create");
+            finish();
+        });
+
+        topRow.addView(titleTv);
+        topRow.addView(btnBackup);
+        root.addView(topRow);
+
+        // 列表
+        ListView listView = new ListView(this);
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            0,
+            1.0f
+        );
+        listLp.setMargins(0, dp2px(8), 0, dp2px(8));
+        listView.setLayoutParams(listLp);
+        listView.setDividerHeight(dp2px(1));
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+            this,
+            0,
+            mFileList
+        ) {
+            @Override
+            public View getView(
+                int position,
+                View convertView,
+                ViewGroup parent
+            ) {
+                TextView tv;
+                if (convertView == null) {
+                    tv = new TextView(getContext());
+                    tv.setPadding(dp2px(10), dp2px(12), dp2px(10), dp2px(12));
+                    tv.setTextSize(16);
+                } else {
+                    tv = (TextView) convertView;
+                }
+                String name = getItem(position);
+                tv.setText(name);
+                tv.setTextColor(textColor);
+                if (position == mSelectedIndex) {
+                    tv.setBackgroundColor(itemBgSelected);
+                } else {
+                    tv.setBackgroundColor(itemBgNormal);
+                }
+                return tv;
+            }
+        };
+        listView.setAdapter(adapter);
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            mSelectedIndex = position;
+            adapter.notifyDataSetChanged();
+        });
+        root.addView(listView);
+
+        // 底部按钮
+        LinearLayout bottomRow = new LinearLayout(this);
+        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
+        bottomRow.setGravity(Gravity.CENTER);
+
+        Button btnFromFile = new Button(this);
+        btnFromFile.setText(isZh() ? "从文件恢复" : "Restore from File");
+        btnFromFile.setBackgroundColor(btnBg);
+        btnFromFile.setTextColor(btnTextColor);
+        btnFromFile.setOnClickListener(v -> {
+            MyActivity.PublicJavaCallCpp("backup_restore_external");
+            finish();
+        });
+
+        Button btnRestore = new Button(this);
+        btnRestore.setText(isZh() ? "恢复" : "Restore");
+        btnRestore.setBackgroundColor(btnBg);
+        btnRestore.setTextColor(btnTextColor);
+        btnRestore.setOnClickListener(v -> {
+            if (mSelectedIndex >= 0 && mSelectedIndex < mFileList.size()) {
+                String selected = mFileList.get(mSelectedIndex);
+                MyActivity.PublicJavaCallCpp("backup_restore|==|" + selected);
+            }
+            finish();
+        });
+
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1.0f
+        );
+        int margin = dp2px(6);
+        btnLp.setMargins(margin, 0, margin, 0);
+        btnFromFile.setLayoutParams(btnLp);
+        btnRestore.setLayoutParams(btnLp);
+
+        bottomRow.addView(btnFromFile);
+        bottomRow.addView(btnRestore);
+        root.addView(bottomRow);
+
+        setContentView(root);
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 返回键回调给 C++
+        MyActivity.PublicJavaCallCpp("backup_list_back");
+        finish();
+    }
+
+    private boolean isZh() {
+        return MyActivity.zh_cn;
+    }
+
+    private int dp2px(int dp) {
+        return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+}

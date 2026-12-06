@@ -640,7 +640,8 @@ QScrollBar::sub-page:horizontal {
   QStringList getJavaFuncStringList(QString mInstance, QString callJavaName,
                                     QString className);
 
- protected:
+  void openBackupList(QStringList list1);
+  protected:
   bool eventFilter(QObject* watchDlgSearch, QEvent* evn) override;
 
  signals:

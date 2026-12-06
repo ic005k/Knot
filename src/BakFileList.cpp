@@ -103,18 +103,16 @@ void BakFileList::refreshBakFile() {
 
 void BakFileList::loadBakFile() {
   if (isAndroid) {
-    int x, y, w, h;
-    x = mw_one->geometry().x();
-    y = mw_one->geometry().y();
-    w = mw_one->geometry().width();
-    h = mw_one->geometry().height();
-    setGeometry(x, y, w, h);
-  } else
+    QStringList list = getData();
+    m_Method->execJavaFunc("mInstance", "openBackupList", "MyActivity", list);
+    // m_Method->openBackupList(list);
+  } else {
     m_Method->setWinPos(this, 350, 3);
 
-  show();
+    show();
 
-  refreshBakFile();
+    refreshBakFile();
+  }
 }
 
 void BakFileList::on_btnRestore_clicked() {

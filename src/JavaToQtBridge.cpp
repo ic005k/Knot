@@ -630,7 +630,8 @@ void mainuiBridge(const QString &strType) {
                        [=]() { mw_one->on_actionOneDriveBackupData(); });
   }
   if (strType == "menu_id_backup_file_list") {
-    QTimer::singleShot(100, mw_one, [=]() { mw_one->on_actionBakFileList(); });
+    QTimer::singleShot(100, mw_one,
+                       [=]() { mw_one->m_BakFileList->loadBakFile(); });
   }
   if (strType == "menu_id_tab_recycle_bin") {
     QTimer::singleShot(100, mw_one,

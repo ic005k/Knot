@@ -372,9 +372,9 @@ public slots:
 
   void searchDone();
 
-  void on_actionBakFileList();
-
   void on_btnBack_One_clicked();
+
+  void on_BakFileList();
 
   void on_btnNotes_clicked();
 
