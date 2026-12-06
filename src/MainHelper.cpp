@@ -296,7 +296,9 @@ void MainHelper::importBakFileList(const QString &mzipfile) {
     if (!showConfirm(appName, tr("Import this data?") + "\n" +
                                   m_Reader->getUriRealPath(mzipfile))) {
       isZipOK = false;
-
+      if (isAndroid) {
+        m_Method->openMainEntranceWindow();
+      }
       return;
     }
   }

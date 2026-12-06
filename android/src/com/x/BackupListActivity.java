@@ -1,6 +1,5 @@
 package com.x;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -12,10 +11,12 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BackupListActivity extends Activity {
+public class BackupListActivity extends AppCompatActivity {
 
     public static final String EXTRA_FILES = "file_list";
     public static final String EXTRA_IS_DARK = "is_dark";
@@ -29,7 +30,7 @@ public class BackupListActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Intent intent = getIntent();
-        mIsDark = intent.getBooleanExtra(EXTRA_IS_DARK, false);
+        mIsDark = ImmersiveUtil.applyRealImmersive(this);
         ArrayList<String> raw = intent.getStringArrayListExtra(EXTRA_FILES);
         mFileList = raw == null ? new ArrayList<>() : raw;
 
@@ -153,10 +154,10 @@ public class BackupListActivity extends Activity {
         btnRestore.setTextColor(btnTextColor);
         btnRestore.setOnClickListener(v -> {
             if (mSelectedIndex >= 0 && mSelectedIndex < mFileList.size()) {
-                String selected = mFileList.get(mSelectedIndex);
-                MyActivity.PublicJavaCallCpp("backup_restore|==|" + selected);
+                String fileName = mFileList.get(mSelectedIndex);
+                MyActivity.PublicJavaCallCpp("backup_restore|==|" + fileName);
+                finish();
             }
-            finish();
         });
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
@@ -174,13 +175,18 @@ public class BackupListActivity extends Activity {
         root.addView(bottomRow);
 
         setContentView(root);
-    }
 
-    @Override
-    public void onBackPressed() {
-        // 返回键回调给 C++
-        MyActivity.PublicJavaCallCpp("backup_list_back");
-        finish();
+        // AndroidX 标准返回分发，手势返回也能稳定捕获
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    MyActivity.PublicJavaCallCpp("backup_list_back");
+                    finish();
+                }
+            }
+        );
     }
 
     private boolean isZh() {

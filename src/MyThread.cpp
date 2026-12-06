@@ -228,6 +228,10 @@ void MainWindow::importDataDone() {
     safeCloseProgress();
     showInfo(appName, tr("The password of the encrypted file is wrong!"));
 
+    if (isAndroid) {
+      m_Method->openMainEntranceWindow();
+    }
+
     return;
   }
 
@@ -257,6 +261,10 @@ void MainWindow::importDataDone() {
   safeCloseProgress();
 
   showInfo(appName, tr("Data import was successful."));
+
+  if (isAndroid) {
+    m_Method->openMainEntranceWindow();
+  }
 }
 
 BakDataThread::BakDataThread(QObject *parent) : QThread{parent} {
@@ -304,7 +312,11 @@ void MainWindow::bakDataDone() {
                            zipfile + "\n\n" + fileSize;
       QMessageBox::information(this, "Knot", msgContent);
 
-      mw_one->m_BakFileList->refreshBakFile();
+      if (isAndroid) {
+        m_Method->openMainEntranceWindow();
+      } else {
+        mw_one->m_BakFileList->refreshBakFile();
+      }
     }
   }
 

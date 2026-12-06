@@ -645,7 +645,7 @@ void mainuiBridge(const QString &strType) {
   if (strType.startsWith("tab_recycle_bin_delete|==|")) {
     QTimer::singleShot(100, mw_one, [=]() {
       QStringList list = strType.split("|==|");
-      QString tabName = list.at(1);
+      // QString tabName = list.at(1);
       QString tabFilePath = list.at(2);
       mw_one->m_MainHelper->delTabRecycleFile(tabFilePath);
     });
@@ -1296,6 +1296,37 @@ void systemBridge(const QString &strType) {
   }
 }
 
+void backuplistBridge(const QString &strType) {
+  if (strType == "backup_create") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { mw_one->on_actionExport_Data_triggered(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType == "backup_list_back") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType == "backup_restore_external") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { mw_one->on_actionImport_Data_triggered(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType.startsWith("backup_restore|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString fname = list.at(1);
+      QTimer::singleShot(100, mw_one, [fname]() {
+        QString zipfile = bakfileDir + fname;
+        mw_one->m_MainHelper->importBakFileList(zipfile);
+      });
+    }
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1311,6 +1342,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          backuplistBridge(strType);
+
           systemBridge(strType);
 
           notesBridge(strType);
