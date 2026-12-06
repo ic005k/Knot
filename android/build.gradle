@@ -23,36 +23,23 @@ configurations.all {
 }
 
 buildscript {
-    //ext.kotlin_version = '1.8.20'
-    //ext.kotlin_version = '2.0.21'
-
     repositories {
         maven { url 'https://jitpack.io' }
-
         maven { url 'https://mirrors.huaweicloud.com/repository/maven/' }
-
         google()  // 确保 Google 仓库在最后（避免镜像失效时回退）
         mavenCentral()
-
     }
 
     dependencies {
-        //classpath 'com.android.tools.build:gradle:7.4.1' //7.4.0
         classpath 'com.android.tools.build:gradle:8.7.3'
-
-        //classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
      }
 }
 
 repositories {
     maven { url 'https://jitpack.io' }
-
     maven { url 'https://mirrors.huaweicloud.com/repository/maven/' }
-
     google()  // 确保 Google 仓库在最后（避免镜像失效时回退）
     mavenCentral()
-
-
 }
 
 dependencies {
@@ -67,13 +54,8 @@ dependencies {
     // read and write inifile
     implementation 'org.ini4j:ini4j:0.5.4'
 
-    // PDF
-    //pdfium 核心依赖（pdfviewer 的底层引擎）
-    //implementation 'com.github.barteksc:pdfium-android:1.9.0'
-
     // 解析json
     implementation 'com.google.code.gson:gson:2.10.1'
-
 
     // Markwon
     implementation 'io.noties.markwon:core:4.6.2'
@@ -105,37 +87,9 @@ dependencies {
 
     // ✅ Java 代码用这个（优先级更高，不走 KAPT）
     annotationProcessor "io.noties:prism4j-bundler:2.0.0"
-
-    //kapt "io.noties:prism4j-bundler:2.0.0"  // 使用 kapt 处理注解
-
 }
 
-/*kapt {
-    javacOptions {
-        option("-source", "17")
-        option("-target", "17")
-    }
-
-    arguments {
-        arg("kapt.verbose", "true")  // 开启详细日志，方便排查
-    }
-}*/
-
-
 android {
-    /*******************************************************
-     * The following variables:
-     * - androidBuildToolsVersion,
-     * - androidCompileSdkVersion
-     * - qtAndroidDir - holds the path to qt android files
-     *                   needed to build any Qt application
-     *                   on Android.
-     *
-     * are defined in gradle.properties file. This file is
-     * updated by QtCreator and androiddeployqt tools.
-     * Changing them manually might break the compilation!
-     *******************************************************/
-
     namespace 'com.x'
 
     // 启用增量编译选项
@@ -149,42 +103,34 @@ android {
         }
 
         // 允许包含所有文件类型
-        pickFirst '​**​/*.so'
-        pickFirst '​**​/*.txt'
+        pickFirst '**/*.so'
+        pickFirst '**/*.txt'
         // 显式排除不需要的文件（避免冲突）
-        excludes += ['​**​/NOTICE', '​**​/LICENSE']
+        excludes += ['**/NOTICE', '**/LICENSE']
     }
 
     useLibrary 'org.apache.http.legacy'
 
-    //compileSdkVersion androidCompileSdkVersion.toInteger()
-
-    // ✅ 兼容 Qt 传入的 "android-36-ext19" 等非纯整数格式
-    // 提取字符串中的数字部分；若本身就是纯整数则直接使用
+    // ========================================================================
+    // ✅ 编译 SDK 提取（只此一处，避免 Groovy 作用域变量重复定义）
+    //   - 兼容 Qt 传入的 "android-36-ext19" 等非纯整数格式；
+    //   - styles.xml 中使用了 windowOptOutEdgeToEdgeEnforcement（API 35 引入），
+    //     因此编译 SDK 必须 >= 35，否则 AAPT 找不到该属性会直接报错；
+    //   - 用 Math.max 保证下限 35；在 Qt 6.12.1（传入 35/36）时行为不变。
+    // ========================================================================
     def sdkVer = androidCompileSdkVersion.toString()
-    def sdkInt = (sdkVer =~ /\d+/).find() ? (sdkVer =~ /\d+/)[0].toInteger() : 34
-    compileSdkVersion sdkInt
+    def rawSdkInt = (sdkVer =~ /\d+/).find() ? (sdkVer =~ /\d+/)[0].toInteger() : 35
+    def effectiveSdkInt = Math.max(rawSdkInt, 35)
+    compileSdkVersion effectiveSdkInt
 
     // ✅ 构建时会在控制台输出实际使用的版本
-    println ">>> [DEBUG] Actual compileSdkVersion = ${sdkInt} (raw: ${androidCompileSdkVersion})"
+    println ">>> [DEBUG] Actual compileSdkVersion = ${effectiveSdkInt} (raw: ${androidCompileSdkVersion})"
 
     sourceSets {
-        /*main {
-            manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = [qtAndroidDir + '/src', 'src', 'java']
-            aidl.srcDirs = [qtAndroidDir + '/src', 'src', 'aidl']
-            res.srcDirs = [qtAndroidDir + '/res' , 'res', 'reader_res/res', 'src/main/res']
-            resources.srcDirs = ['resources']
-            renderscript.srcDirs = ['src']
-            assets.srcDirs = ['assets']
-            jniLibs.srcDirs = ['libs']
-            jniLibs.includes = ['​**​/*.so', '​**​/*.txt']
-       }*/
-
        main {
            manifest.srcFile 'AndroidManifest.xml'
 
-           // ✅ 新增：使用 findProperty 兼容 JDTLS 解析，找不到变量时返回空字符串
+           // ✅ 使用 findProperty 兼容 JDTLS 解析，找不到变量时返回空字符串
            def qtDir = project.hasProperty('qtAndroidDir') ? project.property('qtAndroidDir') : ''
 
            java.srcDirs = [qtDir + '/src', 'src', 'java']
@@ -206,7 +152,6 @@ android {
         abortOnError false
         checkReleaseBuilds false
         disable 'Deprecation', 'NewApi', 'GradlePathTooLong'
-
     }
 
     // Do not compress Qt binary resources file
@@ -215,15 +160,16 @@ android {
     }
 
     defaultConfig {
-
         minSdkVersion 23
 
-        //targetSdkVersion qtTargetSdkVersion
-
+        // ✅ targetSdkVersion 保持 Qt 传入值，不做下限提升。
+        //   - Edge-to-Edge 是否被强制取决于 targetSdkVersion，维持原值可保持运行时行为与 Qt 版本一致；
+        //   - styles.xml 中的 opt-out 属性在 targetSdk < 35 时不会生效，旧版本 Qt 下也无副作用。
         def targetVer = qtTargetSdkVersion.toString()
         def targetInt = (targetVer =~ /\d+/).find() ? (targetVer =~ /\d+/)[0].toInteger() : 34
         targetSdkVersion targetInt
 
+        println ">>> [DEBUG] Actual targetSdkVersion = ${targetInt} (raw: ${qtTargetSdkVersion})"
     }
 
     buildFeatures {
@@ -235,19 +181,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    /*kotlinOptions {
-        jvmTarget = '17'
-    }*/
-
-
     buildTypes {
         release {
-          ndk{
-
-                // abiFilters "arm64-v8a" , "x86_64"
-                // abiFilters "x86_64"
+          ndk {
                 abiFilters "arm64-v8a"
-                // abiFilters "armeabi-v7a"
             }
         }
 
@@ -257,13 +194,4 @@ android {
             }
         }
     }
-
-    // 显示所有已过时的警告详细信息
-    /*allprojects {
-    gradle.projectsEvaluated {
-        tasks.withType(JavaCompile) {
-            options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
-        }
-    }
-    }*/
 }

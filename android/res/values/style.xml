@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!-- ✅ 关键：在 resources 标签中声明 tools 命名空间 -->
+<resources xmlns:tools="http://schemas.android.com/tools">
 <!-- 设置出现，消失动画 -->
-
-<resources>
     <style name="WindowAnim" parent="android:Animation" mce_bogus="1">
         <item name="android:windowEnterAnimation">@anim/enter_anim</item>
         <item name="android:windowExitAnimation">@anim/exit_anim</item>
@@ -72,6 +72,7 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+
     </style>
 
 

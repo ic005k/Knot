@@ -192,8 +192,6 @@ public:
 
   QDialog *statsDialog = nullptr;
 
-  void on_btnReset_clicked();
-
   void setTableData(int index, QString date, int steps, QString km);
 
   void startRecordMotion();

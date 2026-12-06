@@ -315,16 +315,6 @@ void Steps::closeSteps() {
     m_Method->openMainEntranceWindow();
 }
 
-void Steps::on_btnReset_clicked() {
-  CurrentSteps = 0;
-
-  if (isHardStepSensor == 1)
-    resetSteps = getAndroidSteps();
-
-  QString date = QString::number(QDate::currentDate().month()) + "-" +
-                 QString::number(QDate::currentDate().day());
-}
-
 void Steps::saveSteps() {
   QString strLength = m_StepsOptions->ui->editStepLength->text().trimmed();
   QString strThreshold =
@@ -1818,8 +1808,11 @@ void Steps::updateGpsMapUi() {
     QStringList list = strGpsMapSpeed.split("\n");
     if (list.count() > 1)
       strGpsMapSpeed = list.at(0);
-    setInfoLabelToAndroid(strGpsMapDistnce + " | " + strGpsMapSpeed + "\n" +
-                          strGpsTerrain);
+    if (strGpsMapSpeed.toInt() > 0)
+      setInfoLabelToAndroid(strGpsMapDistnce + " | " + strGpsMapSpeed + "\n" +
+                            strGpsTerrain);
+    else
+      setInfoLabelToAndroid(strGpsMapDistnce + "\n" + strGpsTerrain);
   }
 }
 
