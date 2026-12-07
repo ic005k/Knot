@@ -25,6 +25,7 @@ public class SportActivity extends AppCompatActivity {
     private static final String PREF_NAME = "sport_setting";
     private static final String KEY_LAST_TYPE = "sport_last_type";
     private static final String KEY_LAST_VOICE = "sport_last_voice";
+    private static final String KEY_IS_RUNNING = "sport_is_running";
 
     private TextView mTvSpeed;
     private TextView mTvInfo;
@@ -53,6 +54,9 @@ public class SportActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         mInstance = this;
         mPref = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+
+        // 读取保存的运动状态
+        mIsRunning = mPref.getBoolean(KEY_IS_RUNNING, false);
 
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
 
@@ -282,6 +286,16 @@ public class SportActivity extends AppCompatActivity {
                         return;
                     }
                 }
+
+                if ("sport_option".equals(cmd)) {
+                    Intent intent1 = new Intent(
+                        SportActivity.this,
+                        SportOptionActivity.class
+                    );
+                    startActivity(intent1);
+                    return;
+                }
+
                 MyActivity.PublicJavaCallCpp(cmd);
             });
             bottomBtnRow.addView(btn);
@@ -307,12 +321,14 @@ public class SportActivity extends AppCompatActivity {
     }
 
     /**
-     * 统一入口：应用运动运行状态
-     * 包含：单选按钮锁定、信息面板底色文字锁定
-     * 外部也可以直接调用
-     */
+- 统一入口：应用运动运行状态
+- 包含：单选按钮锁定、信息面板底色文字锁定、持久化保存
+- 外部也可以直接调用
+*/
     public void applyRunningState(boolean running) {
         mIsRunning = running;
+        // 持久化保存
+        mPref.edit().putBoolean(KEY_IS_RUNNING, running).apply();
 
         boolean enableRadio = !running;
         mRbRide.setEnabled(enableRadio);
