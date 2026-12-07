@@ -1268,6 +1268,12 @@ public class MyActivity
     }
 
     // =========================================================================================
+    public void openSportActivity(String strInfo) {
+        Intent intent = new Intent(this, SportActivity.class);
+        intent.putExtra(SportActivity.EXTRA_INIT_INFO, strInfo);
+        startActivity(intent);
+    }
+
     public void openBackupList(ArrayList<String> backupFiles) {
         runOnUiThread(() -> {
             Intent intent = new Intent(this, BackupListActivity.class);

@@ -440,9 +440,6 @@ void Steps::openStepsUI() {
 
   m_Reader->initTTS();
 
-  this->setGeometry(mw_one->geometry().x(), mw_one->geometry().y(),
-                    mw_one->geometry().width(), mw_one->geometry().height());
-
   /*
   // 主动刷新一次天气（用已知位置 or 上次位置）
   auto *wf = WeatherFetcher::instance();
@@ -455,7 +452,14 @@ void Steps::openStepsUI() {
   }
 */
 
-  show();
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "openSportActivity", "MyActivity",
+                           strGpsInfoShow);
+  } else {
+    this->setGeometry(mw_one->geometry().x(), mw_one->geometry().y(),
+                      mw_one->geometry().width(), mw_one->geometry().height());
+    show();
+  }
 }
 
 void Steps::addRecord(QString date, qlonglong steps, QString km) {

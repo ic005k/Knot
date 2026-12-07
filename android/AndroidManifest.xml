@@ -320,6 +320,7 @@
             android:exported="false"
         />
 
+        <activity android:name="com.x.SportActivity" android:exported="false" />
 
         <activity
             android:name="com.x.MapActivity"
