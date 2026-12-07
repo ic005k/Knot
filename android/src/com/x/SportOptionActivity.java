@@ -37,6 +37,8 @@ public class SportOptionActivity extends AppCompatActivity {
         int bgColor = mIsDark ? Color.BLACK : Color.WHITE;
         int textColor = mIsDark ? Color.WHITE : Color.BLACK;
         int dividerColor = mIsDark ? 0xFF444444 : 0xFFCCCCCC;
+        int btnBgColor = mIsDark ? 0xFF333333 : 0xFFEEEEEE;
+        int btnTextColor = mIsDark ? Color.WHITE : Color.BLACK;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -63,17 +65,21 @@ public class SportOptionActivity extends AppCompatActivity {
         // 步长
         LinearLayout rowStepLen = new LinearLayout(this);
         rowStepLen.setOrientation(LinearLayout.HORIZONTAL);
+
         TextView tvStepLen = new TextView(this);
         tvStepLen.setText(isZh() ? "步长" : "Step Length");
         tvStepLen.setTextColor(textColor);
+
         mEtStepLength = new EditText(this);
         mEtStepLength.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         mEtStepLength.setTextColor(textColor);
         mEtStepLength.setMinHeight(dp2px(36));
         mEtStepLength.setMinWidth(dp2px(80));
+
         TextView tvCm = new TextView(this);
         tvCm.setText(" cm");
         tvCm.setTextColor(textColor);
+
         rowStepLen.addView(tvStepLen);
         rowStepLen.addView(mEtStepLength);
         rowStepLen.addView(tvCm);
@@ -89,6 +95,7 @@ public class SportOptionActivity extends AppCompatActivity {
 
         LinearLayout rowDist = new LinearLayout(this);
         rowDist.setOrientation(LinearLayout.HORIZONTAL);
+
         mEtTotalDistance = new EditText(this);
         mEtTotalDistance.setInputType(
             android.text.InputType.TYPE_CLASS_NUMBER |
@@ -97,8 +104,6 @@ public class SportOptionActivity extends AppCompatActivity {
         mEtTotalDistance.setTextColor(textColor);
         mEtTotalDistance.setMinHeight(dp2px(36));
         mEtTotalDistance.setMinWidth(dp2px(80));
-
-        // 输入框占满剩余空间
         LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
             0,
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -106,7 +111,6 @@ public class SportOptionActivity extends AppCompatActivity {
         );
         mEtTotalDistance.setLayoutParams(etLp);
 
-        // 间隔占位
         View spacer = new View(this);
         LinearLayout.LayoutParams spacerLp = new LinearLayout.LayoutParams(
             dp2px(16),
@@ -116,10 +120,13 @@ public class SportOptionActivity extends AppCompatActivity {
 
         Button btnCorrect = new Button(this);
         btnCorrect.setText(isZh() ? "校正" : "Correct");
+        btnCorrect.setBackgroundColor(btnBgColor);
+        btnCorrect.setTextColor(btnTextColor);
         btnCorrect.setOnClickListener(v -> {
             String distVal = mEtTotalDistance.getText().toString();
             MyActivity.PublicJavaCallCpp("sport_option_correct|==|" + distVal);
         });
+
         rowDist.addView(mEtTotalDistance);
         rowDist.addView(spacer);
         rowDist.addView(btnCorrect);
@@ -136,16 +143,31 @@ public class SportOptionActivity extends AppCompatActivity {
         LinearLayout rowKeyBtn = new LinearLayout(this);
         Button btnTestKey = new Button(this);
         btnTestKey.setText(isZh() ? "测试" : "Test");
+        btnTestKey.setBackgroundColor(btnBgColor);
+        btnTestKey.setTextColor(btnTextColor);
         btnTestKey.setOnClickListener(v -> {
             String keyVal = mEtTencentKey.getText().toString();
             MyActivity.PublicJavaCallCpp("sport_option_test_key|==|" + keyVal);
         });
+
         Button btnApplyKey = new Button(this);
         btnApplyKey.setText(isZh() ? "申请Key" : "Apply Key");
+        btnApplyKey.setBackgroundColor(btnBgColor);
+        btnApplyKey.setTextColor(btnTextColor);
         btnApplyKey.setOnClickListener(v -> {
             MyActivity.PublicJavaCallCpp("sport_option_apply_key");
         });
+
+        // 两个按钮之间增加间隔
+        View btnSpacer = new View(this);
+        LinearLayout.LayoutParams btnSpacerLp = new LinearLayout.LayoutParams(
+            dp2px(12),
+            0
+        );
+        btnSpacer.setLayoutParams(btnSpacerLp);
+
         rowKeyBtn.addView(btnTestKey);
+        rowKeyBtn.addView(btnSpacer);
         rowKeyBtn.addView(btnApplyKey);
         root.addView(rowKeyBtn);
 
@@ -155,24 +177,25 @@ public class SportOptionActivity extends AppCompatActivity {
 
         addDivider(root, dividerColor);
 
-        // 地图选择 OSM / 腾讯
+        // 地图选择
         TextView tvMapSel = new TextView(this);
         tvMapSel.setText(isZh() ? "地图" : "Map");
         tvMapSel.setTextColor(textColor);
         root.addView(tvMapSel);
 
         mRgMapProvider = new RadioGroup(this);
-        mRgMapProvider.setOrientation(RadioGroup.HORIZONTAL);
         android.widget.RadioButton rbOsm = new android.widget.RadioButton(this);
         rbOsm.setText("OSM");
         rbOsm.setTextColor(textColor);
         rbOsm.setId(MAP_OSM);
+
         android.widget.RadioButton rbTencent = new android.widget.RadioButton(
             this
         );
         rbTencent.setText(isZh() ? "腾讯" : "Tencent");
         rbTencent.setTextColor(textColor);
         rbTencent.setId(MAP_TENCENT);
+
         mRgMapProvider.addView(rbOsm);
         mRgMapProvider.addView(rbTencent);
         root.addView(mRgMapProvider);
@@ -182,6 +205,8 @@ public class SportOptionActivity extends AppCompatActivity {
         // 返回按钮
         Button btnReturn = new Button(this);
         btnReturn.setText(isZh() ? "返回" : "Return");
+        btnReturn.setBackgroundColor(btnBgColor);
+        btnReturn.setTextColor(btnTextColor);
         btnReturn.setOnClickListener(v -> sendToCppAndFinish());
         root.addView(btnReturn);
 
@@ -195,11 +220,10 @@ public class SportOptionActivity extends AppCompatActivity {
             mEtStepLength.setText(arr[1]);
             mEtTotalDistance.setText(arr[2]);
             mEtTencentKey.setText(arr[3]);
-            int mapId = MAP_TENCENT;
             try {
-                mapId = Integer.parseInt(arr[4]);
+                int mapId = Integer.parseInt(arr[4]);
+                mRgMapProvider.check(mapId);
             } catch (Exception ignored) {}
-            mRgMapProvider.check(mapId);
         }
 
         // 返回键回调

@@ -1411,6 +1411,34 @@ void sportoptionBridge(const QString &strType) {
   if (strType.startsWith("sport_option_apply_key")) {
     safeDelayedInvoke(100, []() { m_StepsOptions->on_btnWeb_clicked(); });
   }
+
+  if (strType.startsWith("sport_option_save|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 6) {
+      QTimer::singleShot(100, mw_one, [list]() {
+        QString thresh, stepLen, dist, key, mapProvider;
+        thresh = list.at(1);
+        stepLen = list.at(2);
+        dist = list.at(3);
+        key = list.at(4);
+        mapProvider = list.at(5);
+        QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+        // Reg.setValue("/GPS/TotalDistance", dist);
+        Reg.setValue("/Map/MapKey", key);
+        if (mapProvider == "0") {
+          Reg.setValue("/Map/MapType1", 1);
+          Reg.setValue("/Map/MapType2", 0);
+        } else {
+          Reg.setValue("/Map/MapType1", 0);
+          Reg.setValue("/Map/MapType2", 1);
+        }
+        Reg.sync();
+
+        m_Steps->setMapKey();
+        m_Steps->getAddress(25.0217, 98.4464);
+      });
+    }
+  }
 }
 
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {

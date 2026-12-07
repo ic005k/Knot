@@ -23,6 +23,8 @@ public:
   void totalCorrection(double t_value);
   void testMapKey(const QString &mapKey);
 
+  void saveSportOption(const QString &mapKey);
+
 protected:
   bool eventFilter(QObject *obj, QEvent *evn) override;
   void closeEvent(QCloseEvent *event) override;

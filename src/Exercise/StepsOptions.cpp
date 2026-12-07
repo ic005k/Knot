@@ -32,14 +32,18 @@ StepsOptions::~StepsOptions() { delete ui; }
 
 void StepsOptions::closeEvent(QCloseEvent *event) {
   Q_UNUSED(event);
+  saveSportOption(ui->editMapKey->toPlainText().trimmed());
 
+  m_Method->closeGrayWindows();
+}
+
+void StepsOptions::saveSportOption(const QString &mapKey) {
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
-  Reg.setValue("/Map/MapKey", ui->editMapKey->toPlainText().trimmed());
+  Reg.setValue("/Map/MapKey", mapKey);
   Reg.sync();
 
   m_Steps->setMapKey();
   m_Steps->getAddress(25.0217, 98.4464);
-  m_Method->closeGrayWindows();
 }
 
 bool StepsOptions::eventFilter(QObject *obj, QEvent *evn) {
@@ -90,12 +94,13 @@ void StepsOptions::init() {
   double m_td = Reg.value("/GPS/TotalDistance", 0).toDouble();
   ui->editTotalDistance->setText(QString::number(m_td));
 
+  QString key = Reg.value("/Map/MapKey", "").toString();
   if (isAndroid) {
     QStringList list;
     list.append(ui->editStepsThreshold->text());
     list.append(ui->editStepLength->text());
-    list.append(ui->editTotalDistance->text());
-    list.append(ui->editMapKey->toPlainText());
+    list.append(QString::number(m_td));
+    list.append(key);
     list.append("1");
     m_Method->execJavaFunc("mInstance", "openSportOption", "MyActivity", list);
   }
