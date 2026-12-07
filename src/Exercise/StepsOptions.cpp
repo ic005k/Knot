@@ -60,14 +60,16 @@ void StepsOptions::init() {
 
   m_Steps->tmeRefreshSteps->stop();
 
-  int x, y, w, h;
-  x = mw_one->geometry().x();
-  y = 0;
-  w = mw_one->width();
-  h = 520;
-  setGeometry(x, y, w, h);
-  m_Method->showGrayWindows();
-  show();
+  if (!isAndroid) {
+    int x, y, w, h;
+    x = mw_one->geometry().x();
+    y = 0;
+    w = mw_one->width();
+    h = 520;
+    setGeometry(x, y, w, h);
+    m_Method->showGrayWindows();
+    show();
+  }
 
   isTextChange = false;
 
@@ -87,6 +89,16 @@ void StepsOptions::init() {
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
   double m_td = Reg.value("/GPS/TotalDistance", 0).toDouble();
   ui->editTotalDistance->setText(QString::number(m_td));
+
+  if (isAndroid) {
+    QStringList list;
+    list.append(ui->editStepsThreshold->text());
+    list.append(ui->editStepLength->text());
+    list.append(ui->editTotalDistance->text());
+    list.append(ui->editMapKey->toPlainText());
+    list.append("1");
+    m_Method->execJavaFunc("mInstance", "openSportOption", "MyActivity", list);
+  }
 }
 
 void StepsOptions::on_btnBack_clicked() {

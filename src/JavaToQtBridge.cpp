@@ -1341,7 +1341,8 @@ void sportBridge(const QString &strType) {
   }
 
   if (strType == "sport_option") {
-    QMetaObject::invokeMethod(mw_one, []() {}, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_StepsOptions->init(); }, Qt::QueuedConnection);
   }
 
   if (strType == "sport_list") {

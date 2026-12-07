@@ -1274,6 +1274,13 @@ public class MyActivity
         startActivity(intent);
     }
 
+    public void openSportOption(ArrayList<String> values) {
+        Intent intent = new Intent(this, SportOptionActivity.class);
+        String[] arr = values.toArray(new String[0]);
+        intent.putExtra(SportOptionActivity.EXTRA_OPT_ARRAY, arr);
+        startActivity(intent);
+    }
+
     public void openBackupList(ArrayList<String> backupFiles) {
         runOnUiThread(() -> {
             Intent intent = new Intent(this, BackupListActivity.class);

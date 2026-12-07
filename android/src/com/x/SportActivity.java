@@ -287,15 +287,6 @@ public class SportActivity extends AppCompatActivity {
                     }
                 }
 
-                if ("sport_option".equals(cmd)) {
-                    Intent intent1 = new Intent(
-                        SportActivity.this,
-                        SportOptionActivity.class
-                    );
-                    startActivity(intent1);
-                    return;
-                }
-
                 MyActivity.PublicJavaCallCpp(cmd);
             });
             bottomBtnRow.addView(btn);
