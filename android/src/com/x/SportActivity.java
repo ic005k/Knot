@@ -1,6 +1,7 @@
 package com.x;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -19,6 +20,9 @@ import androidx.appcompat.app.AppCompatActivity;
 public class SportActivity extends AppCompatActivity {
 
     public static final String EXTRA_INIT_INFO = "init_info";
+    private static final String PREF_NAME = "sport_setting";
+    private static final String KEY_LAST_TYPE = "sport_last_type";
+    private static final String KEY_LAST_VOICE = "sport_last_voice";
 
     private TextView mTvSpeed;
     private TextView mTvInfo;
@@ -40,9 +44,12 @@ public class SportActivity extends AppCompatActivity {
     public static final int TYPE_WALK = 1;
     public static final int TYPE_RUN = 2;
 
+    private SharedPreferences mPref;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mPref = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
 
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
 
@@ -58,7 +65,7 @@ public class SportActivity extends AppCompatActivity {
         root.setPadding(padding, padding, padding, padding);
         root.setBackgroundColor(mIsDark ? 0xFF121820 : 0xFFF4F4F4);
 
-        // 顶部行：方向标签（左）、语音复选框（右）
+        // 顶部行：方向标签（左）、语音复选框、AI按钮
         LinearLayout topRow = new LinearLayout(this);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -82,9 +89,35 @@ public class SportActivity extends AppCompatActivity {
         mCbVoice = new CheckBox(this);
         mCbVoice.setText(isZh() ? "语音" : "Voice");
         mCbVoice.setTextColor(mIsDark ? 0xFFFFFFFF : 0xFF000000);
+        boolean savedVoice = mPref.getBoolean(KEY_LAST_VOICE, false);
+        mCbVoice.setChecked(savedVoice);
+        mCbVoice.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            mPref.edit().putBoolean(KEY_LAST_VOICE, isChecked).apply();
+            MyActivity.PublicJavaCallCpp(
+                "sport_voice|==|" + (isChecked ? "1" : "0")
+            );
+        });
+
+        // AI 按钮
+        TextView btnAi = new TextView(this);
+        btnAi.setText(isZh() ? "AI" : "AI");
+        btnAi.setTextColor(0xFFFFFFFF);
+        btnAi.setBackgroundColor(0xFF339966);
+        btnAi.setPadding(dp2px(10), dp2px(4), dp2px(10), dp2px(4));
+        LinearLayout.LayoutParams aiLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        aiLp.setMargins(dp2px(8), 0, 0, 0);
+        btnAi.setLayoutParams(aiLp);
+        btnAi.setClickable(true);
+        btnAi.setOnClickListener(v -> {
+            MyActivity.PublicJavaCallCpp("sport_ai");
+        });
 
         topRow.addView(mTvDirectionLabel);
         topRow.addView(mCbVoice);
+        topRow.addView(btnAi);
         root.addView(topRow);
 
         // 圆形速度区域
@@ -129,7 +162,6 @@ public class SportActivity extends AppCompatActivity {
         mRbRide.setText(isZh() ? "骑行" : "Ride");
         mRbRide.setTextColor(radioTextColor);
         mRbRide.setId(TYPE_RIDE);
-        mRbRide.setChecked(true);
 
         mRbWalk = new RadioButton(this);
         mRbWalk.setText(isZh() ? "徒步" : "Walk");
@@ -145,6 +177,13 @@ public class SportActivity extends AppCompatActivity {
         mRadioGroupType.addView(mRbWalk);
         mRadioGroupType.addView(mRbRun);
         root.addView(mRadioGroupType);
+
+        // 读取上次选中类型，默认骑行
+        int savedType = mPref.getInt(KEY_LAST_TYPE, TYPE_RIDE);
+        mRadioGroupType.check(savedType);
+        mRadioGroupType.setOnCheckedChangeListener((group, checkedId) -> {
+            mPref.edit().putInt(KEY_LAST_TYPE, checkedId).apply();
+        });
 
         // 滑动开关容器
         LinearLayout slideWrap = new LinearLayout(this);
@@ -209,6 +248,12 @@ public class SportActivity extends AppCompatActivity {
 
         String[] btnTextZh = { "选项", "列表", "步数", "地图" };
         String[] btnTextEn = { "Option", "List", "Step", "Map" };
+        final String[] btnCmd = {
+            "sport_option",
+            "sport_list",
+            "sport_step",
+            "sport_map",
+        };
         for (int i = 0; i < 4; i++) {
             Button btn = new Button(this);
             btn.setText(isZh() ? btnTextZh[i] : btnTextEn[i]);
@@ -222,8 +267,14 @@ public class SportActivity extends AppCompatActivity {
             int margin = dp2px(4);
             btnLp.setMargins(margin, 0, margin, 0);
             btn.setLayoutParams(btnLp);
+
+            final String cmd = btnCmd[i];
+            btn.setOnClickListener(v -> {
+                MyActivity.PublicJavaCallCpp(cmd);
+            });
             bottomBtnRow.addView(btn);
         }
+
         root.addView(bottomBtnRow);
 
         setContentView(root);
@@ -288,8 +339,17 @@ public class SportActivity extends AppCompatActivity {
             case MotionEvent.ACTION_UP:
                 float threshold = trackWidth * 0.75f;
                 if (x >= threshold) {
-                    applyRunningState(!mIsRunning);
+                    boolean newRunning = !mIsRunning;
+                    applyRunningState(newRunning);
+                    if (newRunning) {
+                        // 开始运动，带上选中类型
+                        int type = getSelectedSportType();
+                        MyActivity.PublicJavaCallCpp("sport_start|==|" + type);
+                    } else {
+                        MyActivity.PublicJavaCallCpp("sport_stop");
+                    }
                 }
+
                 mSlideThumb.setX(0);
                 break;
         }

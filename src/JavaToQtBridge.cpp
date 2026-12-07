@@ -1327,6 +1327,66 @@ void backuplistBridge(const QString &strType) {
   }
 }
 
+void sportBridge(const QString &strType) {
+  if (strType == "sport_list_back") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType == "sport_ai") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Steps->on_btnAIExerciseSuggestions_clicked(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType == "sport_option") {
+    QMetaObject::invokeMethod(mw_one, []() {}, Qt::QueuedConnection);
+  }
+
+  if (strType == "sport_list") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Steps->on_btnList_clicked(); }, Qt::QueuedConnection);
+  }
+
+  if (strType == "sport_step") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Steps->on_btnStepCount_clicked(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType == "sport_map") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Steps->on_btnMap_clicked(); }, Qt::QueuedConnection);
+  }
+
+  if (strType.startsWith("sport_start|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString stype = list.at(1);
+      QTimer::singleShot(100, mw_one, [stype]() {
+        nSportType = stype.toInt();
+        m_Steps->startRecordMotion();
+      });
+    }
+  }
+
+  if (strType.startsWith("sport_stop")) {
+    safeDelayedInvoke(100, []() { m_Steps->stopRecordMotion(); });
+  }
+
+  if (strType.startsWith("sport_voice|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString schecked = list.at(1);
+      QTimer::singleShot(100, mw_one, [schecked]() {
+        int nchecked = schecked.toInt();
+        m_Steps->on_chkPlayRunVoice_clicked(nchecked);
+      });
+    }
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1342,6 +1402,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          sportBridge(strType);
+
           backuplistBridge(strType);
 
           systemBridge(strType);

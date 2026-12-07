@@ -252,7 +252,6 @@ public slots:
   void getRouteList(int index);
   void getRemarks(const QString &strGpsTime);
   void updateGetGpsData();
-private slots:
 
   void refreshSteps();
 
@@ -264,13 +263,15 @@ private slots:
 
   void on_btnMap_clicked();
 
-  void on_btnAIExerciseSuggestions_clicked();
-
   void on_btnList_clicked();
+
+  void on_btnAIExerciseSuggestions_clicked();
 
   void on_btnStepCount_clicked();
 
   void on_chkPlayRunVoice_clicked(bool checked);
+
+private slots:
 
 private:
   int curCount;

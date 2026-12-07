@@ -1267,6 +1267,8 @@ void Steps::stopRecordMotion() {
   ui->rbHiking->setEnabled(true);
   ui->rbRunning->setEnabled(true);
   ui->btnList->setEnabled(true);
+
+  qInfo() << "GPS 已停止...";
 }
 
 void Steps::refreshRoute() {
@@ -1296,11 +1298,11 @@ void Steps::refreshMotionData() {
 
   QString t00, t1, t2, t3, t4, t5;
 
-  if (ui->rbCycling->isChecked())
+  if (nSportType == 0)
     str_type = tr("Ride");
-  if (ui->rbHiking->isChecked())
+  if (nSportType == 1)
     str_type = tr("Hike");
-  if (ui->rbRunning->isChecked())
+  if (nSportType == 2)
     str_type = tr("Run");
   t00 = str_type + " " + t0;
 
