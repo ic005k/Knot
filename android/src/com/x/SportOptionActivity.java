@@ -24,16 +24,16 @@ public class SportOptionActivity extends AppCompatActivity {
     private EditText mEtTotalDistance;
     private EditText mEtTencentKey;
     private RadioGroup mRgMapProvider;
+    private boolean mIsDark;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 按项目约定获取暗黑状态
-        boolean isDark = ImmersiveUtil.applyRealImmersive(this);
-        int bgColor = isDark ? Color.BLACK : Color.WHITE;
-        int textColor = isDark ? Color.WHITE : Color.BLACK;
-        int editBg = isDark ? Color.DKGRAY : Color.WHITE;
+        mIsDark = ImmersiveUtil.applyRealImmersive(this);
+        int bgColor = mIsDark ? Color.BLACK : Color.WHITE;
+        int textColor = mIsDark ? Color.WHITE : Color.BLACK;
+        int dividerColor = mIsDark ? 0xFF444444 : 0xFFCCCCCC;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -51,8 +51,11 @@ public class SportOptionActivity extends AppCompatActivity {
         mEtStepThreshold = new EditText(this);
         mEtStepThreshold.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         mEtStepThreshold.setTextColor(textColor);
-        mEtStepThreshold.setBackgroundColor(editBg);
+        mEtStepThreshold.setMinHeight(dp2px(36));
+        mEtStepThreshold.setMinWidth(dp2px(80));
         root.addView(mEtStepThreshold);
+
+        addDivider(root, dividerColor);
 
         // 步长
         LinearLayout rowStepLen = new LinearLayout(this);
@@ -63,7 +66,8 @@ public class SportOptionActivity extends AppCompatActivity {
         mEtStepLength = new EditText(this);
         mEtStepLength.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         mEtStepLength.setTextColor(textColor);
-        mEtStepLength.setBackgroundColor(editBg);
+        mEtStepLength.setMinHeight(dp2px(36));
+        mEtStepLength.setMinWidth(dp2px(80));
         TextView tvCm = new TextView(this);
         tvCm.setText(" cm");
         tvCm.setTextColor(textColor);
@@ -71,6 +75,8 @@ public class SportOptionActivity extends AppCompatActivity {
         rowStepLen.addView(mEtStepLength);
         rowStepLen.addView(tvCm);
         root.addView(rowStepLen);
+
+        addDivider(root, dividerColor);
 
         // 运动总距离 + 校正按钮
         TextView tvDist = new TextView(this);
@@ -86,7 +92,24 @@ public class SportOptionActivity extends AppCompatActivity {
                 android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         );
         mEtTotalDistance.setTextColor(textColor);
-        mEtTotalDistance.setBackgroundColor(editBg);
+        mEtTotalDistance.setMinHeight(dp2px(36));
+        mEtTotalDistance.setMinWidth(dp2px(80));
+
+        // 输入框占满剩余空间
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            1.0f
+        );
+        mEtTotalDistance.setLayoutParams(etLp);
+
+        // 间隔占位
+        View spacer = new View(this);
+        LinearLayout.LayoutParams spacerLp = new LinearLayout.LayoutParams(
+            dp2px(16),
+            0
+        );
+        spacer.setLayoutParams(spacerLp);
 
         Button btnCorrect = new Button(this);
         btnCorrect.setText(isZh() ? "校正" : "Correct");
@@ -95,8 +118,11 @@ public class SportOptionActivity extends AppCompatActivity {
             MyActivity.PublicJavaCallCpp("sport_option_correct|==|" + distVal);
         });
         rowDist.addView(mEtTotalDistance);
+        rowDist.addView(spacer);
         rowDist.addView(btnCorrect);
         root.addView(rowDist);
+
+        addDivider(root, dividerColor);
 
         // 腾讯地图 Key
         TextView tvMapKey = new TextView(this);
@@ -122,8 +148,9 @@ public class SportOptionActivity extends AppCompatActivity {
 
         mEtTencentKey = new EditText(this);
         mEtTencentKey.setTextColor(textColor);
-        mEtTencentKey.setBackgroundColor(editBg);
         root.addView(mEtTencentKey);
+
+        addDivider(root, dividerColor);
 
         // 地图选择 OSM / 腾讯
         TextView tvMapSel = new TextView(this);
@@ -146,6 +173,8 @@ public class SportOptionActivity extends AppCompatActivity {
         mRgMapProvider.addView(rbOsm);
         mRgMapProvider.addView(rbTencent);
         root.addView(mRgMapProvider);
+
+        addDivider(root, dividerColor);
 
         // 返回按钮
         Button btnReturn = new Button(this);
@@ -180,6 +209,18 @@ public class SportOptionActivity extends AppCompatActivity {
                 }
             }
         );
+    }
+
+    private void addDivider(LinearLayout parent, int color) {
+        View divider = new View(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp2px(1)
+        );
+        lp.setMargins(0, dp2px(8), 0, dp2px(8));
+        divider.setLayoutParams(lp);
+        divider.setBackgroundColor(color);
+        parent.addView(divider);
     }
 
     private void sendToCppAndFinish() {
