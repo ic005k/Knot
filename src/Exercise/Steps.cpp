@@ -959,6 +959,16 @@ void Steps::updateGpsUI() {
     } else {
     }
   }
+
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "setCurrentSpeed", "SportActivity",
+                           mySpeed);
+    m_Method->execJavaFunc("mInstance", "setInfoText", "SportActivity",
+                           strGpsInfo);
+
+    m_Method->execJavaFunc("mInstance", "setDirectionText", "SportActivity",
+                           directionRoute);
+  }
 }
 
 void Steps::updateGetGpsData() {
@@ -1136,9 +1146,8 @@ void Steps::updateGetGpsData() {
 
   strGpsInfo = tr("Current Distance") + " : " + str1 + "\n" +
                tr("Exercise Duration") + " : " + str2 + "\n" + strDurationTime +
-               "\n" + strCurrentTemp +
-               "\nLon.-Lat.: " + QString::number(longitude) + " - " +
-               QString::number(latitude) + "\n" + strGpsStatus + "\n" +
+               strCurrentTemp + "\nLon.-Lat.: " + QString::number(longitude) +
+               " - " + QString::number(latitude) + "\n" + strGpsStatus + "\n" +
                tr("Total Distance") + " : " + strTotalDistance;
   strGpsInfoShow =
       strDurationTime + "\n" + tr("Total Distance") + " : " + strTotalDistance;

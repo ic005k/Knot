@@ -420,6 +420,30 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
   qInfo() << mInstance << callJavaName << className << arg;
 }
 
+// 重载：传入 double
+void Method::execJavaFunc(QString mInstance, QString callJavaName,
+                          QString className, double arg) {
+#ifdef Q_OS_ANDROID
+  // 构造 JNI 类路径和字段签名
+  QByteArray c1 = ("com/x/" + className).toUtf8();
+  QByteArray c2 = ("Lcom/x/" + className + ";").toUtf8();
+
+  // 获取静态对象实例
+  QJniObject instance = QJniObject::getStaticObjectField(
+      c1.constData(), mInstance.toUtf8().constData(), c2.constData());
+
+  if (instance.isValid()) {
+    // 签名为 "(D)V" 以匹配 double 参数
+    // D 代表 jdouble，V 代表 void 返回值
+    instance.callMethod<void>(callJavaName.toUtf8().constData(), "(D)V", arg);
+  } else {
+    qWarning() << "Failed to get static object field:" << mInstance
+               << "from class:" << className;
+  }
+#endif
+  qInfo() << mInstance << callJavaName << className << arg;
+}
+
 // 重载：传入 QStringList
 void Method::execJavaFunc(QString mInstance, QString callJavaName,
                           QString className, const QStringList &arg) {

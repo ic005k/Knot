@@ -19,6 +19,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class SportActivity extends AppCompatActivity {
 
+    public static SportActivity mInstance = null;
+
     public static final String EXTRA_INIT_INFO = "init_info";
     private static final String PREF_NAME = "sport_setting";
     private static final String KEY_LAST_TYPE = "sport_last_type";
@@ -49,6 +51,7 @@ public class SportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mInstance = this;
         mPref = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
 
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
@@ -120,16 +123,18 @@ public class SportActivity extends AppCompatActivity {
         topRow.addView(btnAi);
         root.addView(topRow);
 
-        // 圆形速度区域
+        // 速度区域，不再强制正方形
         LinearLayout speedWrap = new LinearLayout(this);
         LinearLayout.LayoutParams speedWrapLp = new LinearLayout.LayoutParams(
-            dp2px(180),
-            dp2px(180)
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
         );
         speedWrapLp.gravity = Gravity.CENTER_HORIZONTAL;
         speedWrap.setLayoutParams(speedWrapLp);
         speedWrap.setGravity(Gravity.CENTER);
         speedWrap.setBackgroundColor(mIsDark ? 0xFF222830 : 0xFFE8E8E8);
+        // 给一点内边距，不要紧贴文字
+        speedWrap.setPadding(dp2px(24), dp2px(8), dp2px(24), dp2px(8));
 
         LinearLayout speedInner = new LinearLayout(this);
         speedInner.setOrientation(LinearLayout.VERTICAL);
@@ -219,7 +224,7 @@ public class SportActivity extends AppCompatActivity {
             ViewGroup.LayoutParams.MATCH_PARENT
         );
         mSlideThumb.setLayoutParams(thumbLp);
-        mSlideThumb.setBackgroundColor(0xFF2880E0);
+        mSlideThumb.setBackgroundColor(0xBB2880E0);
 
         mSlideTrack.setOnTouchListener((v, event) -> handleSlideTouch(event));
         mSlideTrack.addView(mSlideThumb);
@@ -229,7 +234,7 @@ public class SportActivity extends AppCompatActivity {
         // 信息面板
         mTvInfo = new TextView(this);
         mTvInfo.setText(initInfoText);
-        mTvInfo.setTextSize(20);
+        mTvInfo.setTextSize(19);
         mTvInfo.setPadding(dp2px(20), dp2px(24), dp2px(20), dp2px(24));
         mTvInfo.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(
@@ -270,6 +275,13 @@ public class SportActivity extends AppCompatActivity {
 
             final String cmd = btnCmd[i];
             btn.setOnClickListener(v -> {
+                if (mIsRunning) {
+                    if (
+                        "sport_option".equals(cmd) || "sport_list".equals(cmd)
+                    ) {
+                        return;
+                    }
+                }
                 MyActivity.PublicJavaCallCpp(cmd);
             });
             bottomBtnRow.addView(btn);
@@ -394,5 +406,11 @@ public class SportActivity extends AppCompatActivity {
 
     private int dp2px(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        mInstance = null;
     }
 }
