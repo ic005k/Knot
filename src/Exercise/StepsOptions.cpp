@@ -129,6 +129,11 @@ void StepsOptions::on_editMapKey_textChanged() {}
 
 void StepsOptions::on_btnTestKey_clicked() {
   QString arg1 = ui->editMapKey->toPlainText().trimmed();
+  testMapKey(arg1);
+}
+
+void StepsOptions::testMapKey(const QString &mapKey) {
+  QString arg1 = mapKey.trimmed();
   if (m_Steps->addressResolver) {
     m_Steps->strMapKeyTestInfo = "";
     m_Steps->addressResolver->setTencentApiKey(arg1);
@@ -139,7 +144,12 @@ void StepsOptions::on_btnTestKey_clicked() {
       QThread::msleep(1);
     }
 
-    showInfo(appName, m_Steps->strMapKeyTestInfo);
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "showMessage", "SportOptionActivity",
+                             m_Steps->strMapKeyTestInfo);
+    } else {
+      showInfo(appName, m_Steps->strMapKeyTestInfo);
+    }
 
     // 确保编辑框内容不丢失
     ui->editMapKey->setPlainText(arg1);
@@ -161,10 +171,16 @@ void StepsOptions::on_rbTencent_clicked(bool checked) {
 }
 
 void StepsOptions::on_btnCorrection_clicked() {
+  double t_value = ui->editTotalDistance->text().trimmed().toDouble();
+  totalCorrection(t_value);
+}
+
+void StepsOptions::totalCorrection(double t_value) {
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
-  Reg.setValue("/GPS/TotalDistance", ui->editTotalDistance->text().trimmed());
+  Reg.setValue("/GPS/TotalDistance", t_value);
   Reg.sync();
 
+  ui->editTotalDistance->setText(QString::number(t_value));
   m_Steps->strTotalDistance = ui->editTotalDistance->text().trimmed() + " km";
   m_Steps->strGpsInfoShow =
       QString(" \n") + " \n" + " \n" + " \n" + " \n" + " \n" + " \n" + " \n" +

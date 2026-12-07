@@ -1388,6 +1388,31 @@ void sportBridge(const QString &strType) {
   }
 }
 
+void sportoptionBridge(const QString &strType) {
+  if (strType.startsWith("sport_option_correct|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString value = list.at(1);
+      QTimer::singleShot(100, mw_one, [value]() {
+        m_StepsOptions->totalCorrection(value.toDouble());
+      });
+    }
+  }
+
+  if (strType.startsWith("sport_option_test_key|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString value = list.at(1);
+      QTimer::singleShot(100, mw_one,
+                         [value]() { m_StepsOptions->testMapKey(value); });
+    }
+  }
+
+  if (strType.startsWith("sport_option_apply_key")) {
+    safeDelayedInvoke(100, []() { m_StepsOptions->on_btnWeb_clicked(); });
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1403,6 +1428,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          sportoptionBridge(strType);
+
           sportBridge(strType);
 
           backuplistBridge(strType);

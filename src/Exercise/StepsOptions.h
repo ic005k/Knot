@@ -20,17 +20,22 @@ public:
   void init();
   bool isTextChange;
 
+  void totalCorrection(double t_value);
+  void testMapKey(const QString &mapKey);
+
 protected:
   bool eventFilter(QObject *obj, QEvent *evn) override;
   void closeEvent(QCloseEvent *event) override;
+
+public slots:
+  void on_btnWeb_clicked();
+
 private slots:
   void on_btnBack_clicked();
 
   void on_editStepsThreshold_textChanged(const QString &arg1);
 
   void on_editStepLength_textChanged(const QString &arg1);
-
-  void on_btnWeb_clicked();
 
   void on_editMapKey_textChanged();
 

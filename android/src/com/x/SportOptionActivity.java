@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class SportOptionActivity extends AppCompatActivity {
 
+    public static SportOptionActivity mInstance = null;
+
     public static final String EXTRA_OPT_ARRAY = "opt_array";
     public static final int MAP_OSM = 0;
     public static final int MAP_TENCENT = 1;
@@ -29,6 +31,7 @@ public class SportOptionActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mInstance = this;
 
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
         int bgColor = mIsDark ? Color.BLACK : Color.WHITE;
@@ -253,5 +256,22 @@ public class SportOptionActivity extends AppCompatActivity {
 
     private int dp2px(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            boolean dark = ImmersiveUtil.applyRealImmersive(this);
+            int textColor = dark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        mInstance = null;
     }
 }
