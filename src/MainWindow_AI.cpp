@@ -229,8 +229,8 @@ void MainWindow::sendAiChatRequest(const AiSingleRecord &cfg,
               if (isAndroid) {
                 QStringList list;
                 list.append(aiReplyText);
-                m_Method->refreshJavaData("showAiMarkdownDialog", "MyActivity",
-                                          list);
+                m_Method->refreshJavaData("showAiMarkdownDialog",
+                                          "SportActivity", list);
               } else {
                 showInfo(tr("AI Response Completed"), aiReplyText);
               }

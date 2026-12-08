@@ -26,6 +26,12 @@ StepsOptions::StepsOptions(QWidget *parent)
   QValidator *validator3 =
       new QRegularExpressionValidator(regxNumber, ui->editTotalDistance);
   ui->editTotalDistance->setValidator(validator3);
+
+  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+  QString str1 = Reg.value("GPS/StepsThreshold", 10000).toString();
+  ui->editStepsThreshold->setText(str1);
+  str1 = Reg.value("GPS/StepsLength", 35).toString();
+  ui->editStepLength->setText(str1);
 }
 
 StepsOptions::~StepsOptions() { delete ui; }
@@ -164,14 +170,16 @@ void StepsOptions::testMapKey(const QString &mapKey) {
 void StepsOptions::on_rbOsm_clicked(bool checked) {
   ui->rbTencent->setChecked(!checked);
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
-  Reg.setValue("/Map/MapType1", checked);
+  Reg.setValue("/Map/MapType1", 1);
+  Reg.setValue("/Map/MapType2", 0);
   Reg.sync();
 }
 
 void StepsOptions::on_rbTencent_clicked(bool checked) {
   ui->rbOsm->setChecked(!checked);
   QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
-  Reg.setValue("/Map/MapType2", checked);
+  Reg.setValue("/Map/MapType1", 0);
+  Reg.setValue("/Map/MapType2", 1);
   Reg.sync();
 }
 

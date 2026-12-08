@@ -16,10 +16,13 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
 
 public class SportActivity extends AppCompatActivity {
 
     public static SportActivity mInstance = null;
+
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
 
     public static final String EXTRA_INIT_INFO = "init_info";
     private static final String PREF_NAME = "sport_setting";
@@ -119,6 +122,7 @@ public class SportActivity extends AppCompatActivity {
         btnAi.setLayoutParams(aiLp);
         btnAi.setClickable(true);
         btnAi.setOnClickListener(v -> {
+            showAiLoadingDialog();
             MyActivity.PublicJavaCallCpp("sport_ai");
         });
 
@@ -413,6 +417,36 @@ public class SportActivity extends AppCompatActivity {
 
     private int dp2px(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /** 显示AI分析等待弹窗，带转圈ProgressBar */
+    public void showAiLoadingDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    /** 关闭AI等待弹窗 */
+    public void dismissAiLoadingDialog() {
+        runOnUiThread(() -> {
+            MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    /**
+     * C++调用：AI分析结果弹窗，支持简易MD渲染，支持 # ~ #### 标题
+     * @param mdList 数组，仅第0项存放Markdown原始文本
+     */
+    public void showAiMarkdownDialog(ArrayList<String> mdList) {
+        // 先关闭本页面的loading弹窗
+        dismissAiLoadingDialog();
+        // 调用MyActivity公共静态方法，传入当前this作为上下文
+        MyActivity.showAiMarkdownDialog(this, mdList);
     }
 
     @Override

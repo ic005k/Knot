@@ -1423,6 +1423,8 @@ void sportoptionBridge(const QString &strType) {
         key = list.at(4);
         mapProvider = list.at(5);
         QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+        Reg.setValue("GPS/StepsThreshold", thresh);
+        Reg.setValue("GPS/StepsLength", stepLen);
         // Reg.setValue("/GPS/TotalDistance", dist);
         Reg.setValue("/Map/MapKey", key);
         if (mapProvider == "0") {

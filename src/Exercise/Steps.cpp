@@ -3259,6 +3259,9 @@ void Steps::on_btnStepCount_clicked() {
 }
 
 void Steps::on_chkPlayRunVoice_clicked(bool checked) {
+  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+  Reg.setValue("GPS/isPlayRunVoice", checked);
+  Reg.sync();
   if (checked) {
     m_Method->stopPlayMyText();
     m_Method->playMyText(ui->lblDirection->text());
