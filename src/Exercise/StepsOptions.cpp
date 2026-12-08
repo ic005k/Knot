@@ -101,13 +101,18 @@ void StepsOptions::init() {
   ui->editTotalDistance->setText(QString::number(m_td));
 
   QString key = Reg.value("/Map/MapKey", "").toString();
+  bool mapType1 = Reg.value("/Map/MapType1", 0).toBool();
+  bool mapType2 = Reg.value("/Map/MapType2", 1).toBool();
   if (isAndroid) {
     QStringList list;
     list.append(ui->editStepsThreshold->text());
     list.append(ui->editStepLength->text());
     list.append(QString::number(m_td));
     list.append(key);
-    list.append("1");
+    if (mapType1)
+      list.append("0");
+    if (mapType2)
+      list.append("1");
     m_Method->execJavaFunc("mInstance", "openSportOption", "MyActivity", list);
   }
 }

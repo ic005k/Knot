@@ -242,7 +242,7 @@ public class SportActivity extends AppCompatActivity {
         // 信息面板
         mTvInfo = new TextView(this);
         mTvInfo.setText(initInfoText);
-        mTvInfo.setTextSize(19);
+        mTvInfo.setTextSize(18);
         mTvInfo.setPadding(dp2px(20), dp2px(24), dp2px(20), dp2px(24));
         mTvInfo.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(

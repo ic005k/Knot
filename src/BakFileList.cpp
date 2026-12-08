@@ -105,7 +105,7 @@ void BakFileList::loadBakFile() {
   if (isAndroid) {
     QStringList list = getData();
     m_Method->execJavaFunc("mInstance", "openBackupList", "MyActivity", list);
-    // m_Method->openBackupList(list);
+
   } else {
     m_Method->setWinPos(this, 350, 3);
 

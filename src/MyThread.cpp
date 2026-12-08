@@ -226,10 +226,13 @@ void MainWindow::importDataDone() {
 
   if (isPasswordError) {
     safeCloseProgress();
-    showInfo(appName, tr("The password of the encrypted file is wrong!"));
+    QString msgContent = tr("The password of the encrypted file is wrong!");
 
     if (isAndroid) {
-      m_Method->openMainEntranceWindow();
+      m_Method->execJavaFunc("mInstance", "showMessage", "BackupListActivity",
+                             msgContent);
+    } else {
+      showInfo(appName, msgContent);
     }
 
     return;
@@ -260,10 +263,12 @@ void MainWindow::importDataDone() {
 
   safeCloseProgress();
 
-  showInfo(appName, tr("Data import was successful."));
-
+  QString msgContent = tr("Data import was successful.");
   if (isAndroid) {
-    m_Method->openMainEntranceWindow();
+    m_Method->execJavaFunc("mInstance", "showMessage", "BackupListActivity",
+                           msgContent);
+  } else {
+    showInfo(appName, msgContent);
   }
 }
 
@@ -310,11 +315,15 @@ void MainWindow::bakDataDone() {
 
       QString msgContent = tr("The data was exported successfully.") + "\n\n" +
                            zipfile + "\n\n" + fileSize;
-      QMessageBox::information(this, "Knot", msgContent);
 
       if (isAndroid) {
-        m_Method->openMainEntranceWindow();
+        m_Method->execJavaFunc("mInstance", "showMessage", "BackupListActivity",
+                               msgContent);
+        QStringList list = m_BakFileList->getData();
+        m_Method->execJavaFunc("mInstance", "refreshList", "BackupListActivity",
+                               list);
       } else {
+        QMessageBox::information(this, "Knot", msgContent);
         mw_one->m_BakFileList->refreshBakFile();
       }
     }

@@ -1149,8 +1149,7 @@ void Steps::updateGetGpsData() {
                strCurrentTemp + "\nLon.-Lat.: " + QString::number(longitude) +
                " - " + QString::number(latitude) + "\n" + strGpsStatus + "\n" +
                tr("Total Distance") + " : " + strTotalDistance;
-  strGpsInfoShow =
-      strDurationTime + "\n" + tr("Total Distance") + " : " + strTotalDistance;
+  strGpsInfoShow = "\n" + tr("Total Distance") + " : " + strTotalDistance;
 
   if (m_distance > 0 || isGpsTest) {
     // 先校验经纬度是否在有效范围（-90~90纬度，-180~180经度）
@@ -2504,10 +2503,13 @@ void Steps::setMapType() {
 #ifdef Q_OS_ANDROID
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   if (activity.isValid()) {
-    int mapKey = 1;
-    if (m_StepsOptions->ui->rbOsm->isChecked())
+    int mapKey = 2;
+    QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+    bool mapType1 = Reg.value("/Map/MapType1", 0).toBool();
+    bool mapType2 = Reg.value("/Map/MapType2", 0).toBool();
+    if (mapType1)
       mapKey = 1;
-    if (m_StepsOptions->ui->rbTencent->isChecked())
+    if (mapType2)
       mapKey = 2;
 
     // JNI调用：传递int参数，签名改为"(I)V"

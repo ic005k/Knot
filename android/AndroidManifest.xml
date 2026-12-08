@@ -239,7 +239,11 @@
         >
         </activity>
 
-        <activity android:name=".ReadListActivity" android:exported="false" />
+        <activity
+            android:name=".ReadListActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
 
         <activity android:name=".TodoActivity" android:exported="false" />
 
@@ -308,26 +312,29 @@
         <!-- 原生窗口 MainEntrance，普通内部窗口，无启动器filter -->
         <activity
             android:name=".MainEntrance"
+            android:launchMode="singleTask"
             android:exported="false"
             android:screenOrientation="portrait"
             android:excludeFromRecents="false"
             android:taskAffinity="com.x"
-            android:launchMode="standard"
         />
 
         <activity
             android:name="com.x.BackupListActivity"
+            android:launchMode="singleTask"
             android:exported="false"
         />
 
         <activity
             android:name="com.x.SportActivity"
+            android:launchMode="singleTask"
             android:exported="false"
             android:screenOrientation="portrait"
         />
 
         <activity
             android:name="com.x.SportOptionActivity"
+            android:launchMode="singleTask"
             android:exported="false"
             android:screenOrientation="portrait"
         />

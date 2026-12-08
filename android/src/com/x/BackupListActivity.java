@@ -18,6 +18,10 @@ import java.util.List;
 
 public class BackupListActivity extends AppCompatActivity {
 
+    public static BackupListActivity mInstance = null;
+
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
+
     public static final String EXTRA_FILES = "file_list";
     public static final String EXTRA_IS_DARK = "is_dark";
 
@@ -25,9 +29,13 @@ public class BackupListActivity extends AppCompatActivity {
     private List<String> mFileList;
     private int mSelectedIndex = -1;
 
+    private ListView mListView;
+    private ArrayAdapter<String> mAdapter;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mInstance = this;
 
         Intent intent = getIntent();
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
@@ -78,8 +86,8 @@ public class BackupListActivity extends AppCompatActivity {
         btnBackup.setBackgroundColor(btnBg);
         btnBackup.setTextColor(btnTextColor);
         btnBackup.setOnClickListener(v -> {
+            showAiLoadingDialog();
             MyActivity.PublicJavaCallCpp("backup_create");
-            finish();
         });
 
         topRow.addView(titleTv);
@@ -87,21 +95,17 @@ public class BackupListActivity extends AppCompatActivity {
         root.addView(topRow);
 
         // 列表
-        ListView listView = new ListView(this);
+        mListView = new ListView(this);
         LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             0,
             1.0f
         );
         listLp.setMargins(0, dp2px(8), 0, dp2px(8));
-        listView.setLayoutParams(listLp);
-        listView.setDividerHeight(dp2px(1));
+        mListView.setLayoutParams(listLp);
+        mListView.setDividerHeight(dp2px(1));
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-            this,
-            0,
-            mFileList
-        ) {
+        mAdapter = new ArrayAdapter<String>(this, 0, mFileList) {
             @Override
             public View getView(
                 int position,
@@ -127,12 +131,12 @@ public class BackupListActivity extends AppCompatActivity {
                 return tv;
             }
         };
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener((parent, view, position, id) -> {
+        mListView.setAdapter(mAdapter);
+        mListView.setOnItemClickListener((parent, view, position, id) -> {
             mSelectedIndex = position;
-            adapter.notifyDataSetChanged();
+            mAdapter.notifyDataSetChanged();
         });
-        root.addView(listView);
+        root.addView(mListView);
 
         // 底部按钮
         LinearLayout bottomRow = new LinearLayout(this);
@@ -145,7 +149,6 @@ public class BackupListActivity extends AppCompatActivity {
         btnFromFile.setTextColor(btnTextColor);
         btnFromFile.setOnClickListener(v -> {
             MyActivity.PublicJavaCallCpp("backup_restore_external");
-            finish();
         });
 
         Button btnRestore = new Button(this);
@@ -153,11 +156,23 @@ public class BackupListActivity extends AppCompatActivity {
         btnRestore.setBackgroundColor(btnBg);
         btnRestore.setTextColor(btnTextColor);
         btnRestore.setOnClickListener(v -> {
-            if (mSelectedIndex >= 0 && mSelectedIndex < mFileList.size()) {
-                String fileName = mFileList.get(mSelectedIndex);
-                MyActivity.PublicJavaCallCpp("backup_restore|==|" + fileName);
-                finish();
+            if (mSelectedIndex < 0 || mSelectedIndex >= mFileList.size()) {
+                return;
             }
+            String fileName = mFileList.get(mSelectedIndex);
+            String confirmMsg = isZh()
+                ? "确定要恢复此备份吗？"
+                : "Are you sure to restore this backup?";
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setMessage(confirmMsg + "\n\n" + fileName)
+                .setPositiveButton(isZh() ? "是" : "Yes", (dialog, which) -> {
+                    showAiLoadingDialog();
+                    MyActivity.PublicJavaCallCpp(
+                        "backup_restore|==|" + fileName
+                    );
+                })
+                .setNegativeButton(isZh() ? "否" : "No", null)
+                .show();
         });
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
@@ -189,11 +204,65 @@ public class BackupListActivity extends AppCompatActivity {
         );
     }
 
+    /**
+     * 外部刷新列表，入参和打开窗口一致
+     */
+    public void refreshList(ArrayList<String> newList) {
+        BackupListActivity act = mInstance;
+        if (act == null || act.isFinishing()) {
+            return;
+        }
+        act.runOnUiThread(() -> {
+            act.mFileList.clear();
+            if (newList != null) {
+                act.mFileList.addAll(newList);
+            }
+            act.mSelectedIndex = -1;
+            act.mAdapter.notifyDataSetChanged();
+        });
+    }
+
     private boolean isZh() {
         return MyActivity.zh_cn;
     }
 
     private int dp2px(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /** 显示AI分析等待弹窗，带转圈ProgressBar */
+    public void showAiLoadingDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    /** 关闭AI等待弹窗 */
+    public void dismissAiLoadingDialog() {
+        runOnUiThread(() -> {
+            MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+            boolean dark = ImmersiveUtil.applyRealImmersive(this);
+            int textColor = dark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        mInstance = null;
     }
 }

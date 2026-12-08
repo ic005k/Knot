@@ -16,6 +16,7 @@ public:
 
   void loadBakFile();
   void refreshBakFile();
+  QStringList getData();
 
 protected:
   void closeEvent(QCloseEvent *event) override;
@@ -30,7 +31,6 @@ private slots:
 
 private:
   Ui::BakFileList *ui;
-  QStringList getData();
 };
 
 #endif // BAKFILELIST_H
