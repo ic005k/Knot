@@ -232,6 +232,11 @@ int AboutThis::parse_UpdateJSON(QString str) {
 }
 
 void AboutThis::show_download() {
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "openProgressActivity", "MyActivity",
+                           tr("Downloading..."));
+  }
+
   int aver = getAndroidVer();
   // Android7.0及以上
   if (aver >= 24) {

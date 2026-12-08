@@ -333,6 +333,13 @@
         />
 
         <activity
+            android:name="com.x.ProgressActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:screenOrientation="portrait"
+        />
+
+        <activity
             android:name="com.x.SportActivity"
             android:launchMode="singleTask"
             android:exported="false"

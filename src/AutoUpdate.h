@@ -21,17 +21,17 @@ class AutoUpdate;
 class AutoUpdate : public QDialog {
   Q_OBJECT
 
- public:
-  explicit AutoUpdate(QWidget* parent = nullptr);
+public:
+  explicit AutoUpdate(QWidget *parent = nullptr);
   ~AutoUpdate();
-  Ui::AutoUpdate* ui;
+  Ui::AutoUpdate *ui;
 
   QString strLinuxTargetFile;
   QString tempDir;
   QString filename;
-  QNetworkAccessManager* manager;
-  QNetworkReply* reply;
-  QFile* myfile;
+  QNetworkAccessManager *manager;
+  QNetworkReply *reply;
+  QFile *myfile;
 
   void doProcessReadyRead();
   void doProcessFinished();
@@ -41,22 +41,24 @@ class AutoUpdate : public QDialog {
 
   QString GetFileSize(qint64 size);
 
-  QString GetFileSize(const qint64& size, int precision);
+  QString GetFileSize(const qint64 &size, int precision);
 
   void startDownload(QString strLink, QString tarFile);
 
   void resolveHfRedirect(const QString &srcUrl);
-  protected:
-  void closeEvent(QCloseEvent* event);
-  void keyPressEvent(QKeyEvent* event);
-  bool eventFilter(QObject* watch, QEvent* evn);
- private slots:
+
+protected:
+  void closeEvent(QCloseEvent *event);
+  void keyPressEvent(QKeyEvent *event);
+  bool eventFilter(QObject *watch, QEvent *evn);
+
+public slots:
 
   void on_btnCancel_clicked();
 
- private:
+private:
   bool isCancel = false;
-     void cancelDownload();
+  void cancelDownload();
 };
 
-#endif  // AUTOUPDATE_H
+#endif // AUTOUPDATE_H

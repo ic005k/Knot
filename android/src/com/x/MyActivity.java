@@ -1274,6 +1274,13 @@ public class MyActivity
         startActivity(intent);
     }
 
+    public void openProgressActivity(String strInfo) {
+        Intent intent = new Intent(this, ProgressActivity.class);
+        intent.putExtra(ProgressActivity.EXTRA_TEXT, strInfo);
+        intent.putExtra(ProgressActivity.EXTRA_PROGRESS, 0);
+        startActivity(intent);
+    }
+
     public void openSportActivity(String strInfo) {
         Intent intent = new Intent(this, SportActivity.class);
         intent.putExtra(SportActivity.EXTRA_INIT_INFO, strInfo);

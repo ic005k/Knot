@@ -1469,6 +1469,12 @@ void aboutBridge(const QString &strType) {
     safeDelayedInvoke(100,
                       []() { mw_one->m_AboutThis->on_btnViewLog_clicked(); });
   }
+
+  if (strType.startsWith("progress_cancel")) {
+    safeDelayedInvoke(100, []() {
+      mw_one->m_AboutThis->m_AutoUpdate->on_btnCancel_clicked();
+    });
+  }
 }
 
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {

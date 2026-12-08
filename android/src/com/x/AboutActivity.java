@@ -154,7 +154,7 @@ public class AboutActivity extends AppCompatActivity {
             btn.setLayoutParams(btnLp);
 
             final String cmd = cmdTags[i];
-            if ("about_copy_link".equals(cmd) || "about_back".equals(cmd)) {
+            if ("about_copy_link".equals(cmd)) {
                 btn.setVisibility(View.GONE);
             }
 

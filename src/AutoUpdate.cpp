@@ -61,6 +61,10 @@ void AutoUpdate::doProcessReadyRead() {
 }
 
 void AutoUpdate::doProcessFinished() {
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "closeWindow", "ProgressActivity");
+  }
+
   const bool canceled =
       isCancel ||
       (reply && reply->error() == QNetworkReply::OperationCanceledError);
@@ -112,9 +116,15 @@ void AutoUpdate::doProcessDownloadProgress(qint64 recv_total,
 
   ui->progressBar->setMaximum(all_total);
   ui->progressBar->setValue(recv_total);
-  ui->lblTxt->setText(tr("Download Progress") + " : \n" +
-                      GetFileSize(recv_total, 2) + " -> " +
-                      GetFileSize(all_total, 2));
+  QString str = tr("Download Progress") + " : \n" + GetFileSize(recv_total, 2) +
+                " -> " + GetFileSize(all_total, 2);
+  ui->lblTxt->setText(str);
+
+  m_Method->execJavaFunc("mInstance", "setInfoText", "ProgressActivity", str);
+  int value =
+      static_cast<int>((static_cast<double>(recv_total) / all_total) * 100.0);
+  m_Method->execJavaFunc("mInstance", "setProgressValue", "ProgressActivity",
+                         value);
 
   if (recv_total == all_total) {
     if (recv_total < 10000) {
@@ -362,11 +372,6 @@ void AutoUpdate::keyPressEvent(QKeyEvent *event) {
 void AutoUpdate::on_btnCancel_clicked() {
   cancelDownload();
   close();
-  if (isAndroid) {
-    if (mw_one->m_Preferences->isHidden()) {
-      m_Method->openMainEntranceWindow();
-    }
-  }
 }
 
 void AutoUpdate::cancelDownload() {
