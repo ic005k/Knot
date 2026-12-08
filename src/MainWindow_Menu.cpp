@@ -14,15 +14,11 @@ void MainWindow::on_actionAbout() {
   int x, y;
   if (!isAndroid) {
     m_Method->setWinPos(m_AboutThis, 350, 3);
+    m_AboutThis->show();
   } else {
-    m_AboutThis->setFixedWidth(this->width());
-    m_AboutThis->setFixedHeight(this->height());
-    x = this->geometry().x();
-    y = this->geometry().y();
-    m_AboutThis->setGeometry(x, y, this->width(), this->height());
+    m_Method->execJavaFunc("mInstance", "openAboutActivity", "MyActivity",
+                           str.trimmed());
   }
-
-  m_AboutThis->show();
 }
 
 void MainWindow::addMyTab(const QString &customTabText) {

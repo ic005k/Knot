@@ -35,6 +35,14 @@ AboutThis::AboutThis(QWidget *parent) : QDialog(parent), ui(new Ui::AboutThis) {
       "border-image:url(:/res/apk.png) 4 4 4 4 stretch stretch;"
       "}");
 
+  if (isAndroid) {
+    QString src = ":/res/apk.png";
+    QString dst = "/storage/emulated/0/.Knot/apk.png";
+    if (!QFile::exists(dst)) {
+      QFile::copy(src, dst);
+    }
+  }
+
   manager = new QNetworkAccessManager(nullptr);
   connect(manager, SIGNAL(finished(QNetworkReply *)), this,
           SLOT(replyFinished(QNetworkReply *)));
@@ -209,8 +217,13 @@ int AboutThis::parse_UpdateJSON(QString str) {
       }
     } else {
       if (!blAutoCheckUpdate) {
-        showInfo(tr("Upgrade Check"),
-                 tr("You are currently using the latest version!"));
+        QString msg = tr("You are currently using the latest version!");
+        if (isAndroid) {
+          m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity",
+                                 msg);
+        } else {
+          showInfo(tr("Upgrade Check"), msg);
+        }
       }
     }
   }
@@ -308,9 +321,10 @@ void AboutThis::on_btnViewLog_clicked() {
       logEdit->show();
       logEdit->activateWindow();
     } else {
-      QStringList list;
-      list.append(log);
-      m_Method->refreshJavaData("showCommonMsgDialog", "MyActivity", list);
+      // QStringList list;
+      // list.append(log);
+      // m_Method->refreshJavaData("showCommonMsgDialog", "MyActivity", list);
+      m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity", log);
     }
   });
 }

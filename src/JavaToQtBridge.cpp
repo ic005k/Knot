@@ -1443,6 +1443,34 @@ void sportoptionBridge(const QString &strType) {
   }
 }
 
+void aboutBridge(const QString &strType) {
+  if (strType == "about_back") {
+    QMetaObject::invokeMethod(
+        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        Qt::QueuedConnection);
+  }
+
+  if (strType.startsWith("about_report")) {
+    safeDelayedInvoke(100,
+                      []() { mw_one->m_AboutThis->on_btnHomePage_clicked(); });
+  }
+
+  if (strType.startsWith("about_download_latest")) {
+    safeDelayedInvoke(
+        100, []() { mw_one->m_AboutThis->on_btnDownloadUP_clicked(); });
+  }
+
+  if (strType.startsWith("about_check_update")) {
+    safeDelayedInvoke(
+        100, []() { mw_one->m_AboutThis->on_btnCheckUpdate_clicked(); });
+  }
+
+  if (strType.startsWith("about_view_log")) {
+    safeDelayedInvoke(100,
+                      []() { mw_one->m_AboutThis->on_btnViewLog_clicked(); });
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1458,6 +1486,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          aboutBridge(strType);
+
           sportoptionBridge(strType);
 
           sportBridge(strType);

@@ -1268,6 +1268,12 @@ public class MyActivity
     }
 
     // =========================================================================================
+    public void openAboutActivity(String strInfo) {
+        Intent intent = new Intent(this, AboutActivity.class);
+        intent.putExtra(AboutActivity.EXTRA_ABOUT_TEXT, strInfo);
+        startActivity(intent);
+    }
+
     public void openSportActivity(String strInfo) {
         Intent intent = new Intent(this, SportActivity.class);
         intent.putExtra(SportActivity.EXTRA_INIT_INFO, strInfo);

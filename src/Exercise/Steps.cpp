@@ -555,6 +555,10 @@ void Steps::setTableSteps(qlonglong steps) {
   QString stepLength = stepsObj["Length"].toString("35");
   stepsThreshold = stepsObj["Threshold"].toString("10000");
 
+  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+  stepLength = Reg.value("GPS/StepsLength", 35).toString();
+  stepsThreshold = Reg.value("GPS/StepsThreshold", 10000).toString();
+
   m_StepsOptions->ui->editStepLength->setText(stepLength);
   m_StepsOptions->ui->editStepsThreshold->setText(stepsThreshold);
 
