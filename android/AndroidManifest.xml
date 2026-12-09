@@ -665,6 +665,7 @@
 
         <activity
             android:name="com.x.reader.DocumentActivity"
+            android:launchMode="singleTask"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
         />

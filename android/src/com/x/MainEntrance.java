@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -33,6 +34,8 @@ import java.util.List;
  * Java仅负责视图渲染、事件转发；业务逻辑全部在C++
  */
 public class MainEntrance extends AppCompatActivity {
+
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
 
     private static final int REQ_ALL_PERMISSIONS = 200;
     private static final int REQ_BACKGROUND_LOCATION = 201;
@@ -238,7 +241,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTabTodo = findViewById(R.id.tv_tab_todo);
         mTabTodo.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_todo");
-            finish();
+            // finish();
         });
 
         mTabNote = findViewById(R.id.tab_note_layout);
@@ -959,5 +962,40 @@ public class MainEntrance extends AppCompatActivity {
             }
         }
     }
+
     /////////////////////////////////////////////////////////////////////////////
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
+            int textColor = isDark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
+
+    /** 显示AI分析等待弹窗，带转圈ProgressBar */
+    public void showAiLoadingDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    /** 关闭AI等待弹窗 */
+    public void dismissAiLoadingDialog() {
+        runOnUiThread(() -> {
+            MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    private boolean isZh() {
+        return MyActivity.zh_cn;
+    }
 }

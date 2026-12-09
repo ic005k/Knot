@@ -1403,6 +1403,9 @@ void Todo::openTodoUI() {
 
   qInfo() << "listTodo=" << listTodo;
   if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                           "MainEntrance");
+    m_Method->closeMainEntranceWindow();
     openTodoListWindow(listTodo);
   } else {
     setDataToTodoList();
@@ -1425,7 +1428,6 @@ void Todo::openTodoUI() {
 }
 
 void Todo::openTodo() {
-  m_Method->closeMainEntranceWindow();
 
   // 延迟一小段时间再触发，避免模块快速切换时反复启停
   QTimer::singleShot(500, m_NotesList, &NotesList::rebuilderNotesVector);
@@ -1433,15 +1435,23 @@ void Todo::openTodo() {
   isPasswordError = false;
   isGetWebDavModiTime = true;
 
-  mw_one->showProgress();
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance");
+  } else {
+    mw_one->showProgress();
+  }
 
   if (mw_one->ui->chkAutoSync->isChecked() &&
       mw_one->ui->chkWebDAV->isChecked()) {
     if (!m_CloudBackup->checkWebDAVConnection()) {
-      mw_one->safeCloseProgress();
-      showInfo(appName,
-               tr("WebDAV connection failed. Please check the network, "
-                  "website address or login information."));
+      QString str = tr("WebDAV connection failed. Please check the network, "
+                       "website address or login information.");
+      if (isAndroid) {
+        m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance", str);
+      } else {
+        mw_one->safeCloseProgress();
+        showInfo(appName, str);
+      }
 
       QTimer::singleShot(100, mw_one, [this]() { openTodoUI(); });
       return;
@@ -1520,12 +1530,16 @@ void Todo::openTodo() {
                             tr("Decompression failed.Please verify the data "
                                "encryption password.");
 
-                        showInfo("Knot", errorInfo);
                         isPasswordError = true;
                         QFile::remove(zFile);
 
-                        if (isAndroid)
+                        if (isAndroid) {
                           m_Method->openMainEntranceWindow();
+                          m_Method->execJavaFunc("mInstance", "showMessage",
+                                                 "MainEntrance", errorInfo);
+                        } else {
+                          showInfo("Knot", errorInfo);
+                        }
 
                         return;
                       }
