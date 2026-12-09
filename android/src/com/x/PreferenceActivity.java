@@ -1,16 +1,20 @@
 package com.x;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 
@@ -26,7 +30,10 @@ public class PreferenceActivity extends AppCompatActivity {
     private EditText editModelId;
     private TextView mTvLocalModelTitle;
     private TextView mTvModelStatus;
+    private Button btnLocalModelItem;
     private int contentMargin;
+    private int selectedBgDark = 0xFF335577;
+    private int selectedBgLight = 0xFFCCE8FF;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,7 +86,6 @@ public class PreferenceActivity extends AppCompatActivity {
         editConcurrency = createEditText("", hintColor, textColor);
         rootLayout.addView(labelConcurrency);
         rootLayout.addView(editConcurrency);
-
         rootLayout.addView(createDivider());
 
         // AI 分区
@@ -110,7 +116,6 @@ public class PreferenceActivity extends AppCompatActivity {
         LinearLayout rowBtnModel = new LinearLayout(this);
         rowBtnModel.setOrientation(LinearLayout.HORIZONTAL);
         rowBtnModel.setGravity(Gravity.CENTER);
-
         Button btnSelectModel = createButton(isZh() ? "选取" : "Select");
         btnSelectModel.setOnClickListener(v ->
             MyActivity.PublicJavaCallCpp("pref_select_model")
@@ -123,34 +128,41 @@ public class PreferenceActivity extends AppCompatActivity {
         btnTestApi.setOnClickListener(v ->
             MyActivity.PublicJavaCallCpp("pref_test_api")
         );
-
         rowBtnModel.addView(btnSelectModel);
         rowBtnModel.addView(btnDeleteModel);
         rowBtnModel.addView(btnTestApi);
         rootLayout.addView(rowBtnModel);
         rootLayout.addView(createDivider());
 
-        // 本地模型标题（换行：文字 + 路径）
+        // 本地模型标题 + 下载按钮同一行
+        LinearLayout rowLocalHeader = new LinearLayout(this);
+        rowLocalHeader.setOrientation(LinearLayout.HORIZONTAL);
+        rowLocalHeader.setGravity(Gravity.CENTER_VERTICAL);
         mTvLocalModelTitle = createLabel("", textColor);
-        rootLayout.addView(mTvLocalModelTitle);
-
-        Button btnLocalModelItem = createButton(
-            "multilingual-e5-small-fp32.gguf"
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            1
         );
+        mTvLocalModelTitle.setLayoutParams(titleLp);
+        Button btnDownloadModel = createButton(isZh() ? "下载" : "Download");
+        btnDownloadModel.setOnClickListener(v ->
+            MyActivity.PublicJavaCallCpp("pref_download_model")
+        );
+        rowLocalHeader.addView(mTvLocalModelTitle);
+        rowLocalHeader.addView(btnDownloadModel);
+        rootLayout.addView(rowLocalHeader);
+
+        // 模型名称按钮 ，用来展示当前选中模型
+        btnLocalModelItem = createButton("");
         btnLocalModelItem.setOnClickListener(v ->
             MyActivity.PublicJavaCallCpp("pref_local_model_click")
         );
         rootLayout.addView(btnLocalModelItem);
 
-        // 模型状态文本，放在下载按钮上方
+        // 模型状态文本
         mTvModelStatus = createLabel("", textColor);
         rootLayout.addView(mTvModelStatus);
-
-        Button btnDownloadModel = createButton(isZh() ? "下载" : "Download");
-        btnDownloadModel.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("pref_download_model")
-        );
-        rootLayout.addView(btnDownloadModel);
 
         scrollRoot.addView(rootLayout);
         setContentView(scrollRoot);
@@ -166,13 +178,79 @@ public class PreferenceActivity extends AppCompatActivity {
                 editApiKey.setText(initList.get(2));
                 editModelId.setText(initList.get(3));
                 setModelStatusText(initList.get(4));
+                setCurrentModelName(initList.get(5));
             }
         }
-
         setLocalModelHeader("(~\\.Knot\\model)");
     }
 
-    // 外部调用：更新本地模型标题（第二行是路径）
+    // 弹窗通用：弹出单选列表，选中后回调 C++
+    private void showListDialog(
+        ArrayList<String> list,
+        String currentItem,
+        String cmdPrefix
+    ) {
+        runOnUiThread(() -> {
+            if (list == null || list.isEmpty()) return;
+            // 用长度为 1 的数组包装，规避 effectively final 限制
+            final int[] selectedWrap = new int[] { -1 };
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).equals(currentItem)) {
+                    selectedWrap[0] = i;
+                    break;
+                }
+            }
+            int textColor = mIsDark ? 0xFFEAEAEA : 0xFF111111;
+            int bgSel = mIsDark ? selectedBgDark : selectedBgLight;
+            int bgNormal = mIsDark ? 0xFF222222 : 0xFFFFFFFF;
+
+            ListView listView = new ListView(this);
+            ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                this,
+                0,
+                list
+            ) {
+                @Override
+                public View getView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+                ) {
+                    TextView tv = new TextView(getContext());
+                    tv.setText(list.get(position));
+                    tv.setTextColor(textColor);
+                    tv.setPadding(dp2px(12), dp2px(10), dp2px(12), dp2px(10));
+                    tv.setBackgroundColor(
+                        position == selectedWrap[0] ? bgSel : bgNormal
+                    );
+                    return tv;
+                }
+            };
+            listView.setAdapter(adapter);
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setView(listView);
+            AlertDialog dialog = builder.create();
+
+            listView.setOnItemClickListener((parent, view, pos, id) -> {
+                MyActivity.PublicJavaCallCpp(cmdPrefix + "|==|" + pos);
+                dialog.dismiss();
+            });
+            dialog.show();
+        });
+    }
+
+    public void showApiList(ArrayList<String> list, String currentItem) {
+        showListDialog(list, currentItem, "pref_api_item_click");
+    }
+
+    public void showLocalModelList(ArrayList<String> list, String currentItem) {
+        showListDialog(list, currentItem, "pref_local_item_click");
+    }
+
+    public void setCurrentModelName(String name) {
+        runOnUiThread(() -> btnLocalModelItem.setText(name));
+    }
+
     public void setLocalModelHeader(String path) {
         runOnUiThread(() -> {
             String text;
@@ -185,11 +263,8 @@ public class PreferenceActivity extends AppCompatActivity {
         });
     }
 
-    // 外部调用：刷新模型状态
     public void setModelStatusText(String txt) {
-        runOnUiThread(() -> {
-            mTvModelStatus.setText(txt);
-        });
+        runOnUiThread(() -> mTvModelStatus.setText(txt));
     }
 
     private ArrayList<String> collectValues() {
@@ -204,6 +279,21 @@ public class PreferenceActivity extends AppCompatActivity {
     public void closeWindow() {
         runOnUiThread(() -> {
             if (!isFinishing()) finish();
+        });
+    }
+
+    /**
+     * 供 C++ 调用：刷新接入配置
+     * @param arr 列表 [apiUrl, apiKey, modelId]
+     */
+    public void refreshAccessConfig(ArrayList<String> arr) {
+        if (mInstance == null || arr == null || arr.size() < 3) {
+            return;
+        }
+        mInstance.runOnUiThread(() -> {
+            mInstance.editApiUrl.setText(arr.get(0));
+            mInstance.editApiKey.setText(arr.get(1));
+            mInstance.editModelId.setText(arr.get(2));
         });
     }
 

@@ -1481,10 +1481,57 @@ void preferenceBridge(const QString &strType) {
   if (strType.startsWith("pref_back_save|==|")) {
     QStringList list = strType.split("|==|");
     if (list.size() == 5) {
+      QTimer::singleShot(100, mw_one,
+                         [list]() { m_Method->openMainEntranceWindow(); });
+    }
+  }
+
+  if (strType.startsWith("pref_api_item_click|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
       QTimer::singleShot(100, mw_one, [list]() {
-        m_Method->openMainEntranceWindow();
+        int index = list.at(1).toInt();
+        mw_one->m_Preferences->selAIAPI(index);
       });
     }
+  }
+
+  if (strType.startsWith("pref_local_item_click|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QTimer::singleShot(100, mw_one, [list]() {
+        int index = list.at(1).toInt();
+        mw_one->m_Preferences->selLocalModel(index);
+      });
+    }
+  }
+
+  if (strType.startsWith("pref_select_model")) {
+    safeDelayedInvoke(
+        100, []() { mw_one->m_Preferences->on_btnAISelect_clicked(); });
+  }
+
+  if (strType.startsWith("pref_delete_model")) {
+    safeDelayedInvoke(100, []() {
+
+    });
+  }
+
+  if (strType.startsWith("pref_test_api")) {
+    safeDelayedInvoke(100, []() {
+
+    });
+  }
+
+  if (strType.startsWith("pref_download_model")) {
+    safeDelayedInvoke(100, []() {
+
+    });
+  }
+
+  if (strType.startsWith("pref_local_model_click")) {
+    safeDelayedInvoke(
+        100, []() { mw_one->m_Preferences->on_btnSelectModel_clicked(); });
   }
 }
 

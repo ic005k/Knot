@@ -504,6 +504,7 @@ void Preferences::openPreferences() {
     list.append(ui->editAIKey->text());
     list.append(ui->editAIModelID->text());
     list.append(ui->lblModelStatus->text());
+    list.append(ui->btnSelectModel->text());
     m_Method->execJavaFunc("mInstance", "openPreference", "MyActivity", list);
   }
 }
@@ -511,7 +512,10 @@ void Preferences::openPreferences() {
 void Preferences::on_btnAISelect_clicked() {
   // 如果列表为空，直接提示并返回
   if (ui->cboxEndpoint->count() == 0) {
-    showInfo(tr("Warning"), tr("No AI configurations available."));
+    if (isAndroid) {
+    } else {
+      showInfo(tr("Warning"), tr("No AI configurations available."));
+    }
     return;
   }
 
@@ -520,6 +524,9 @@ void Preferences::on_btnAISelect_clicked() {
     menu->setAttribute(Qt::WA_DeleteOnClose);
     menu->setFocusPolicy(Qt::StrongFocus);
     menu->setFocus();
+
+    QStringList list;
+    QString currentItem;
 
     for (int i = 0; i < ui->cboxEndpoint->count(); ++i) {
       QString rawText = ui->cboxEndpoint->itemText(i);
@@ -530,56 +537,38 @@ void Preferences::on_btnAISelect_clicked() {
                                              : rawText.trimmed();
 
       QAction *action = menu->addAction(displayText);
+      list.append(displayText);
 
       if (i == ui->cboxEndpoint->currentIndex()) {
         action->setCheckable(true);
         action->setChecked(true);
+
+        currentItem = displayText;
       }
 
-      connect(action, &QAction::triggered, this,
-              [this, i]() { ui->cboxEndpoint->setCurrentIndex(i); });
+      connect(action, &QAction::triggered, this, [this, i]() { selAIAPI(i); });
     }
 
-    menu->popup(ui->f_aiapi->mapToGlobal(QPoint(0, ui->f_aiapi->y())));
-    return;
-  }
-
-  ///////////////////////////////////////////////////////////////////////
-  ui->cboxEndpoint->showPopup();
-  return;
-
-  ////////////////////////////////////////////////////////////////////////
-  {
-    close();
-    mw_one->ui->frameMain->hide();
-
-    QVariantList result;
-    for (int i = 0; i < ui->cboxEndpoint->count(); ++i) {
-      QString rawText = ui->cboxEndpoint->itemText(i);
-      QStringList parts = rawText.split("||", Qt::SkipEmptyParts);
-
-      QString title = parts.value(0).trimmed();
-      QString subtitle;
-
-      // 解析副标题逻辑
-      if (parts.size() >= 3) {
-        QString path = parts.value(1).trimmed();
-        QString key = parts.value(2).trimmed();
-        // 简单的 Key 脱敏处理
-        QString maskedKey = key.length() > 4 ? key.left(4) + "••••••" : key;
-        subtitle = QString("%1 | %2").arg(path, maskedKey);
-      } else {
-        subtitle = parts.mid(1).join("||").trimmed();
-      }
-
-      QVariantMap row;
-      row["title"] = title;
-      row["subtitle"] = subtitle;
-
-      result.append(row);
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "showApiList", "PreferenceActivity",
+                             list, currentItem);
+    } else {
+      menu->popup(ui->f_aiapi->mapToGlobal(QPoint(0, ui->f_aiapi->y())));
     }
   }
-  /////////////////////////////////////////////////////////////////////
+}
+
+void Preferences::selAIAPI(int index) {
+  ui->cboxEndpoint->setCurrentIndex(index);
+
+  if (isAndroid) {
+    QStringList list;
+    list.append(ui->editEndpoint->text());
+    list.append(ui->editAIKey->text());
+    list.append(ui->editAIModelID->text());
+    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
+                           "PreferenceActivity", list);
+  }
 }
 
 void Preferences::on_btnAITest_clicked() {
@@ -794,7 +783,7 @@ void Preferences::on_btnDownloadModel_clicked() {
 
 void Preferences::on_cboxModel_currentIndexChanged(int index) {
   Q_UNUSED(index);
-  if (this->isVisible()) {
+  if (this->isVisible() || isAndroid) {
     iniPreferences->setValue("/Options/localmodel",
                              ui->cboxModel->currentText());
   }
@@ -888,25 +877,49 @@ void Preferences::on_btnSelectModel_clicked() {
   menu->setFocusPolicy(Qt::StrongFocus);
   menu->setFocus();
 
+  QStringList list;
+  QString currentItem;
+
   for (int i = 0; i < ui->cboxModel->count(); ++i) {
-    QAction *action = menu->addAction(ui->cboxModel->itemText(i));
+    QString item = ui->cboxModel->itemText(i);
+    QAction *action = menu->addAction(item);
+
+    list.append(item);
 
     // 标记当前选中项
     if (i == ui->cboxModel->currentIndex()) {
       action->setCheckable(true);
       action->setChecked(true);
+
+      currentItem = ui->cboxModel->itemText(i);
     }
 
     // 点击时：1.设置ComboBox索引(触发原有业务逻辑) 2.更新按钮标题
-    connect(action, &QAction::triggered, this, [this, i]() {
-      ui->cboxModel->setCurrentIndex(i);
-      ui->btnSelectModel->setText(ui->cboxModel->currentText());
-    });
+    connect(action, &QAction::triggered, this,
+            [this, i]() { selLocalModel(i); });
   }
 
-  // 以按钮为锚点弹出
-  menu->popup(
-      ui->f_localai->mapToGlobal(QPoint(0, ui->btnSelectModel->height())));
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "showApiList", "PreferenceActivity",
+                           list, currentItem);
+  } else {
+
+    // 以按钮为锚点弹出
+    menu->popup(
+        ui->f_localai->mapToGlobal(QPoint(0, ui->btnSelectModel->height())));
+  }
+}
+
+void Preferences::selLocalModel(int index) {
+  ui->cboxModel->setCurrentIndex(index);
+  ui->btnSelectModel->setText(ui->cboxModel->currentText());
+
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
+                           "setCurrentModelName", ui->btnSelectModel->text());
+    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
+                           "setModelStatusText", ui->lblModelStatus->text());
+  }
 }
 
 void Preferences::on_btnDel_clicked() {

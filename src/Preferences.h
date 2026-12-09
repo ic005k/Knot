@@ -100,7 +100,9 @@ public:
 
   void on_cboxModel_currentTextChanged(const QString &arg1);
 
-protected:
+  void selAIAPI(int index);
+  void selLocalModel(int index);
+  protected:
   void keyReleaseEvent(QKeyEvent *event) override;
 
   bool eventFilter(QObject *watch, QEvent *evn) override;
