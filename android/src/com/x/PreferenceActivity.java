@@ -150,9 +150,11 @@ public class PreferenceActivity extends AppCompatActivity {
         );
         mTvLocalModelTitle.setLayoutParams(titleLp);
         Button btnDownloadModel = createButton(isZh() ? "下载" : "Download");
-        btnDownloadModel.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("pref_download_model")
-        );
+        btnDownloadModel.setOnClickListener(v -> {
+            showAiLoadingDialog();
+            MyActivity.PublicJavaCallCpp("pref_download_model");
+        });
+
         rowLocalHeader.addView(mTvLocalModelTitle);
         rowLocalHeader.addView(btnDownloadModel);
         rootLayout.addView(rowLocalHeader);

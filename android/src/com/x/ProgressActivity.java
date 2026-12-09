@@ -1,17 +1,17 @@
 package com.x;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class ProgressActivity extends Activity {
+public class ProgressActivity extends AppCompatActivity {
 
     public static ProgressActivity mInstance = null;
     public static final String EXTRA_TEXT = "text";
@@ -26,7 +26,6 @@ public class ProgressActivity extends Activity {
         super.onCreate(savedInstanceState);
         mInstance = this;
 
-        // 获取暗黑模式的方式
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
 
         int bgColor = mIsDark ? 0xFF1A1A1A : 0xFFF5F5F5;
@@ -81,6 +80,18 @@ public class ProgressActivity extends Activity {
 
         setContentView(root);
 
+        // 新返回回调，手势返回也能捕获
+        getOnBackPressedDispatcher().addCallback(
+            this,
+            new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    //MyActivity.PublicJavaCallCpp("progress_cancel");
+                    //finish();
+                }
+            }
+        );
+
         Intent intent = getIntent();
         if (intent != null) {
             String initText = intent.getStringExtra(EXTRA_TEXT);
@@ -88,15 +99,6 @@ public class ProgressActivity extends Activity {
             mInfoText.setText(initText);
             mProgressBar.setProgress(initProgress);
         }
-    }
-
-    // 吃掉返回键，不做任何处理
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
     }
 
     public void setInfoText(String text) {

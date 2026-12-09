@@ -27,10 +27,13 @@ public class AboutActivity extends AppCompatActivity {
     private boolean mIsDark;
     private String mAboutText;
     private ImageView mQrImageView;
+    private Button mBtnDownloadLatest;
 
     private AlertDialog mProgressDialog;
     private ProgressBar mPb;
     private TextView mPbText;
+
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -157,9 +160,18 @@ public class AboutActivity extends AppCompatActivity {
             if ("about_copy_link".equals(cmd)) {
                 btn.setVisibility(View.GONE);
             }
+            if ("about_download_latest".equals(cmd)) {
+                mBtnDownloadLatest = btn;
+                btn.setEnabled(false); // 窗口打开默认屏蔽
+            }
 
             btn.setOnClickListener(v -> {
+                if ("about_check_update".equals(cmd)) {
+                    showAiLoadingDialog();
+                }
+
                 MyActivity.PublicJavaCallCpp(cmd);
+
                 if ("about_back".equals(cmd)) {
                     finish();
                 }
@@ -226,12 +238,17 @@ public class AboutActivity extends AppCompatActivity {
 
     private void showMessage(String msg) {
         runOnUiThread(() -> {
+            dismissAiLoadingDialog();
             boolean dark = ImmersiveUtil.applyRealImmersive(this);
             int textColor = dark ? Color.WHITE : Color.BLACK;
             new android.app.AlertDialog.Builder(this)
                 .setMessage(msg)
                 .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
                 .show();
+            // 启用下载最新版按钮
+            if (mBtnDownloadLatest != null) {
+                mBtnDownloadLatest.setEnabled(true);
+            }
         });
     }
 
@@ -258,6 +275,25 @@ public class AboutActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             mPb.setProgress(percent);
             mPbText.setText(text);
+        });
+    }
+
+    /** 显示AI分析等待弹窗，带转圈ProgressBar */
+    public void showAiLoadingDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    /** 关闭AI等待弹窗 */
+    public void dismissAiLoadingDialog() {
+        runOnUiThread(() -> {
+            MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
         });
     }
 

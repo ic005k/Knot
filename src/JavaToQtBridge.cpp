@@ -1481,8 +1481,11 @@ void preferenceBridge(const QString &strType) {
   if (strType.startsWith("pref_back_save|==|")) {
     QStringList list = strType.split("|==|");
     if (list.size() == 5) {
-      QTimer::singleShot(100, mw_one,
-                         [list]() { m_Method->openMainEntranceWindow(); });
+      QTimer::singleShot(100, mw_one, [list]() {
+        mw_one->m_Preferences->setConcurrency(list.at(1));
+        mw_one->m_Preferences->saveOptions();
+        m_Method->openMainEntranceWindow();
+      });
     }
   }
 
@@ -1522,9 +1525,8 @@ void preferenceBridge(const QString &strType) {
   }
 
   if (strType.startsWith("pref_download_model")) {
-    safeDelayedInvoke(100, []() {
-
-    });
+    safeDelayedInvoke(
+        100, []() { mw_one->m_Preferences->on_btnDownloadModel_clicked(); });
   }
 
   if (strType.startsWith("pref_local_model_click")) {

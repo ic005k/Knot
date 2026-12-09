@@ -194,13 +194,23 @@ void AutoUpdate::resolveHfRedirect(const QString &srcUrl) {
     mw_one->safeCloseProgress();
 
     if (finalUrl.isValid()) {
-      m_Method->showGrayWindows();
-      show();
+      if (!isAndroid) {
+        m_Method->showGrayWindows();
+        show();
+      } else {
+        m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                               "PreferenceActivity");
+
+        m_Method->execJavaFunc("mInstance", "openProgressActivity",
+                               "MyActivity", tr("Downloading..."));
+      }
       // 拿到真实直链，调用下载函数，复用全部已有下载逻辑
       startDownload(finalUrl.toString(), tarFile);
     } else {
-      QMessageBox::warning(this, tr("warning"),
-                           tr("Failed to resolve download link."));
+      if (!isAndroid) {
+        QMessageBox::warning(this, tr("warning"),
+                             tr("Failed to resolve download link."));
+      }
     }
   });
 }

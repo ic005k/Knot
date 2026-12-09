@@ -104,7 +104,8 @@ public:
   void selAIAPI(int index);
   void selLocalModel(int index);
 
-protected:
+  void setConcurrency(const QString &str);
+  protected:
   void keyReleaseEvent(QKeyEvent *event) override;
 
   bool eventFilter(QObject *watch, QEvent *evn) override;

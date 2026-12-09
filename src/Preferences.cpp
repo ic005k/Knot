@@ -134,7 +134,7 @@ void Preferences::on_btnBack_clicked() {
 }
 
 void Preferences::saveOptions() {
-  if (this->isVisible()) {
+  if (this->isVisible() || isAndroid) {
     iniPreferences->setValue("/Options/maxcon", ui->editConcurrency->text());
 
     iniPreferences->setValue("/Options/aiindex",
@@ -153,6 +153,10 @@ void Preferences::saveOptions() {
     encPassword = password;
   else
     encPassword = "";
+}
+
+void Preferences::setConcurrency(const QString &str) {
+  ui->editConcurrency->setText(str);
 }
 
 QString Preferences::setFontDemoUI(QString customFontPath, QToolButton *btn,
@@ -753,7 +757,9 @@ void Preferences::on_cboxEndpoint_activated(int index) {
 }
 
 void Preferences::on_btnDownloadModel_clicked() {
-  mw_one->showProgress();
+  if (!isAndroid) {
+    mw_one->showProgress();
+  }
 
   // FP32:
   // https://hf-mirror.com/rodion-m/multilingual-e5-small-gguf/tree/main
