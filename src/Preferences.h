@@ -51,6 +51,7 @@ public:
   Ui::Preferences *ui;
 
   bool isTestBtnClicked = false;
+  bool isTestAI;
   void saveAIConfig();
   bool devMode = false;
 
@@ -102,7 +103,8 @@ public:
 
   void selAIAPI(int index);
   void selLocalModel(int index);
-  protected:
+
+protected:
   void keyReleaseEvent(QKeyEvent *event) override;
 
   bool eventFilter(QObject *watch, QEvent *evn) override;

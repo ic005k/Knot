@@ -223,6 +223,16 @@ void MainWindow::sendAiChatRequest(const AiSingleRecord &cfg,
               list.append(aiReplyText);
               m_Method->refreshJavaData("showAiMarkdownDialog",
                                         "StepListActivity", list);
+            } else if (m_Preferences->isTestAI) {
+              m_Preferences->isTestAI = false;
+              if (isAndroid) {
+                QStringList list;
+                list.append(aiReplyText);
+                m_Method->refreshJavaData("showAiMarkdownDialog",
+                                          "PreferenceActivity", list);
+              } else {
+                showInfo(tr("AI Response Completed"), aiReplyText);
+              }
             } else
 
             {

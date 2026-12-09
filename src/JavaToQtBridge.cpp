@@ -1512,15 +1512,13 @@ void preferenceBridge(const QString &strType) {
   }
 
   if (strType.startsWith("pref_delete_model")) {
-    safeDelayedInvoke(100, []() {
-
-    });
+    safeDelayedInvoke(100,
+                      []() { mw_one->m_Preferences->on_btnDel_clicked(); });
   }
 
   if (strType.startsWith("pref_test_api")) {
-    safeDelayedInvoke(100, []() {
-
-    });
+    safeDelayedInvoke(100,
+                      []() { mw_one->m_Preferences->on_btnAITest_clicked(); });
   }
 
   if (strType.startsWith("pref_download_model")) {

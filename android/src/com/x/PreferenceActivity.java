@@ -20,6 +20,8 @@ import java.util.ArrayList;
 
 public class PreferenceActivity extends AppCompatActivity {
 
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
+
     public static PreferenceActivity mInstance = null;
     public static final String EXTRA_INIT_LIST = "init_list";
 
@@ -84,6 +86,7 @@ public class PreferenceActivity extends AppCompatActivity {
             textColor
         );
         editConcurrency = createEditText("", hintColor, textColor);
+        bindConcurrencyLimit(editConcurrency);
         rootLayout.addView(labelConcurrency);
         rootLayout.addView(editConcurrency);
         rootLayout.addView(createDivider());
@@ -121,13 +124,14 @@ public class PreferenceActivity extends AppCompatActivity {
             MyActivity.PublicJavaCallCpp("pref_select_model")
         );
         Button btnDeleteModel = createButton(isZh() ? "删除" : "Delete");
-        btnDeleteModel.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("pref_delete_model")
-        );
+        btnDeleteModel.setOnClickListener(v -> confirmDeleteApiConfig());
+
         Button btnTestApi = createButton(isZh() ? "测试" : "Test");
-        btnTestApi.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("pref_test_api")
-        );
+        btnTestApi.setOnClickListener(v -> {
+            showAiLoadingDialog();
+            MyActivity.PublicJavaCallCpp("pref_test_api");
+        });
+
         rowBtnModel.addView(btnSelectModel);
         rowBtnModel.addView(btnDeleteModel);
         rowBtnModel.addView(btnTestApi);
@@ -269,7 +273,16 @@ public class PreferenceActivity extends AppCompatActivity {
 
     private ArrayList<String> collectValues() {
         ArrayList<String> out = new ArrayList<>();
-        out.add(editConcurrency.getText().toString());
+
+        String concurrencyText = editConcurrency.getText().toString();
+        int concurrency = 1;
+        try {
+            concurrency = Integer.parseInt(concurrencyText);
+        } catch (NumberFormatException ignored) {}
+        if (concurrency < 1) concurrency = 1;
+        if (concurrency > 50) concurrency = 50;
+        out.add(String.valueOf(concurrency));
+
         out.add(editApiUrl.getText().toString());
         out.add(editApiKey.getText().toString());
         out.add(editModelId.getText().toString());
@@ -295,6 +308,52 @@ public class PreferenceActivity extends AppCompatActivity {
             mInstance.editApiKey.setText(arr.get(1));
             mInstance.editModelId.setText(arr.get(2));
         });
+    }
+
+    private void confirmDeleteApiConfig() {
+        runOnUiThread(() -> {
+            new AlertDialog.Builder(this)
+                .setMessage(
+                    isZh()
+                        ? "是否删除当前AI API配置？"
+                        : "Delete current AI API config?"
+                )
+                .setPositiveButton(isZh() ? "确认" : "OK", (d, w) -> {
+                    MyActivity.PublicJavaCallCpp("pref_delete_model");
+                })
+                .setNegativeButton(isZh() ? "取消" : "Cancel", null)
+                .show();
+        });
+    }
+
+    /** 显示AI分析等待弹窗，带转圈ProgressBar */
+    public void showAiLoadingDialog() {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    /** 关闭AI等待弹窗 */
+    public void dismissAiLoadingDialog() {
+        runOnUiThread(() -> {
+            MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    /**
+     * C++调用：AI分析结果弹窗，支持简易MD渲染，支持 # ~ #### 标题
+     * @param mdList 数组，仅第0项存放Markdown原始文本
+     */
+    public void showAiMarkdownDialog(ArrayList<String> mdList) {
+        // 先关闭本页面的loading弹窗
+        dismissAiLoadingDialog();
+        // 调用MyActivity公共静态方法，传入当前this作为上下文
+        MyActivity.showAiMarkdownDialog(this, mdList);
     }
 
     @Override
@@ -380,5 +439,49 @@ public class PreferenceActivity extends AppCompatActivity {
 
     private int dp2px(int dp) {
         return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void bindConcurrencyLimit(EditText et) {
+        et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        et.addTextChangedListener(
+            new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(
+                    CharSequence s,
+                    int start,
+                    int count,
+                    int after
+                ) {}
+
+                @Override
+                public void onTextChanged(
+                    CharSequence s,
+                    int start,
+                    int before,
+                    int count
+                ) {}
+
+                @Override
+                public void afterTextChanged(android.text.Editable editable) {
+                    String raw = editable.toString();
+                    if (raw.isEmpty()) return;
+                    try {
+                        int val = Integer.parseInt(raw);
+                        if (val < 1) editable.replace(
+                            0,
+                            editable.length(),
+                            "1"
+                        );
+                        else if (val > 50) editable.replace(
+                            0,
+                            editable.length(),
+                            "50"
+                        );
+                    } catch (NumberFormatException ignored) {
+                        editable.replace(0, editable.length(), "1");
+                    }
+                }
+            }
+        );
     }
 }

@@ -573,6 +573,7 @@ void Preferences::selAIAPI(int index) {
 
 void Preferences::on_btnAITest_clicked() {
   isTestBtnClicked = true;
+  isTestAI = true;
   mw_one->aiChatQuery("Hello!");
 
   return;
@@ -900,8 +901,8 @@ void Preferences::on_btnSelectModel_clicked() {
   }
 
   if (isAndroid) {
-    m_Method->execJavaFunc("mInstance", "showApiList", "PreferenceActivity",
-                           list, currentItem);
+    m_Method->execJavaFunc("mInstance", "showLocalModelList",
+                           "PreferenceActivity", list, currentItem);
   } else {
 
     // 以按钮为锚点弹出
@@ -915,10 +916,10 @@ void Preferences::selLocalModel(int index) {
   ui->btnSelectModel->setText(ui->cboxModel->currentText());
 
   if (isAndroid) {
-    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
-                           "setCurrentModelName", ui->btnSelectModel->text());
-    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
-                           "setModelStatusText", ui->lblModelStatus->text());
+    m_Method->execJavaFunc("mInstance", "setCurrentModelName",
+                           "PreferenceActivity", ui->btnSelectModel->text());
+    m_Method->execJavaFunc("mInstance", "setModelStatusText",
+                           "PreferenceActivity", ui->lblModelStatus->text());
   }
 }
 
@@ -926,7 +927,9 @@ void Preferences::on_btnDel_clicked() {
   // 1. 获取当前选中的真实记录下标
   int curComboIdx = ui->cboxEndpoint->currentIndex();
   if (curComboIdx < 0) {
-    showInfo(tr("Warning"), tr("No configuration selected to delete."));
+    if (!isAndroid) {
+      showInfo(tr("Warning"), tr("No configuration selected to delete."));
+    }
     return;
   }
 
@@ -936,14 +939,16 @@ void Preferences::on_btnDel_clicked() {
   }
 
   // 2. 二次确认
-  QString displayName = m_aiAllRecords[recordIdx].displayText();
-  auto ret = QMessageBox::question(
-      this, tr("Confirm Delete"),
-      tr("Are you sure to delete this configuration?\n\n%1").arg(displayName),
-      QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+  if (!isAndroid) {
+    QString displayName = m_aiAllRecords[recordIdx].displayText();
+    auto ret = QMessageBox::question(
+        this, tr("Confirm Delete"),
+        tr("Are you sure to delete this configuration?\n\n%1").arg(displayName),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
 
-  if (ret != QMessageBox::Yes) {
-    return;
+    if (ret != QMessageBox::Yes) {
+      return;
+    }
   }
 
   // 3. 从内存列表中移除
@@ -992,6 +997,15 @@ void Preferences::on_btnDel_clicked() {
   // 7. 同步更新 ini 中保存的 aiindex
   iniPreferences->setValue("/Options/aiindex",
                            ui->cboxEndpoint->currentIndex());
+
+  if (isAndroid) {
+    QStringList list;
+    list.append(ui->editEndpoint->text());
+    list.append(ui->editAIKey->text());
+    list.append(ui->editAIModelID->text());
+    m_Method->execJavaFunc("mInstance", "refreshAccessConfig",
+                           "PreferenceActivity", list);
+  }
 }
 
 void Preferences::on_btnDecrease_clicked() {
