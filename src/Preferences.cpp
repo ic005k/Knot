@@ -446,29 +446,21 @@ void Preferences::setEncSyncStatusTip() {
 void Preferences::openPreferences() {
   m_NotesList->safeExitLlama();
 
-  if (isAndroid) {
-    mw_one->ui->frameMain->hide();
-  }
-
   int x, y;
-  if (isAndroid) {
-    setFixedWidth(mw_one->width());
-    setFixedHeight(mw_one->height());
-    x = mw_one->geometry().x();
-    y = mw_one->geometry().y();
-
-  } else {
+  if (!isAndroid) {
     x = mw_one->geometry().x() + (width() - width()) / 2;
     y = mw_one->geometry().y() + (height() - height()) / 2;
     setFixedWidth(350);
     setFixedHeight(mw_one->height());
+
+    if (y < 0)
+      y = 50;
+
+    setGeometry(x, y, width(), height());
+    setModal(true);
+
+    show();
   }
-
-  if (y < 0)
-    y = 50;
-
-  setGeometry(x, y, width(), height());
-  setModal(true);
 
   ui->lblModelStatus->setText(modelStatus);
   QString text = ui->cboxModel->currentText();
@@ -481,7 +473,6 @@ void Preferences::openPreferences() {
 
   ui->editFontSize->setText(QString::number(defaultFontSize));
 
-  show();
   initCheckStatus();
 
   // init edit toolbar
@@ -504,6 +495,17 @@ void Preferences::openPreferences() {
   ui->editAIModelID->installEventFilter(editFilter);
 
   isChanged = false;
+
+  if (isAndroid) {
+
+    QStringList list;
+    list.append(ui->editConcurrency->text());
+    list.append(ui->editEndpoint->text());
+    list.append(ui->editAIKey->text());
+    list.append(ui->editAIModelID->text());
+    list.append(ui->lblModelStatus->text());
+    m_Method->execJavaFunc("mInstance", "openPreference", "MyActivity", list);
+  }
 }
 
 void Preferences::on_btnAISelect_clicked() {

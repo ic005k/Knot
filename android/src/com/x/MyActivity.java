@@ -1281,6 +1281,15 @@ public class MyActivity
         startActivity(intent);
     }
 
+    public void openPreference(ArrayList<String> values) {
+        Intent intent = new Intent(this, PreferenceActivity.class);
+        intent.putStringArrayListExtra(
+            PreferenceActivity.EXTRA_INIT_LIST,
+            values
+        );
+        startActivity(intent);
+    }
+
     public void openSportActivity(String strInfo) {
         Intent intent = new Intent(this, SportActivity.class);
         intent.putExtra(SportActivity.EXTRA_INIT_INFO, strInfo);

@@ -1477,6 +1477,17 @@ void aboutBridge(const QString &strType) {
   }
 }
 
+void preferenceBridge(const QString &strType) {
+  if (strType.startsWith("pref_back_save|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 5) {
+      QTimer::singleShot(100, mw_one, [list]() {
+        m_Method->openMainEntranceWindow();
+      });
+    }
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1492,6 +1503,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          preferenceBridge(strType);
+
           aboutBridge(strType);
 
           sportoptionBridge(strType);

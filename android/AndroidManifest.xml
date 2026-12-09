@@ -340,6 +340,13 @@
         />
 
         <activity
+            android:name="com.x.PreferenceActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:screenOrientation="portrait"
+        />
+
+        <activity
             android:name="com.x.SportActivity"
             android:launchMode="singleTask"
             android:exported="false"
