@@ -300,7 +300,24 @@ void MainWindow::bakDataDone() {
   }
 
   if (isUpData) {
-    m_CloudBackup->uploadData();
+    QString msg = tr("Uploading data?") + "\n\n" +
+                  tr("This action updates the data in the cloud.") + "\n\n" +
+                  m_Reader->getUriRealPath(zipfile) + "\n\nSIZE: " +
+                  m_Method->getFileSize(QFile(zipfile).size(), 2);
+    if (isAndroid) {
+      QStringList list;
+      list.append(msg);
+      list.append("cloud_android_upload");
+      m_Method->execJavaFunc("mInstance", "showConfirmDialog",
+                             "CloudBackupActivity", list);
+    } else {
+      QString strFlag;
+      strFlag = "WebDAV";
+      if (!showConfirm(strFlag, msg))
+        return;
+
+      m_CloudBackup->uploadData();
+    }
   } else {
     QFile zipFile(zipfile);
     if (zipFile.exists()) {

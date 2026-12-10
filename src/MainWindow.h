@@ -396,6 +396,10 @@ public slots:
 
   void on_btnTestWebDav_clicked();
 
+  void on_btnWebDAVBackup_clicked();
+
+  void on_btnWebDAVRestore_clicked();
+
 private slots:
 
   void on_btnMenu_clicked();
@@ -403,10 +407,6 @@ private slots:
   void on_ReceiveShare();
 
   void on_CloseProgressBar();
-
-  void on_btnWebDAVBackup_clicked();
-
-  void on_btnWebDAVRestore_clicked();
 
   void on_cboxWebDAV_currentTextChanged(const QString &arg1);
 

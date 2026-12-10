@@ -1545,11 +1545,15 @@ void cloudbackupBridge(const QString &strType) {
   }
 
   if (strType.startsWith("cloud_backup")) {
-    safeDelayedInvoke(100, []() {});
+    safeDelayedInvoke(100, []() { mw_one->on_btnWebDAVBackup_clicked(); });
+  }
+
+  if (strType.startsWith("cloud_android_upload")) {
+    safeDelayedInvoke(100, []() { m_CloudBackup->uploadData(); });
   }
 
   if (strType.startsWith("cloud_restore")) {
-    safeDelayedInvoke(100, []() {});
+    safeDelayedInvoke(100, []() { mw_one->on_btnWebDAVRestore_clicked(); });
   }
 
   if (strType.startsWith("refresh_webdavlist")) {

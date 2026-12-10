@@ -119,21 +119,16 @@ bool CloudBackup::eventFilter(QObject *obj, QEvent *evn) {
 void CloudBackup::on_pushButton_downloadFile_clicked() {}
 
 void CloudBackup::uploadData() {
-  QString strFlag;
-  strFlag = "WebDAV";
-  if (!showConfirm(
-          strFlag,
-          tr("Uploading data?") + "\n\n" +
-              tr("This action updates the data in the cloud.") + "\n\n" +
-              m_Reader->getUriRealPath(zipfile) +
-              "\n\nSIZE: " + m_Method->getFileSize(QFile(zipfile).size(), 2)))
-    return;
-
   mw_one->ui->btnWebDAVBackup->setEnabled(false);
   mw_one->ui->btnWebDAVRestore->setEnabled(false);
 
   if (mw_one->ui->chkWebDAV->isChecked()) {
-    mw_one->showProgress();
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                             "CloudBackupActivity");
+    } else {
+      mw_one->showProgress();
+    }
     QString url = getWebDAVArgument();
     createDirectory(url, "Knot/");
     uploadFileToWebDAV(url, zipfile, "Knot/memo.zip");
@@ -150,7 +145,9 @@ QString CloudBackup::getWebDAVArgument() {
 
 void CloudBackup::startBakData() {
   isUpData = true;
-  mw_one->showProgress();
+
+  if (!isAndroid)
+    mw_one->showProgress();
 
   mw_one->ui->progressBar->setValue(0);
   // mw_one->ui->progBar->show();
@@ -204,10 +201,18 @@ void CloudBackup::uploadFileToWebDAV(QString webdavUrl, QString localFilePath,
     qDebug() << "HTTP状态码：" << statusCode;
     if (reply->error() == QNetworkReply::NoError) {
       qDebug() << "上传成功！";
-      showInfo("WebDAV",
-               QString(tr("Success Upload File:") + "\n\nPath: %1\n\nID: %2" +
-                       "\n\n" + QDateTime::currentDateTime().toString())
-                   .arg(localFilePath, webdavUrl + remoteFileName));
+
+      QString msg =
+          QString(tr("Success Upload File:") + "\n\nPath: %1\n\nID: %2" +
+                  "\n\n" + QDateTime::currentDateTime().toString())
+              .arg(localFilePath, webdavUrl + remoteFileName);
+
+      if (isAndroid) {
+        m_Method->execJavaFunc("mInstance", "showMessage",
+                               "CloudBackupActivity", msg);
+      } else {
+        showInfo("WebDAV", msg);
+      }
 
       mw_one->ui->progBar->hide();
 
@@ -218,9 +223,19 @@ void CloudBackup::uploadFileToWebDAV(QString webdavUrl, QString localFilePath,
       mw_one->ui->progBar->hide();
 
       if (statusCode == 401) {
-        showInfo("WebDAV", tr("Authentication failed."));
+        QString msg = tr("Authentication failed.");
+        if (isAndroid)
+          m_Method->execJavaFunc("mInstance", "showMessage",
+                                 "CloudBackupActivity", msg);
+        else
+          showInfo("WebDAV", msg);
       } else {
-        showInfo("WebDAV", tr("Upload error") + " : " + reply->errorString());
+        QString msg = tr("Upload error") + " : " + reply->errorString();
+        if (isAndroid)
+          m_Method->execJavaFunc("mInstance", "showMessage",
+                                 "CloudBackupActivity", msg);
+        else
+          showInfo("WebDAV", msg);
       }
     }
     file->close();
@@ -235,8 +250,13 @@ void CloudBackup::uploadFileToWebDAV(QString webdavUrl, QString localFilePath,
 void CloudBackup::updateUploadProgress(qint64 bytesSent, qint64 bytesTotal) {
   if (bytesTotal > 0) {
     int percent = static_cast<int>((bytesSent * 100) / bytesTotal);
-    mw_one->ui->progBar->setValue(percent);
-    mw_one->ui->progressBar->setValue(percent);
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "setProgressValue",
+                             "CloudBackupActivity", percent);
+    } else {
+      mw_one->ui->progBar->setValue(percent);
+      mw_one->ui->progressBar->setValue(percent);
+    }
   }
 }
 

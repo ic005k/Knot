@@ -342,12 +342,14 @@ public class CloudBackupActivity extends AppCompatActivity {
 
         addSpace(bottomBar, 8);
 
-        btnBackup.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("cloud_backup")
-        );
-        btnRestore.setOnClickListener(v ->
-            MyActivity.PublicJavaCallCpp("cloud_restore")
-        );
+        btnBackup.setOnClickListener(v -> {
+            showAiLoadingDialog();
+            MyActivity.PublicJavaCallCpp("cloud_backup");
+        });
+
+        btnRestore.setOnClickListener(v -> {
+            MyActivity.PublicJavaCallCpp("cloud_restore");
+        });
 
         root.addView(scrollView);
         root.addView(bottomBar);
@@ -558,6 +560,32 @@ public class CloudBackupActivity extends AppCompatActivity {
     public void dismissAiLoadingDialog() {
         runOnUiThread(() -> {
             MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    /**
+     * 确认弹窗，传入数组 [提示文本, c++命令]
+     * 点击确定：发送命令到 C++；取消：不做任何动作
+     */
+    public void showConfirmDialog(ArrayList<String> arg) {
+        runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
+            if (isFinishing() || arg == null || arg.size() < 2) {
+                return;
+            }
+            String msg = arg.get(0);
+            String cmd = arg.get(1);
+            String okText = isZh() ? "确定" : "OK";
+            String cancelText = isZh() ? "取消" : "Cancel";
+
+            new AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(okText, (d, w) -> {
+                    MyActivity.PublicJavaCallCpp(cmd);
+                })
+                .setNegativeButton(cancelText, null)
+                .show();
         });
     }
 
