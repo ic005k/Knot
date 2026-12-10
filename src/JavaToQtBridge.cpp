@@ -1176,11 +1176,11 @@ void maintoolbarBridge(const QString &strType) {
   }
 
   if (strType == "tab_notes") {
-    QTimer::singleShot(100, mw_one, [=]() { mw_one->ui->btnNotes->click(); });
+    QTimer::singleShot(100, mw_one, [=]() { m_Notes->openNotes(); });
   }
 
   if (strType == "tab_steps") {
-    QTimer::singleShot(100, mw_one, [=]() { mw_one->ui->btnSteps->click(); });
+    QTimer::singleShot(100, mw_one, [=]() { m_Steps->openStepsUI(); });
   }
 }
 

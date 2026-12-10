@@ -456,7 +456,6 @@ void Notes::init_all_notes() {
 }
 
 void Notes::openNotes() {
-  m_Method->closeMainEntranceWindow();
   m_NotesList->cancelRebuildNotesVector();
   if (isLocalAIModel) {
   } else {
@@ -471,13 +470,26 @@ void Notes::openNotes() {
 
   if (mw_one->ui->chkAutoSync->isChecked() &&
       mw_one->ui->chkWebDAV->isChecked()) {
-    m_Method->showInfoWindow(tr("Processing..."));
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                             "MainEntrance");
+    } else
+      m_Method->showInfoWindow(tr("Processing..."));
+
     if (!m_CloudBackup->checkWebDAVConnection()) {
-      m_Method->safeCloseInfoWindow(m_Method);
+      if (isAndroid)
+        m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                               "MainEntrance");
+      else
+        m_Method->safeCloseInfoWindow(m_Method);
+
       isWebDAVError = true;
-      showInfo(appName,
-               tr("WebDAV connection failed. Please check the network, "
-                  "website address or login information."));
+      QString msg = tr("WebDAV connection failed. Please check the network, "
+                       "website address or login information.");
+      if (isAndroid)
+        m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance", msg);
+      else
+        showInfo(appName, msg);
 
       QTimer::singleShot(100, mw_one, [this]() { openNotesUI(); });
       return;
@@ -619,9 +631,15 @@ void Notes::openNotes() {
                     startBackgroundProcessRemoteFiles_MultiThread();
                   } else {
                     qDebug() << "下载失败：" << error;
-                    showInfo(
-                        appName,
-                        tr("Synchronization failed. Please try again later."));
+
+                    QString msg =
+                        tr("Synchronization failed. Please try again later.");
+                    if (isAndroid)
+                      m_Method->execJavaFunc("mInstance", "showMessage",
+                                             "MainEntrance", msg);
+                    else
+                      showInfo(appName, msg);
+
                     QTimer::singleShot(100, mw_one,
                                        [this]() { openNotesUI(); });
                   }
@@ -702,10 +720,18 @@ void Notes::processSingleRemoteFile(const QString &file) {
 
     if (!m_Method->decompressFileWithZlib(zFile, pFile)) {
       mw_one->safeCloseProgress();
+      m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                             "MainEntrance");
+
       errorInfo = tr(
           "Decompression failed. Please verify the data encryption password.");
 
-      QMetaObject::invokeMethod(mw_one, []() { showInfo(appName, errorInfo); });
+      if (isAndroid)
+        m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance",
+                               errorInfo);
+      else
+        QMetaObject::invokeMethod(mw_one,
+                                  []() { showInfo(appName, errorInfo); });
 
       isPasswordError = true;
       QFile::remove(zFile);
@@ -744,12 +770,19 @@ void Notes::processSingleRemoteFile(const QString &file) {
     if (QFile::exists(zFile)) {
       if (!m_Method->decompressFileWithZlib(zFile, pFile)) {
         mw_one->safeCloseProgress();
+        m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                               "MainEntrance");
+
         errorInfo =
             tr("Decompression failed. Please verify the data encryption "
                "password.");
 
-        QMetaObject::invokeMethod(mw_one,
-                                  []() { showInfo("Knot", errorInfo); });
+        if (isAndroid)
+          m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance",
+                                 errorInfo);
+        else
+          QMetaObject::invokeMethod(mw_one,
+                                    []() { showInfo("Knot", errorInfo); });
 
         isPasswordError = true;
         QFile::remove(zFile);
@@ -791,12 +824,19 @@ void Notes::processSingleRemoteFile(const QString &file) {
     if (QFile::exists(zFile)) {
       if (!m_Method->decompressFileWithZlib(zFile, pFile)) {
         mw_one->safeCloseProgress();
+        m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                               "MainEntrance");
+
         errorInfo =
             tr("Decompression failed. Please verify the data encryption "
                "password.");
 
-        QMetaObject::invokeMethod(mw_one,
-                                  []() { showInfo("Knot", errorInfo); });
+        if (isAndroid)
+          m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance",
+                                 errorInfo);
+        else
+          QMetaObject::invokeMethod(mw_one,
+                                    []() { showInfo("Knot", errorInfo); });
 
         isPasswordError = true;
         QFile::remove(zFile);
@@ -838,13 +878,15 @@ void Notes::processSingleRemoteFile(const QString &file) {
   }
 
   // 进度更新（安全跨线程）
-
-  QString showText = "[" + QString::number(n_Files.fetchAndAddOrdered(1) + 1) +
-                     "/" + QString::number(remoteFiles.size()) + "] " + pFile;
-  QMetaObject::invokeMethod(m_Method, [=]() {
-    m_Method->emit sigUpdateProgressAndText(showText, remoteFiles.size(),
-                                            n_Files);
-  });
+  if (!isAndroid) {
+    QString showText = "[" +
+                       QString::number(n_Files.fetchAndAddOrdered(1) + 1) +
+                       "/" + QString::number(remoteFiles.size()) + "] " + pFile;
+    QMetaObject::invokeMethod(m_Method, [=]() {
+      m_Method->emit sigUpdateProgressAndText(showText, remoteFiles.size(),
+                                              n_Files);
+    });
+  }
 }
 
 void Notes::loadEmptyNote() {
@@ -869,8 +911,12 @@ void Notes::loadNotesToUI() {
   if (!isAndroid) {
     m_NotesList->showNoteList();
 
-  } else
+  } else {
+    m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                           "MainEntrance");
+    m_Method->closeMainEntranceWindow();
     openNoteWindow();
+  }
 
   if (isRequestOpenNoteEditor) {
     isRequestOpenNoteEditor = false;
@@ -881,7 +927,10 @@ void Notes::loadNotesToUI() {
 void Notes::openNotesUI() {
   if (mw_one->ui->chkAutoSync->isChecked() &&
       mw_one->ui->chkWebDAV->isChecked()) {
-    m_Method->safeCloseInfoWindow(m_Method);
+    if (isAndroid) {
+
+    } else
+      m_Method->safeCloseInfoWindow(m_Method);
 
     // 先清空旧连接，避免重复触发
     disconnect(m_Notes, &Notes::syncFinished, this, nullptr);

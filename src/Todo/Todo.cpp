@@ -1435,14 +1435,15 @@ void Todo::openTodo() {
   isPasswordError = false;
   isGetWebDavModiTime = true;
 
-  if (isAndroid) {
-    m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance");
-  } else {
-    mw_one->showProgress();
-  }
-
   if (mw_one->ui->chkAutoSync->isChecked() &&
       mw_one->ui->chkWebDAV->isChecked()) {
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                             "MainEntrance");
+    } else {
+      mw_one->showProgress();
+    }
+
     if (!m_CloudBackup->checkWebDAVConnection()) {
       QString str = tr("WebDAV connection failed. Please check the network, "
                        "website address or login information.");

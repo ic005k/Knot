@@ -241,7 +241,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTabTodo = findViewById(R.id.tv_tab_todo);
         mTabTodo.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_todo");
-            // finish();
+
         });
 
         mTabNote = findViewById(R.id.tab_note_layout);
@@ -249,7 +249,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTabNote = findViewById(R.id.tv_tab_note);
         mTabNote.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_notes");
-            finish();
+
         });
 
         mTabSport = findViewById(R.id.tab_sport_layout);
