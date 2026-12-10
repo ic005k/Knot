@@ -1567,6 +1567,15 @@ void cloudbackupBridge(const QString &strType) {
     });
   }
 
+  if (strType.startsWith("webdav_history_select|==|")) {
+    QStringList list = strType.split("|==|");
+    safeDelayedInvoke(100, [list, strType]() {
+      qInfo() << strType << list;
+      QString arg1 = list.at(1);
+      m_CloudBackup->changeComBoxWebDAV(arg1);
+    });
+  }
+
   if (strType.startsWith("webdav_test")) {
     safeDelayedInvoke(100, []() { mw_one->on_btnTestWebDav_clicked(); });
   }

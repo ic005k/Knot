@@ -24,6 +24,7 @@ import java.util.ArrayList;
 
 public class CloudBackupActivity extends AppCompatActivity {
 
+    private boolean mIsSpinnerInitDone = false;
     private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
     public static CloudBackupActivity mInstance = null;
     public static final String EXTRA_INIT_LIST = "init_list";
@@ -236,8 +237,16 @@ public class CloudBackupActivity extends AppCompatActivity {
                     int pos,
                     long id
                 ) {
+                    if (!mIsSpinnerInitDone) {
+                        return; // 初始化自动触发，跳过
+                    }
+
                     String val = parent.getItemAtPosition(pos).toString();
                     mEtWebdavUrl.setText(val);
+                    // 发送选中索引给 C++
+                    MyActivity.PublicJavaCallCpp(
+                        "webdav_history_select|==|" + val
+                    );
                 }
 
                 @Override
@@ -375,6 +384,7 @@ public class CloudBackupActivity extends AppCompatActivity {
         );
 
         MyActivity.PublicJavaCallCpp("refresh_webdavlist");
+        mIsSpinnerInitDone = true;
     }
 
     private void setPasswordVisibility(EditText et, boolean visible) {
@@ -590,6 +600,14 @@ public class CloudBackupActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(cancelText, null)
                 .show();
+        });
+    }
+
+    public void refreshWebdavUserPwd(ArrayList<String> arr) {
+        runOnUiThread(() -> {
+            if (arr == null || arr.size() < 2) return;
+            mEtWebdavUser.setText(arr.get(0));
+            mEtWebdavPwd.setText(arr.get(1));
         });
     }
 
