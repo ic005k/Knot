@@ -268,7 +268,27 @@ Consumption records:
 void MainWindow::on_btnWebDAVBackup_clicked() { m_CloudBackup->startBakData(); }
 
 void MainWindow::on_btnWebDAVRestore_clicked() {
-  m_CloudBackup->webDAVRestoreData();
+  cloudRestoreFileName = bakfileDir + "memo.zip";
+  if (QFile(cloudRestoreFileName).exists())
+    QFile(cloudRestoreFileName).remove();
+  if (cloudRestoreFileName.isEmpty())
+    return;
+
+  QString msg = tr("Downloading data?") + "\n\n" +
+                tr("This action overwrites local files with "
+                   "files in the cloud.");
+
+  if (isAndroid) {
+    QStringList list;
+    list.append(msg);
+    list.append("cloud_download_android");
+    m_Method->execJavaFunc("mInstance", "showConfirmDialog",
+                           "CloudBackupActivity", list);
+  } else {
+    if (!showConfirm("WebDAV", msg))
+      return;
+    m_CloudBackup->webDAVRestoreData();
+  }
 }
 
 void MainWindow::on_btnSteps_clicked() { m_Steps->openStepsUI(); }

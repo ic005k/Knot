@@ -364,7 +364,11 @@ public class CloudBackupActivity extends AppCompatActivity {
             new OnBackPressedCallback(true) {
                 @Override
                 public void handleOnBackPressed() {
-                    MyActivity.PublicJavaCallCpp("cloud_close");
+                    ArrayList<String> saveData = collectToList();
+                    String dataStr = String.join("|==|", saveData);
+                    MyActivity.PublicJavaCallCpp(
+                        "cloud_close_save|==|" + dataStr
+                    );
                     finish();
                 }
             }

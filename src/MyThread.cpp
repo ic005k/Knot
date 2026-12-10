@@ -231,6 +231,8 @@ void MainWindow::importDataDone() {
     if (isAndroid) {
       m_Method->execJavaFunc("mInstance", "showMessage", "BackupListActivity",
                              msgContent);
+      m_Method->execJavaFunc("mInstance", "showMessage", "CloudBackupActivity",
+                             msgContent);
     } else {
       showInfo(appName, msgContent);
     }
@@ -266,6 +268,8 @@ void MainWindow::importDataDone() {
   QString msgContent = tr("Data import was successful.");
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "showMessage", "BackupListActivity",
+                           msgContent);
+    m_Method->execJavaFunc("mInstance", "showMessage", "CloudBackupActivity",
                            msgContent);
   } else {
     showInfo(appName, msgContent);

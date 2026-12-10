@@ -85,7 +85,7 @@ inline QString iniDir, privateDir, bakfileDir, strDate, readDate, noteText,
     strOpfPath, catalogueFile, strShowMsg, strStartTotalTime, strOpfFile,
     oldOpfPath, strEpubTitle, strPercent, modelFileName, modelStatus,
     modelFullPath, modelDataBasePath, modelFingerprint, reportTitle1, tarFile,
-    reportTitle2;
+    reportTitle2, cloudRestoreFileName;
 
 inline QString ver;
 inline QString appName = "Knot";

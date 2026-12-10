@@ -74,6 +74,8 @@ public:
 
   QString getRemoteKnotDataFullPath(const QString &remoteFile);
 
+  void save_WebDav();
+
 signals:
   void uploadAllFinished(); // 所有上传完成
   void connectionCheckFinished(bool success, const QString &message);
@@ -111,7 +113,6 @@ private:
   void fetchNextPage();
   void processFileList();
   QString parseNextPageUrl(const QList<QNetworkReply::RawHeaderPair> &headers);
-  void save_WebDav();
 };
 
 // 声明一个轻量级信号发射器,列出WebDAV上某个目录下的所有文件

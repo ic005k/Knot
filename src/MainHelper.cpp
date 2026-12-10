@@ -292,14 +292,15 @@ void MainHelper::delTabRecycleFile(const QString &tabFilePath) {
 }
 
 void MainHelper::importBakFileList(const QString &mzipfile) {
-
   if (!mzipfile.isNull()) {
+    QString msg =
+        tr("Import this data?") + "\n" + m_Reader->getUriRealPath(mzipfile);
     if (!isAndroid) {
-      if (!showConfirm(appName, tr("Import this data?") + "\n" +
-                                    m_Reader->getUriRealPath(mzipfile))) {
+      if (!showConfirm(appName, msg)) {
         isZipOK = false;
         return;
       }
+    } else {
     }
   } else {
     return;

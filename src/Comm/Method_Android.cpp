@@ -464,7 +464,7 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
                               "(Ljava/util/ArrayList;)V", jArrayList.object());
   }
 #endif
-  qInfo() << mInstance << callJavaName << className << arg;
+  // qInfo() << mInstance << callJavaName << className << arg;
 }
 
 // 重载： QStringList + 单独 QString

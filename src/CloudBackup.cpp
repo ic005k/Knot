@@ -328,12 +328,18 @@ void CloudBackup::downloadFile(QString remoteFileName, QString localSavePath) {
           QString strReceived = m_Method->getFileSize(bytesReceived, 2);
           // qDebug() << "bytesTotal=" << bytesTotal
           //          << "bytesReceived=" << strReceived;
-          mw_one->ui->lblReceivedBytes->setText(strReceived);
-          if (bytesTotal < 0) {
-            mw_one->ui->progressBar->setMinimum(0);
-            mw_one->ui->progressBar->setMaximum(0);
+
+          if (isAndroid) {
+            m_Method->execJavaFunc("mInstance", "setProgressValue",
+                                   "CloudBackupActivity", percent);
+          } else {
+            mw_one->ui->lblReceivedBytes->setText(strReceived);
+            if (bytesTotal < 0) {
+              mw_one->ui->progressBar->setMinimum(0);
+              mw_one->ui->progressBar->setMaximum(0);
+            }
+            mw_one->ui->progressBar->setValue(percent);
           }
-          mw_one->ui->progressBar->setValue(percent);
         });
       });
 
@@ -364,14 +370,27 @@ void CloudBackup::downloadFile(QString remoteFileName, QString localSavePath) {
             mw_one->safeCloseProgress();
 
             zipfile = localSavePath;
-            showInfo("WebDAV",
-                     tr("Successfully downloaded file,File saved to") + " : " +
-                         localSavePath + "\n\nSize: " +
-                         m_Method->getFileSize(QFile(localSavePath).size(), 2));
 
-            if (QFile(localSavePath).exists()) {
-              mw_one->m_MainHelper->importBakFileList(localSavePath);
+            if (!isAndroid) {
+              showInfo(
+                  "WebDAV",
+                  tr("Successfully downloaded file,File saved to") + " : " +
+                      localSavePath + "\n\nSize: " +
+                      m_Method->getFileSize(QFile(localSavePath).size(), 2));
+
+              if (QFile(localSavePath).exists()) {
+                mw_one->m_MainHelper->importBakFileList(localSavePath);
+              }
+            } else {
+              QString msg = tr("Import this data?") + "\n" +
+                            m_Reader->getUriRealPath(zipfile);
+              QStringList list;
+              list.append(msg);
+              list.append("import_data_android");
+              m_Method->execJavaFunc("mInstance", "showConfirmDialog",
+                                     "CloudBackupActivity", list);
             }
+
           } else {
             resetProgBar();
             mw_one->ui->progressBar->setValue(0);
@@ -380,11 +399,20 @@ void CloudBackup::downloadFile(QString remoteFileName, QString localSavePath) {
             file->remove();
             if (statusCode == 401) {
               mw_one->safeCloseProgress();
-              showInfo("WebDAV", tr("Authentication failed."));
+              QString msg = tr("Authentication failed.");
+              if (isAndroid)
+                m_Method->execJavaFunc("mInstance", "showMessage",
+                                       "CloudBackupActivity", msg);
+              else
+                showInfo("WebDAV", msg);
             } else {
               mw_one->safeCloseProgress();
-              showInfo("WebDAV",
-                       tr("Download error") + " : " + reply->errorString());
+              QString msg = tr("Download error") + " : " + reply->errorString();
+              if (isAndroid)
+                m_Method->execJavaFunc("mInstance", "showMessage",
+                                       "CloudBackupActivity", msg);
+              else
+                showInfo("WebDAV", msg);
             }
           }
           delete file;
@@ -1141,25 +1169,16 @@ void CloudBackup::changeComBoxWebDAV(const QString &arg1) {
 }
 
 void CloudBackup::webDAVRestoreData() {
-  QString filePath;
-  filePath = bakfileDir + "memo.zip";
-
-  if (QFile(filePath).exists())
-    QFile(filePath).remove();
-  if (filePath.isEmpty())
-    return;
-
-  if (!showConfirm("WebDAV", tr("Downloading data?") + "\n\n" +
-                                 tr("This action overwrites local files with "
-                                    "files in the cloud.")))
-    return;
-
-  mw_one->showProgress();
+  if (!isAndroid)
+    mw_one->showProgress();
+  else
+    m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                           "CloudBackupActivity");
 
   WEBDAV_URL = m_CloudBackup->getWebDAVArgument();
   USERNAME = mw_one->ui->editWebDAVUsername->text().trimmed();
   APP_PASSWORD = mw_one->ui->editWebDAVPassword->text().trimmed();
-  downloadFile("Knot/memo.zip", filePath);
+  downloadFile("Knot/memo.zip", cloudRestoreFileName);
 
   mw_one->ui->progressBar->setValue(0);
   mw_one->ui->btnWebDAVRestore->setEnabled(false);

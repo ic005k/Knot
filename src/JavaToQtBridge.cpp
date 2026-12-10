@@ -1536,8 +1536,35 @@ void preferenceBridge(const QString &strType) {
 }
 
 void cloudbackupBridge(const QString &strType) {
-  if (strType.startsWith("cloud_close")) {
-    safeDelayedInvoke(100, []() { m_Method->openMainEntranceWindow(); });
+  if (strType.startsWith("cloud_close_save|==|")) {
+    QStringList list = strType.split("|==|");
+    safeDelayedInvoke(100, [list]() {
+      QString v1 = list.at(1);
+      mw_one->ui->chkZip->setChecked(v1.toInt());
+
+      QString v2 = list.at(2);
+      QString v3 = list.at(3);
+      if (v2 == v3) {
+        mw_one->ui->editPassword->setText(v2.trimmed());
+      }
+      mw_one->m_Preferences->saveOptions();
+
+      QString v4 = list.at(4);
+      mw_one->ui->cboxWebDAV->setCurrentText(v4.trimmed());
+
+      QString v5 = list.at(5);
+      mw_one->ui->editWebDAVUsername->setText(v5.trimmed());
+
+      QString v6 = list.at(6);
+      mw_one->ui->editWebDAVPassword->setText(v6.trimmed());
+
+      QString v7 = list.at(7);
+      mw_one->ui->chkAutoSync->setChecked(v7.toInt());
+
+      m_CloudBackup->save_WebDav();
+
+      m_Method->openMainEntranceWindow();
+    });
   }
 
   if (strType.startsWith("webdav_test")) {
@@ -1556,6 +1583,18 @@ void cloudbackupBridge(const QString &strType) {
     safeDelayedInvoke(100, []() { mw_one->on_btnWebDAVRestore_clicked(); });
   }
 
+  if (strType.startsWith("cloud_download_android")) {
+    safeDelayedInvoke(100, []() { m_CloudBackup->webDAVRestoreData(); });
+  }
+
+  if (strType.startsWith("import_data_android")) {
+    safeDelayedInvoke(100, []() {
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                             "CloudBackupActivity");
+      mw_one->m_MainHelper->importBakFileList(zipfile);
+    });
+  }
+
   if (strType.startsWith("refresh_webdavlist")) {
     safeDelayedInvoke(100, []() { mw_one->refreshWebDAVList(); });
   }
@@ -1569,7 +1608,7 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
     strType = QString::fromUtf8(raw);
     env->ReleaseStringUTFChars(type, raw);
   }
-  qDebug() << "[JNI] PublicJavaCallCpp:" << strType;
+  // qDebug() << "[JNI] PublicJavaCallCpp:" << strType;
 
   // JNI线程立即返回，业务切Qt主线程执行
   bool invoked = QMetaObject::invokeMethod(
@@ -1608,7 +1647,7 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
 
           //===========================================================
 
-          qDebug() << "[PublicJavaCallCpp main thread] type:" << strType;
+          // qDebug() << "[PublicJavaCallCpp main thread] type:" << strType;
         } catch (const std::exception &ex) {
           qDebug() << "[PublicJavaCallCpp] EXCEPTION:" << ex.what();
         } catch (...) {
