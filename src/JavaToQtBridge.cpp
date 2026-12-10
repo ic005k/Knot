@@ -1535,6 +1535,28 @@ void preferenceBridge(const QString &strType) {
   }
 }
 
+void cloudbackupBridge(const QString &strType) {
+  if (strType.startsWith("cloud_close")) {
+    safeDelayedInvoke(100, []() { m_Method->openMainEntranceWindow(); });
+  }
+
+  if (strType.startsWith("webdav_test")) {
+    safeDelayedInvoke(100, []() { mw_one->on_btnTestWebDav_clicked(); });
+  }
+
+  if (strType.startsWith("cloud_backup")) {
+    safeDelayedInvoke(100, []() {});
+  }
+
+  if (strType.startsWith("cloud_restore")) {
+    safeDelayedInvoke(100, []() {});
+  }
+
+  if (strType.startsWith("refresh_webdavlist")) {
+    safeDelayedInvoke(100, []() { mw_one->refreshWebDAVList(); });
+  }
+}
+
 static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
   Q_UNUSED(clazz);
   QString strType;
@@ -1550,6 +1572,8 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
       mw_one,
       [strType]() {
         try {
+          cloudbackupBridge(strType);
+
           preferenceBridge(strType);
 
           aboutBridge(strType);

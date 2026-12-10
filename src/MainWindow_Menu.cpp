@@ -82,9 +82,34 @@ void MainWindow::on_actionOneDriveBackupData() {
   mw_one->ui->frameMain->hide();
 
   if (isAndroid) {
-    mw_one->ui->twCloudBackup->setFixedWidth(mw_one->width() - 24);
+    QStringList list;
+    if (ui->chkZip->isChecked())
+      list.append("1");
+    else
+      list.append("0");
+    list.append(ui->editPassword->text());
+    list.append(ui->editValidate->text());
+    list.append(ui->cboxWebDAV->currentText());
+    list.append(ui->editWebDAVUsername->text());
+    list.append(ui->editWebDAVPassword->text());
+    if (ui->chkAutoSync->isChecked())
+      list.append("1");
+    else
+      list.append("0");
+    m_Method->execJavaFunc("mInstance", "openCloudBackup", "MyActivity", list);
+
+  } else {
+    mw_one->ui->frameOne->show();
   }
-  mw_one->ui->frameOne->show();
+}
+
+void MainWindow::refreshWebDAVList() {
+  QStringList list1;
+  for (int i = 0; i < ui->cboxWebDAV->count(); i++) {
+    list1.append(ui->cboxWebDAV->itemText(i));
+  }
+  m_Method->execJavaFunc("mInstance", "setWebdavHistoryList",
+                         "CloudBackupActivity", list1, 0);
 }
 
 void MainWindow::on_actionExport_Data_triggered() {

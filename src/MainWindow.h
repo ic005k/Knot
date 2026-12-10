@@ -319,6 +319,8 @@ public:
   void GetGpsDataThreadDone();
   void readEBookDone();
 
+  void refreshWebDAVList();
+
 protected:
   void closeEvent(QCloseEvent *event) override;
   bool eventFilter(QObject *watch, QEvent *evn) override;
@@ -392,6 +394,8 @@ public slots:
 
   void btnAIReportAnalysis_clicked();
 
+  void on_btnTestWebDav_clicked();
+
 private slots:
 
   void on_btnMenu_clicked();
@@ -407,8 +411,6 @@ private slots:
   void on_cboxWebDAV_currentTextChanged(const QString &arg1);
 
   void on_btnShowCboxList_clicked();
-
-  void on_btnTestWebDav_clicked();
 
   void on_btnShowPassword_pressed();
 

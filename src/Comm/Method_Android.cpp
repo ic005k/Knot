@@ -493,6 +493,32 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
   qInfo() << mInstance << callJavaName << className << arg << extra;
 }
 
+// 重载： QStringList + 单独 int
+void Method::execJavaFunc(QString mInstance, QString callJavaName,
+                          QString className, const QStringList &arg,
+                          int extra) {
+#ifdef Q_OS_ANDROID
+  QString c1, c2;
+  c1 = "com/x/" + className;
+  c2 = "Lcom/x/" + className + ";";
+  QJniObject instance = QJniObject::getStaticObjectField(
+      c1.toUtf8().constData(), mInstance.toUtf8().constData(),
+      c2.toUtf8().constData());
+  if (instance.isValid()) {
+    QJniObject jArrayList("java/util/ArrayList", "()V");
+    for (const auto &s : arg) {
+      jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z",
+                                  QJniObject::fromString(s).object());
+    }
+    // 签名：(Ljava/util/ArrayList;I)V
+    instance.callMethod<void>(callJavaName.toUtf8().constData(),
+                              "(Ljava/util/ArrayList;I)V", jArrayList.object(),
+                              extra);
+  }
+#endif
+  qInfo() << mInstance << callJavaName << className << arg << extra;
+}
+
 // 基础版本：无参数调用Java，返回 QString
 QString Method::getJavaFunc(QString mInstance, QString callJavaName,
                             QString className) {

@@ -1281,6 +1281,15 @@ public class MyActivity
         startActivity(intent);
     }
 
+    public void openCloudBackup(ArrayList<String> values) {
+        Intent intent = new Intent(this, CloudBackupActivity.class);
+        intent.putStringArrayListExtra(
+            CloudBackupActivity.EXTRA_INIT_LIST,
+            values
+        );
+        startActivity(intent);
+    }
+
     public void openPreference(ArrayList<String> values) {
         Intent intent = new Intent(this, PreferenceActivity.class);
         intent.putStringArrayListExtra(

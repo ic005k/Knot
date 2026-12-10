@@ -124,10 +124,22 @@ void MainWindow::init_Instance() {
             ui->btnTestWebDav->setEnabled(true);
 
             // 2. 根据结果显示反馈
+            QString str0 = tr("Success");
+            QString str1 = tr("Failed");
             if (success) {
-              QMessageBox::information(this, tr("Success"), message);
+              if (isAndroid) {
+                m_Method->execJavaFunc("mInstance", "showMessage",
+                                       "CloudBackupActivity", str0);
+              } else {
+                QMessageBox::information(this, str0, message);
+              }
             } else {
-              QMessageBox::warning(this, tr("Failed"), message);
+              if (isAndroid) {
+                m_Method->execJavaFunc("mInstance", "showMessage",
+                                       "CloudBackupActivity", str1);
+              } else {
+                QMessageBox::warning(this, str1, message);
+              }
             }
           });
 }

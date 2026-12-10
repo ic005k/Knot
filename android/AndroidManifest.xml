@@ -245,12 +245,27 @@
             android:exported="false"
         />
 
-        <activity android:name=".TodoActivity" android:exported="false" />
+        <activity
+            android:name="com.x.CloudBackupActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
+
+
+        <activity
+            android:name=".TodoActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
 
         <activity android:name=".MyEventActivity" android:exported="false" />
         <activity android:name=".DataReportActivity" android:exported="false" />
 
-        <activity android:name=".StepListActivity" android:exported="false" />
+        <activity
+            android:name=".StepListActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
         <activity android:name=".SportChartActivity" android:exported="false" />
 
         <activity
@@ -275,28 +290,37 @@
 
         <activity
             android:name=".TabRecycleBinActivity"
+            android:launchMode="singleTask"
             android:exported="false"
         />
 
          <activity
             android:name=".RecentNotesActivity"
+            android:launchMode="singleTask"
             android:exported="false"
         />
 
         <activity
             android:name=".NoteRecycleBinActivity"
+            android:launchMode="singleTask"
             android:exported="false"
         />
 
-         <activity android:name=".NoteActivity" android:exported="false" />
+         <activity
+            android:name=".NoteActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
 
         <activity
             android:name="com.x.TodoRecycleActivity"
+            android:launchMode="singleTask"
             android:exported="false"
         />
 
         <activity
             android:name=".TodoAlarmActivity"
+            android:launchMode="singleTask"
             android:exported="false"
             android:windowSoftInputMode="stateHidden"
         />
@@ -304,6 +328,7 @@
 
         <activity
             android:name="com.x.AddEventRecord"
+            android:launchMode="singleTask"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize|stateHidden"
