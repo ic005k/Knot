@@ -1468,8 +1468,6 @@ void Reader::openBookByLocal() {
   QString type = Reg.value("book/type", "filepicker").toString();
   if (QFile::exists(file)) {
     if (type == "defaultopen") {
-      m_Method->closeMainEntranceWindow();
-
       mw_one->m_ReceiveShare->closeAllChildWindows();
 
       m_Method->Sleep(100);
@@ -1656,7 +1654,7 @@ void Reader::ContinueReading() {
     QThread::msleep(1);
   }
 
-  mw_one->ui->btnReader->click();
+  m_Reader->openReader();
 }
 
 void Reader::shareBook() {
@@ -2043,7 +2041,7 @@ void Reader::closeReader() {
   }
 }
 
-void Reader::closeReadList() { m_Method->openMainEntranceWindow(); }
+void Reader::closeReadList() { m_Method->refreshMainEntranceCards(); }
 
 void Reader::openReader() {
   // 延迟一小段时间再触发，避免模块快速切换时反复启停

@@ -312,7 +312,7 @@ void Steps::closeSteps() {
   if (!isAndroid) {
     mw_one->ui->frameMain->show();
   } else
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
 }
 
 void Steps::saveSteps() {

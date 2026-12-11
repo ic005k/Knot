@@ -294,7 +294,7 @@ void AboutThis::on_btnBack_About_clicked() {
   if (!isAndroid) {
     mw_one->ui->frameMain->show();
   } else
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
 }
 
 void AboutThis::on_btnCopyDownLoadLink_clicked() {

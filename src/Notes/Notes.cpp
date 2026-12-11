@@ -914,7 +914,7 @@ void Notes::loadNotesToUI() {
   } else {
     m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
                            "MainEntrance");
-    m_Method->closeMainEntranceWindow();
+
     openNoteWindow();
   }
 

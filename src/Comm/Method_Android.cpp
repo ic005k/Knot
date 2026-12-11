@@ -62,6 +62,7 @@ void Method::setTempSwapStr(const QString &str) {
 void Method::openMainEntranceWindow() {
 #ifdef Q_OS_ANDROID
   mw_one->ui->frameMain->hide();
+  isMainTop = true;
 
   QStringList list1;
 
@@ -90,6 +91,7 @@ void Method::openMainEntranceWindow() {
 
 void Method::closeMainEntranceWindow() {
 #ifdef Q_OS_ANDROID
+  isMainTop = false;
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   activity.callMethod<void>("closeMainEntranceWindow", "()V");
 #endif
@@ -131,6 +133,8 @@ int Method::getMainTabLastSelectedPos() {
 
 void Method::refreshMainEntranceCards() {
 #ifdef Q_OS_ANDROID
+  isMainTop = true;
+
   // 1. 构建与打开时相同格式的数据列表
   QStringList list1;
   for (int i = 0; i < tabData->count(); i++) {

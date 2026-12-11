@@ -323,7 +323,7 @@ void MainWindow::on_btnDownload_clicked() {
 void MainWindow::on_btnBack_One_clicked() {
   m_CloudBackup->backExit();
   if (isAndroid)
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
 }
 
 void MainWindow::on_btnShowPassword_pressed() {
@@ -349,7 +349,7 @@ void MainWindow::on_btnTestWebDav_clicked() {
 
 void MainWindow::btnHome_clicked() {
   if (isAndroid) {
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
   }
 
   mw_one->ui->lblStats->hide();
@@ -454,13 +454,13 @@ void MainWindow::onAndroidBackHandle() {
 
   if (m_Steps->isVisible()) {
     m_Steps->close();
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
     return;
   }
 
   if (mw_one->m_BakFileList->isVisible()) {
     mw_one->m_BakFileList->close();
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
     return;
   }
 

@@ -219,7 +219,7 @@ inline bool isAndroid, isLinux, isMacOS, isZipOK, loading, isEncrypt, isIOS,
     isEpub, isEpubError, isText, isPDF, isStopMoveNote, isInitThemeEnd,
     isUpData, isReport, isReadTWEnd, isWindows, isEBook, isGpsRun, isRunPaused,
     isGetWebDavModiTime, isPlayBook, isSelectTab, isLocalAIModel,
-    isVectorSearchDone;
+    isVectorSearchDone, isMainTop;
 
 inline bool isEnabledAiApi = false;
 

@@ -53,10 +53,8 @@ static void JavaNotify_8() {
 
         bool isInstanceValid = m_Method->getJavaFuncBool(
             "mInstance", "isInstanceValid", "MainEntrance");
-        if (!isInstanceValid)
+        if (!isMainTop)
           return;
-
-        m_Method->closeMainEntranceWindow();
 
         // ✅ 现在在主线程中，QTimer 能正常触发
         QTimer::singleShot(100, mw_one, []() { mw_one->execDeskShortcut(); });
@@ -463,7 +461,7 @@ void notesBridge(const QString &strType) {
     QTimer::singleShot(100, mw_one, [=]() {
       if (mw_one->ui->frameMain->isHidden()) {
         mw_one->backNoteList();
-        m_Method->openMainEntranceWindow();
+        m_Method->refreshMainEntranceCards();
       }
     });
   }
@@ -664,11 +662,7 @@ void mainuiBridge(const QString &strType) {
 void todoBridge(const QString &strType) {
   // Todo ========================================================
   if (strType == "back_todo") {
-    QTimer::singleShot(100, mw_one, [=]() {
-      if (mw_one->ui->frameMain->isHidden()) {
-        mw_one->m_Todo->closeTodo();
-      }
-    });
+    QTimer::singleShot(100, mw_one, [=]() { mw_one->m_Todo->closeTodo(); });
   }
 
   if (strType == "todo_recycle") {
@@ -932,7 +926,7 @@ void addEventBridge(const QString &strType) {
     QTimer::singleShot(100, mw_one, [=]() {
       m_Method->execJavaFunc("mInstance", "closeWindow", "MyEventActivity");
       if (mw_one->ui->frameMain->isHidden()) {
-        m_Method->openMainEntranceWindow();
+        m_Method->refreshMainEntranceCards();
       }
     });
   }
@@ -1142,6 +1136,8 @@ void maineventBridge(const QString &strType) {
 void maintoolbarBridge(const QString &strType) {
   // 主工具栏按钮=============================================
   if (strType == "topbtn_add") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one,
                        [=]() { mw_one->m_EditRecord->on_AddRecord(); });
   }
@@ -1152,7 +1148,11 @@ void maintoolbarBridge(const QString &strType) {
   }
 
   if (strType == "topbtn_search") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one, [=]() {
+      isMainTop = false;
+
       QStringList list;
       m_Method->openActivity("openMyEventSearchActivity", list);
     });
@@ -1168,18 +1168,26 @@ void maintoolbarBridge(const QString &strType) {
   }
 
   if (strType == "tab_reader") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one, [=]() { m_Reader->openReader(); });
   }
 
   if (strType == "tab_todo") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one, [=]() { mw_one->m_Todo->openTodo(); });
   }
 
   if (strType == "tab_notes") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one, [=]() { m_Notes->openNotes(); });
   }
 
   if (strType == "tab_steps") {
+    isMainTop = false;
+
     QTimer::singleShot(100, mw_one, [=]() { m_Steps->openStepsUI(); });
   }
 }
@@ -1305,7 +1313,7 @@ void backuplistBridge(const QString &strType) {
 
   if (strType == "backup_list_back") {
     QMetaObject::invokeMethod(
-        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        mw_one, []() { m_Method->refreshMainEntranceCards(); },
         Qt::QueuedConnection);
   }
 
@@ -1330,7 +1338,7 @@ void backuplistBridge(const QString &strType) {
 void sportBridge(const QString &strType) {
   if (strType == "sport_list_back") {
     QMetaObject::invokeMethod(
-        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        mw_one, []() { m_Method->refreshMainEntranceCards(); },
         Qt::QueuedConnection);
   }
 
@@ -1446,7 +1454,7 @@ void sportoptionBridge(const QString &strType) {
 void aboutBridge(const QString &strType) {
   if (strType == "about_back") {
     QMetaObject::invokeMethod(
-        mw_one, []() { m_Method->openMainEntranceWindow(); },
+        mw_one, []() { m_Method->refreshMainEntranceCards(); },
         Qt::QueuedConnection);
   }
 
@@ -1484,7 +1492,7 @@ void preferenceBridge(const QString &strType) {
       QTimer::singleShot(100, mw_one, [list]() {
         mw_one->m_Preferences->setConcurrency(list.at(1));
         mw_one->m_Preferences->saveOptions();
-        m_Method->openMainEntranceWindow();
+        m_Method->refreshMainEntranceCards();
       });
     }
   }
@@ -1563,7 +1571,7 @@ void cloudbackupBridge(const QString &strType) {
 
       m_CloudBackup->save_WebDav();
 
-      m_Method->openMainEntranceWindow();
+      m_Method->refreshMainEntranceCards();
     });
   }
 

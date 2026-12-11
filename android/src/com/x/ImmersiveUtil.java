@@ -28,7 +28,7 @@ public class ImmersiveUtil {
     private static final int TAG_KEY_NAV = 0x7f0f0002;
 
     /**
-     * 【原生Java Activity调用】原版逻辑：读取页面背景色，content设置padding避让系统栏，内容不会顶状态栏
+     * 【原生Java Activity调用】直接读取系统配置
      */
     public static boolean applyRealImmersive(Activity activity) {
         if (
@@ -44,7 +44,9 @@ public class ImmersiveUtil {
         Window window = activity.getWindow();
         if (window == null) return false;
 
-        boolean isDark = false;
+        // 读取系统原生暗黑，不再读 view 背景
+        boolean isDark = isSystemDarkMode(activity);
+        int bgColor = isDark ? 0xFF121212 : 0xFFFFFFFF;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             window.addFlags(
@@ -57,18 +59,9 @@ public class ImmersiveUtil {
                 WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
             );
 
-            View rootView = activity
-                .findViewById(android.R.id.content)
-                .getRootView();
-            int bgColor = Color.BLACK;
-            if (rootView.getBackground() instanceof ColorDrawable) {
-                bgColor = ((ColorDrawable) rootView.getBackground()).getColor();
-            }
-
             window.setStatusBarColor(bgColor);
             window.setNavigationBarColor(bgColor);
 
-            isDark = isDarkColor(bgColor);
             WindowInsetsControllerCompat controller =
                 new WindowInsetsControllerCompat(window, window.getDecorView());
             controller.setAppearanceLightStatusBars(!isDark);
@@ -90,7 +83,6 @@ public class ImmersiveUtil {
                 });
             }
         }
-
         return isDark;
     }
 
@@ -244,5 +236,12 @@ public class ImmersiveUtil {
         float b = Color.blue(color) / 255f;
         float luminance = 0.299f * r + 0.587f * g + 0.114f * b;
         return luminance <= 0.5f;
+    }
+
+    private static boolean isSystemDarkMode(Activity activity) {
+        int nightMode =
+            activity.getResources().getConfiguration().uiMode &
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 }

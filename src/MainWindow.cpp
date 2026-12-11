@@ -92,8 +92,6 @@ MainWindow::MainWindow(QWidget *parent)
     if (m_Method->getExecDone() == "false") {
       m_Method->setExecDone("true");
 
-      m_Method->closeMainEntranceWindow();
-
       QTimer::singleShot(2000, this, SLOT(on_ExecShortcut()));
     }
   }
@@ -126,8 +124,7 @@ void MainWindow::on_ExecShortcut() {
   if (keyType == "add")
     mw_one->m_EditRecord->on_AddRecord();
   if (keyType == "exercise") {
-    // QTimer::singleShot(100, this, []() { mw_one->ui->btnSteps->click(); });
-    mw_one->ui->btnSteps->click();
+    m_Steps->openStepsUI();
   }
   if (keyType == "defaultopen") {
 #ifdef Q_OS_ANDROID

@@ -246,6 +246,16 @@
         />
 
         <activity
+            android:name="com.x.SplashActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.NoActionBar"
+        >
+        </activity>
+
+
+        <activity
             android:name="com.x.CloudBackupActivity"
             android:launchMode="singleTask"
             android:exported="false"

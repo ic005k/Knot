@@ -228,9 +228,12 @@ int main(int argc, char *argv[]) {
   isDark = g_currentIsDark;
 
   SplashTimer *splash;
-
-  splash = new SplashTimer(isAndroid, isDark, 200, 90);
-  splash->show();
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "openSplashActivity", "MyActivity");
+  } else {
+    splash = new SplashTimer(isAndroid, isDark, 200, 90);
+    splash->show();
+  }
 
   // 设置应用程序标识（为QML里面使用Settings做准备）
   app.setOrganizationName("KnotCompany");
@@ -376,11 +379,15 @@ int main(int argc, char *argv[]) {
 
     // ========== 堆对象的安全停止+释放 ==========
 
-    if (splash) {
-      splash->stopAnimation(); // 停止动画
-      splash->close();         // 关闭窗口
-      splash->deleteLater();   // 异步释放堆对象（正确用法）
-      splash = nullptr;        // 置空，避免野指针
+    if (!isAndroid) {
+      if (splash) {
+        splash->stopAnimation(); // 停止动画
+        splash->close();         // 关闭窗口
+        splash->deleteLater();   // 异步释放堆对象（正确用法）
+        splash = nullptr;        // 置空，避免野指针
+      }
+    } else {
+      m_Method->execJavaFunc("mInstance", "closeSplash", "SplashActivity");
     }
   });
 
@@ -457,8 +464,6 @@ void loadTheme(bool isDark) {
 
   if (isNeedExecDeskShortcut) {
     isNeedExecDeskShortcut = false;
-
-    m_Method->closeMainEntranceWindow();
 
     QTimer::singleShot(1000, nullptr, []() {
       if (mw_one)

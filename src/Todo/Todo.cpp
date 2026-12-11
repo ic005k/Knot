@@ -251,7 +251,7 @@ void Todo::closeEvent(QCloseEvent *event) {
 
 void Todo::closeTodo() {
   if (isAndroid) {
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
   } else {
     mw_one->ui->frameMain->show();
   }
@@ -1405,7 +1405,7 @@ void Todo::openTodoUI() {
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
                            "MainEntrance");
-    m_Method->closeMainEntranceWindow();
+
     openTodoListWindow(listTodo);
   } else {
     setDataToTodoList();
@@ -1535,7 +1535,7 @@ void Todo::openTodo() {
                         QFile::remove(zFile);
 
                         if (isAndroid) {
-                          m_Method->openMainEntranceWindow();
+                          m_Method->refreshMainEntranceCards();
                           m_Method->execJavaFunc("mInstance", "showMessage",
                                                  "MainEntrance", errorInfo);
                         } else {

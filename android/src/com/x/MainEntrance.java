@@ -179,7 +179,7 @@ public class MainEntrance extends AppCompatActivity {
             mCatAdapter.setItemSelected(position, true);
             // JNI统一在这里调用，业务集中
             PublicJavaCallCpp("maintab_selected|==|" + position);
-            finish();
+
         });
 
         // ---------- 顶部按钮容器绑定 ----------
@@ -207,7 +207,7 @@ public class MainEntrance extends AppCompatActivity {
         mTopBtnAdd.setOnClickListener(v -> {
             // TODO
             PublicJavaCallCpp("topbtn_add");
-            finish();
+
         });
 
         mTopBtnSearch = findViewById(R.id.top_btn_search_layout);
@@ -215,7 +215,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTopSearch = findViewById(R.id.tv_top_search);
         mTopBtnSearch.setOnClickListener(v -> {
             PublicJavaCallCpp("topbtn_search");
-            finish();
+
         });
 
         mTopBtnUpload = findViewById(R.id.top_btn_upload_layout);
@@ -233,7 +233,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTabRead = findViewById(R.id.tv_tab_read);
         mTabRead.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_reader");
-            finish();
+
         });
 
         mTabTodo = findViewById(R.id.tab_todo_layout);
@@ -257,7 +257,7 @@ public class MainEntrance extends AppCompatActivity {
         tvTabSport = findViewById(R.id.tv_tab_sport);
         mTabSport.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_steps");
-            finish();
+
         });
 
         layoutRoot = findViewById(R.id.layout_root);
@@ -562,27 +562,27 @@ public class MainEntrance extends AppCompatActivity {
             case MENU_ID_PREFERENCE:
                 // 偏好设置
                 PublicJavaCallCpp("menu_id_preference");
-                finish();
+
                 break;
             case MENU_ID_CLOUD_BACKUP_RESTORE:
                 // 云备份与恢复数据
                 PublicJavaCallCpp("menu_id_cloud_backup_restore");
-                finish();
+
                 break;
             case MENU_ID_BACKUP_FILE_LIST:
                 // 备份文件列表
                 PublicJavaCallCpp("menu_id_backup_file_list");
-                finish();
+
                 break;
             case MENU_ID_TAB_RECYCLE_BIN:
                 // 标签页回收箱
                 PublicJavaCallCpp("menu_id_tab_recycle_bin");
-                finish();
+
                 break;
             case MENU_ID_ABOUT:
                 // 关于
                 PublicJavaCallCpp("menu_id_about");
-                finish();
+
                 break;
             default:
                 break;

@@ -164,8 +164,7 @@ public:
   void openTodoUI();
   void openTodo();
   void showTodoAlarm();
-  void showAlarmWindow(const QString &strTime, const QString &strText,
-                       const QString &strTodoAlarmActiveTime);
+
   QString getVoiceFile(const QString &strTodoText);
   bool isVoice(const QString &strTodoText);
 

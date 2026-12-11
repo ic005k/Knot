@@ -80,7 +80,7 @@ void MainHelper::restoreTabRecycleFile(const QString &tabName,
 
   mw_one->strLatestModify = tr("Restore Tab") + "(" + tab_name + ")";
 
-  m_Method->openMainEntranceWindow();
+  m_Method->refreshMainEntranceCards();
 }
 
 void MainHelper::openTabRecycle() {

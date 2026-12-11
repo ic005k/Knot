@@ -130,7 +130,7 @@ void Preferences::on_btnBack_clicked() {
   QTimer::singleShot(10, this, [this]() { close(); });
 
   if (isAndroid)
-    m_Method->openMainEntranceWindow();
+    m_Method->refreshMainEntranceCards();
 }
 
 void Preferences::saveOptions() {

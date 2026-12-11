@@ -326,6 +326,8 @@ public class MyActivity
         isZh(this);
 
         mInstance = this;
+        openSplashActivity();
+
         sAppContext = getApplication();
         Log.d(
             TAG,
@@ -1165,7 +1167,7 @@ public class MyActivity
     }
 
     // ========== 1. 分享文字 ==========
-    public void shareString(String title, String content, QtActivity activity) {
+    public void shareString(String title, String content, Activity activity) {
         Intent share = new Intent(Intent.ACTION_SEND);
         share.setType("text/plain");
         share.putExtra(Intent.EXTRA_TEXT, content);
@@ -1185,7 +1187,7 @@ public class MyActivity
         String title,
         String path,
         String fileType,
-        QtActivity activity
+        Activity activity
     ) {
         Intent share = new Intent(Intent.ACTION_SEND);
         share.setType(fileType); // 例如 "image/png"
@@ -1214,7 +1216,7 @@ public class MyActivity
     public static void shareImages(
         String title,
         String imagesPath,
-        QtActivity activity
+        Activity activity
     ) {
         String[] pathList = imagesPath.split("\\|");
         ArrayList<Uri> imagesUriList = new ArrayList<>();
@@ -1268,6 +1270,11 @@ public class MyActivity
     }
 
     // =========================================================================================
+    public void openSplashActivity() {
+        Intent intent = new Intent(this, SplashActivity.class);
+        startActivity(intent);
+    }
+
     public void openAboutActivity(String strInfo) {
         Intent intent = new Intent(this, AboutActivity.class);
         intent.putExtra(AboutActivity.EXTRA_ABOUT_TEXT, strInfo);
