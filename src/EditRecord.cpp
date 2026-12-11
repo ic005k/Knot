@@ -551,6 +551,8 @@ void EditRecord::add_Data(QTreeWidget *tw, QString strTime, QString strAmount,
   mw_one->reloadMain();
 
   m_Method->openMyEventWindow();
+  m_Method->refreshMainDate();
+  m_Method->refreshMainDateDetail();
 }
 
 void EditRecord::modify_Data(QString strTime, QString strAmount,

@@ -288,6 +288,8 @@ public class PreferenceActivity extends AppCompatActivity {
         out.add(editApiUrl.getText().toString());
         out.add(editApiKey.getText().toString());
         out.add(editModelId.getText().toString());
+
+        out.add(btnLocalModelItem.getText().toString());
         return out;
     }
 

@@ -1123,13 +1123,13 @@ void maineventBridge(const QString &strType) {
     });
   }
 
+  if (strType.contains("del_datadetail")) {
+    QTimer::singleShot(100, mw_one, [=]() { mw_one->btnDel_clicked(); });
+  }
+
   if (strType.contains("add_datadetail")) {
     QTimer::singleShot(100, mw_one,
                        [=]() { mw_one->m_EditRecord->on_AddRecord(); });
-  }
-
-  if (strType.contains("del_datadetail")) {
-    QTimer::singleShot(100, mw_one, [=]() { mw_one->btnDel_clicked(); });
   }
 }
 
@@ -1488,11 +1488,17 @@ void aboutBridge(const QString &strType) {
 void preferenceBridge(const QString &strType) {
   if (strType.startsWith("pref_back_save|==|")) {
     QStringList list = strType.split("|==|");
-    if (list.size() == 5) {
+    if (list.size() == 6) {
       QTimer::singleShot(100, mw_one, [list]() {
-        mw_one->m_Preferences->setConcurrency(list.at(1));
-        mw_one->m_Preferences->saveOptions();
+        iniPreferences->setValue("/Options/maxcon", list.at(1));
+        iniPreferences->setValue(
+            "/Options/aiindex",
+            mw_one->m_Preferences->ui->cboxEndpoint->currentIndex());
+        iniPreferences->setValue("/Options/localmodel", list.at(5));
+        iniPreferences->sync();
+
         m_Method->refreshMainEntranceCards();
+        m_NotesList->rebuilderNotesVector();
       });
     }
   }

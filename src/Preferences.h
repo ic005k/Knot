@@ -105,7 +105,9 @@ public:
   void selLocalModel(int index);
 
   void setConcurrency(const QString &str);
-  protected:
+  void selectModel(const QString &modelName);
+
+protected:
   void keyReleaseEvent(QKeyEvent *event) override;
 
   bool eventFilter(QObject *watch, QEvent *evn) override;

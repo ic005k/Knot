@@ -373,6 +373,7 @@ public class MyActivity
                     addDeskShortcuts();
                 }
 
+                isDark = querySystemDarkMode();
                 ImmersiveUtil.applyRealImmersive(this, isDark);
             } catch (Exception e) {
                 Log.e(TAG, "初始化异常", e);
@@ -490,6 +491,10 @@ public class MyActivity
         System.out.println("onResume...");
         super.onResume();
 
+        boolean newDark = querySystemDarkMode();
+        if (isDark != newDark) {
+            isDark = newDark;
+        }
         ImmersiveUtil.applyRealImmersive(this, isDark);
         forceRestoreSystemBars();
     }
@@ -504,8 +509,7 @@ public class MyActivity
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
 
-        int nightMode = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean newIsDark = nightMode == Configuration.UI_MODE_NIGHT_YES;
+        boolean newIsDark = querySystemDarkMode();
         if (isDark != newIsDark) {
             isDark = newIsDark;
             ImmersiveUtil.applyRealImmersive(this, isDark);
@@ -2906,5 +2910,12 @@ public class MyActivity
     /** 供 ReadListActivity.onCreate 调用 */
     public static void registerReadList(ReadListActivity activity) {
         mReadListRef = new WeakReference<>(activity);
+    }
+
+    // 提取一个统一读取系统暗黑模式的方法
+    private boolean querySystemDarkMode() {
+        Configuration cfg = getResources().getConfiguration();
+        int nightMode = cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode == Configuration.UI_MODE_NIGHT_YES;
     }
 }

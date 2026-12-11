@@ -268,8 +268,17 @@
             android:exported="false"
         />
 
-        <activity android:name=".MyEventActivity" android:exported="false" />
-        <activity android:name=".DataReportActivity" android:exported="false" />
+        <activity
+            android:name=".MyEventActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
+
+        <activity
+            android:name=".DataReportActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+        />
 
         <activity
             android:name=".StepListActivity"

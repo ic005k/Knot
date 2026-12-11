@@ -147,6 +147,7 @@ void Preferences::saveOptions() {
   QString password = mw_one->ui->editPassword->text().trimmed();
   QString aesStr = m_CloudBackup->aesEncrypt(password, aes_key0, aes_iv0);
   iniPreferences->setValue("/zip/password", aesStr);
+  iniPreferences->sync();
 
   isEncrypt = mw_one->ui->chkZip->isChecked();
   if (isEncrypt)
@@ -501,14 +502,14 @@ void Preferences::openPreferences() {
   isChanged = false;
 
   if (isAndroid) {
-
     QStringList list;
     list.append(ui->editConcurrency->text());
     list.append(ui->editEndpoint->text());
     list.append(ui->editAIKey->text());
     list.append(ui->editAIModelID->text());
-    list.append(ui->lblModelStatus->text());
-    list.append(ui->btnSelectModel->text());
+    list.append(ui->lblModelStatus->text() + "\n" + ui->lblModelTip->text());
+    list.append(
+        iniPreferences->value("/Options/localmodel", modelFileName).toString());
     m_Method->execJavaFunc("mInstance", "openPreference", "MyActivity", list);
   }
 }
@@ -790,9 +791,10 @@ void Preferences::on_btnDownloadModel_clicked() {
 
 void Preferences::on_cboxModel_currentIndexChanged(int index) {
   Q_UNUSED(index);
-  if (this->isVisible() || isAndroid) {
+  if (this->isVisible()) {
     iniPreferences->setValue("/Options/localmodel",
                              ui->cboxModel->currentText());
+    iniPreferences->sync();
   }
 
   if (this->isHidden()) {
@@ -848,31 +850,40 @@ void Preferences::initLocalModelList() {
 void Preferences::on_cboxModel_currentTextChanged(const QString &arg1) {
   Q_UNUSED(arg1);
   if (this->isVisible()) {
-    ui->btnSelectModel->setEnabled(false);
-
-    releaseGlobalAiEngine();
-
-    modelFileName = arg1;
-    modelFingerprint = computeModelFingerprint(modelFullPath + modelFileName);
-    ui->lblModelTip->setText(modelFingerprint);
-    int value = init_main_ai();
-    if (value == 1) {
-      ui->btnSelectModel->setEnabled(true);
-      return;
-    }
-
-    isLocalAIModel = initGlobalAiEngine();
-    ui->lblModelStatus->setText(modelStatus);
-    if (isLocalAIModel) {
-      m_NotesList->initVectorSearchService();
-
-      qCritical() << "模型切换成功";
-    } else {
-      qCritical() << "模型切换失败";
-    }
-
-    ui->btnSelectModel->setEnabled(true);
   }
+}
+
+void Preferences::selectModel(const QString &modelName) {
+  ui->btnSelectModel->setEnabled(false);
+
+  releaseGlobalAiEngine();
+
+  modelFileName = modelName;
+  modelFingerprint = computeModelFingerprint(modelFullPath + modelFileName);
+  ui->lblModelTip->setText(modelFingerprint);
+  int value = init_main_ai();
+  if (value == 1) {
+    ui->btnSelectModel->setEnabled(true);
+    return;
+  }
+
+  isLocalAIModel = initGlobalAiEngine();
+
+  ui->lblModelStatus->setText(modelStatus);
+  if (isAndroid)
+    m_Method->execJavaFunc(
+        "mInstance", "setModelStatusText", "PreferenceActivity",
+        ui->lblModelStatus->text() + "\n" + ui->lblModelTip->text());
+
+  if (isLocalAIModel) {
+    m_NotesList->initVectorSearchService();
+
+    qCritical() << "模型切换成功";
+  } else {
+    qCritical() << "模型切换失败";
+  }
+
+  ui->btnSelectModel->setEnabled(true);
 }
 
 void Preferences::on_btnSelectModel_clicked() {
@@ -919,13 +930,13 @@ void Preferences::on_btnSelectModel_clicked() {
 
 void Preferences::selLocalModel(int index) {
   ui->cboxModel->setCurrentIndex(index);
-  ui->btnSelectModel->setText(ui->cboxModel->currentText());
+  QString text = ui->cboxModel->currentText();
+  ui->btnSelectModel->setText(text);
+  selectModel(text);
 
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "setCurrentModelName",
                            "PreferenceActivity", ui->btnSelectModel->text());
-    m_Method->execJavaFunc("mInstance", "setModelStatusText",
-                           "PreferenceActivity", ui->lblModelStatus->text());
   }
 }
 
