@@ -10,6 +10,7 @@ AboutThis::AboutThis(QWidget *parent) : QDialog(parent), ui(new Ui::AboutThis) {
   ui->setupUi(this);
 
   ver = KNOT_VERSION_STR; //"2.2.19";
+  isAboutVisible = false;
 
   this->layout()->setContentsMargins(5, 5, 5, 5);
 

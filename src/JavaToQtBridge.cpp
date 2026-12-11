@@ -924,7 +924,7 @@ void addEventBridge(const QString &strType) {
 
   if (strType == "cancel_add_event_record") {
     QTimer::singleShot(100, mw_one, [=]() {
-      m_Method->execJavaFunc("mInstance", "closeWindow", "MyEventActivity");
+      // m_Method->execJavaFunc("mInstance", "closeWindow", "MyEventActivity");
       if (mw_one->ui->frameMain->isHidden()) {
         m_Method->refreshMainEntranceCards();
       }
@@ -1454,7 +1454,11 @@ void sportoptionBridge(const QString &strType) {
 void aboutBridge(const QString &strType) {
   if (strType == "about_back") {
     QMetaObject::invokeMethod(
-        mw_one, []() { m_Method->refreshMainEntranceCards(); },
+        mw_one,
+        []() {
+          isAboutVisible = false;
+          m_Method->refreshMainEntranceCards();
+        },
         Qt::QueuedConnection);
   }
 

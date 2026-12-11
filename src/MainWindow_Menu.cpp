@@ -18,6 +18,7 @@ void MainWindow::on_actionAbout() {
   } else {
     m_Method->execJavaFunc("mInstance", "openAboutActivity", "MyActivity",
                            str.trimmed());
+    isAboutVisible = true;
   }
 }
 

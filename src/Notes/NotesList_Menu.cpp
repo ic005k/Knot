@@ -716,16 +716,26 @@ void NotesList::rebuilderNotesVector() {
   connect(
       this, &NotesList::rebuildProgressChanged, this,
       [](int current, int total) {
-        if (!mw_one->m_AboutThis->isVisible())
-          return;
+        if (isAndroid) {
+          if (!isAboutVisible)
+            return;
+        } else {
+          if (!mw_one->m_AboutThis->isVisible())
+            return;
+        }
 
         double pct = (total > 0) ? (100.0 * current / total) : 0.0;
 
         // if (mw_one->isVisible()) mw_one->setVectorStatus(1, current, total);
 
-        mw_one->m_AboutThis->ui->lblVectorUpdateStatus->setText(
-            tr("Vector Update:") + QString::number(current) + "/" +
-            QString::number(total));
+        QString info = tr("Vector Update:") + QString::number(current) + "/" +
+                       QString::number(total);
+        if (isAndroid) {
+          m_Method->execJavaFunc("mInstance", "setStatusLabelText",
+                                 "AboutActivity", info);
+        } else {
+          mw_one->m_AboutThis->ui->lblVectorUpdateStatus->setText(info);
+        }
 
         qInfo() << "[PROGRESS]"
                 << QString("(%1/%2 %3%)")
@@ -796,14 +806,23 @@ bool NotesList::waitForRebuildFinished(int timeoutMs) {
 }
 
 void NotesList::safeExitLlama() {
-  mw_one->showProgress();
+  if (isAndroid)
+    m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance");
+  else
+    mw_one->showProgress();
+
   cancelRebuildNotesVector();
 
   // ⭐ 阻塞等待后台线程完全退出（-1：不带超时保护）
   if (!waitForRebuildFinished(-1)) {
     qWarning() << "Vector rebuild force-stopped on close";
   }
-  mw_one->safeCloseProgress();
+
+  if (isAndroid)
+    m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                           "MainEntrance");
+  else
+    mw_one->safeCloseProgress();
 }
 
 void NotesList::delNote(int idxNote) {

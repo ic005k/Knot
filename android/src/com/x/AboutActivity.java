@@ -32,6 +32,7 @@ public class AboutActivity extends AppCompatActivity {
     private AlertDialog mProgressDialog;
     private ProgressBar mPb;
     private TextView mPbText;
+    private TextView mStatusLabel;
 
     private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
 
@@ -114,6 +115,20 @@ public class AboutActivity extends AppCompatActivity {
         textLp.setMargins(0, 0, 0, dp2px(32));
         infoText.setLayoutParams(textLp);
         root.addView(infoText);
+
+        // -------- 状态标签，报告问题按钮上方、水平居中 --------
+        mStatusLabel = new TextView(this);
+        mStatusLabel.setText("");
+        mStatusLabel.setTextColor(textColor);
+        mStatusLabel.setTextSize(15);
+        mStatusLabel.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        labelLp.setMargins(0, 0, 0, dp2px(12));
+        mStatusLabel.setLayoutParams(labelLp);
+        root.addView(mStatusLabel);
 
         // 按钮列表
         String[] btnTextsZh = {
@@ -295,6 +310,20 @@ public class AboutActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
         });
+    }
+
+    // 外部调用：更新状态标签文本
+    public void setStatusLabelText(String text) {
+        runOnUiThread(() -> {
+            if (mStatusLabel != null) {
+                mStatusLabel.setText(text == null ? "" : text);
+            }
+        });
+    }
+
+    // 外部调用：判断窗口是否有效（未销毁）
+    public boolean isWindowValid() {
+        return mInstance == this && !isFinishing() && !isDestroyed();
     }
 
     @Override
