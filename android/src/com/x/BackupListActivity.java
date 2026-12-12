@@ -150,6 +150,7 @@ public class BackupListActivity extends AppCompatActivity {
         btnFromFile.setOnClickListener(v -> {
             MyActivity.PublicJavaCallCpp("backup_restore_external");
         });
+        btnFromFile.setVisibility(View.GONE);
 
         Button btnRestore = new Button(this);
         btnRestore.setText(isZh() ? "恢复" : "Restore");

@@ -39,6 +39,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
@@ -875,8 +876,10 @@ public class MyActivity
 
     // ----------------------------------------------------------------------------------------------
     /*
-     * This method can parse out the real local file path from a file URI.
-     */
+
+
+This method can parse out the real local file path from a file URI.
+*/
     public String getUriPath(String uripath) {
         String URL = uripath;
         String str = "None";
@@ -888,10 +891,8 @@ public class MyActivity
             System.err.println("Error : URLDecoder.decode");
             e.printStackTrace();
         }
-
         Log.i(TAG, "UriString  " + uripath);
         Log.i(TAG, "RealPath  " + str);
-
         return str;
     }
 
@@ -946,7 +947,7 @@ public class MyActivity
         int PICKFILE_RESULT_CODE = 1;
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, dir);
-        intent.setType("*/*");
+        intent.setType("/");
         Intent i = Intent.createChooser(intent, "View Default File Manager");
         startActivityForResult(i, PICKFILE_RESULT_CODE);
     }
@@ -1571,54 +1572,11 @@ public class MyActivity
 
     public void openMyPDF(String path) {
         openMuPDF(path);
-
-        /*  Uri fileUri;
-        if (Build.VERSION.SDK_INT >= 24) {
-            fileUri = FileProvider.getUriForFile(
-                getMyAppContext(),
-                getMyAppContext().getPackageName(),
-                new File(path)
-            );
-        } else {
-            fileUri = Uri.fromFile(new File(path));
-        }
-
-        Intent i = new Intent(getMyAppContext(), PDFActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        i.setData(fileUri);
-        getMyAppContext().startActivity(i); */
     }
 
     public void closeMyPDF() {
         closeMuPDF();
-
-        // if (PDFActivity.mPdfActivity != null) PDFActivity.mPdfActivity.finish();
     }
-
-    // 打开MuPDF‑mini阅读器
-    /*public void openMuPDF(String path) {
-        Uri fileUri;
-        if (Build.VERSION.SDK_INT >= 24) {
-            fileUri = FileProvider.getUriForFile(
-                getMyAppContext(),
-                getMyAppContext().getPackageName(),
-                new File(path)
-            );
-        } else {
-            fileUri = Uri.fromFile(new File(path));
-        }
-
-        Intent i = new Intent(
-            getMyAppContext(),
-            com.x.reader.DocumentActivity.class
-        );
-        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        i.setData(fileUri);
-        // 把主Activity的暗黑状态传递过去
-        i.putExtra("invert_mode", mPdfInvertMode);
-        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        getMyAppContext().startActivity(i);
-    }*/
 
     public void openMuPDF(String path) {
         File file = new File(path);
@@ -2272,38 +2230,32 @@ public class MyActivity
     }
 
     /**
-     * 遍历 osmTrackPoints 集合，调用 forwardAppendTrackPoint 重放所有轨迹点 （实际是通过 MyActivity 转发，最终调用自身的
-     * appendTrackPoint 方法）
-     */
+    遍历 osmTrackPoints 集合，调用 forwardAppendTrackPoint 重放所有轨迹点 （实际是通过 MyActivity 转发，最终调用自身的
+    appendTrackPoint 方法）
+    */
     public void replayAllTrackPoints() {
         // 1. 校验集合非空
         if (osmTrackPoints.isEmpty()) {
             Log.d(TAG, "osmTrackPoints 集合为空，无需遍历");
             return;
         }
-
         // 2. 校验 MyActivity 实例有效（避免空指针）
         if (MyActivity.mapActivityInstance == null) {
             Log.e(TAG, "MyActivity 中 MapActivity 实例为空，无法重放轨迹");
             return;
         }
-
         Log.d(TAG, "开始遍历轨迹集合，总点数：" + osmTrackPoints.size());
-
         // 3. 遍历集合（CopyOnWriteArrayList 遍历线程安全）
         for (GeoPoint point : osmTrackPoints) {
             if (point == null) {
                 Log.w(TAG, "跳过空的轨迹点");
                 continue;
             }
-
             // 提取经纬度
             double latitude = point.getLatitude();
             double longitude = point.getLongitude();
-
             // 调用 MyActivity 的 forwardAppendTrackPoint 方法
             forwardAppendTrackPoint(latitude, longitude);
-
             // 可选：添加延迟，模拟轨迹实时播放效果（单位：毫秒，根据需求调整）
             try {
                 Thread.sleep(100); // 每100毫秒播放一个点
@@ -2313,7 +2265,6 @@ public class MyActivity
                 break;
             }
         }
-
         Log.d(TAG, "轨迹集合遍历完成");
     }
 
@@ -2557,20 +2508,18 @@ public class MyActivity
     }
 
     /**
-     * C++ 调用此方法同步本地AI开关状态
-     *
-     * @param isLocalAI true=启用本地AI，false=关闭
-     */
+    C++ 调用此方法同步本地AI开关状态
+    @param isLocalAI true=启用本地AI，false=关闭
+    */
     public void setLocalAIModelEnabled(boolean isLocalAI) {
         mLocalAIModelEnabled = isLocalAI;
         Log.d(TAG, "C++同步本地AI状态：" + isLocalAI);
     }
 
     /**
-     * Qt/C++读取本地AI开关状态，控制AI智能链接按钮显示
-     *
-     * @return true显示按钮，false隐藏
-     */
+    Qt/C++读取本地AI开关状态，控制AI智能链接按钮显示
+    @return true显示按钮，false隐藏
+    */
     public boolean getLocalAIModelEnabled() {
         return mLocalAIModelEnabled;
     }
@@ -2682,8 +2631,13 @@ public class MyActivity
                 mdContent = mdList.get(0);
             }
 
-            int textColor = isDark ? 0xFFFFFFFF : 0xFF000000;
-            int bgColor = isDark ? 0xFF1E1E1E : 0xFFFFFFFF;
+            // 现场读取当前 Activity 暗黑，不依赖全局 isDark
+            Configuration cfg = act.getResources().getConfiguration();
+            int nightMode = cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            boolean dark = nightMode == Configuration.UI_MODE_NIGHT_YES;
+
+            int textColor = dark ? 0xFFFFFFFF : 0xFF000000;
+            int bgColor = dark ? 0xFF1E1E1E : 0xFFFFFFFF;
 
             android.widget.ScrollView scrollView =
                 new android.widget.ScrollView(act);
@@ -2740,11 +2694,8 @@ public class MyActivity
             }
             scrollView.addView(container);
 
-            // androidx.appcompat.app.AlertDialog.Builder builder =
-            //    new androidx.appcompat.app.AlertDialog.Builder(act);
             android.app.AlertDialog.Builder builder =
                 new android.app.AlertDialog.Builder(act);
-
             String title = MyActivity.zh_cn
                 ? "AI分析结果"
                 : "AI Analysis Result";
@@ -2756,11 +2707,10 @@ public class MyActivity
     }
 
     /**
-     * 公共：打开AI转圈等待弹窗
-     *
-     * @param act 当前发起页面Activity
-     * @return 创建好的AlertDialog实例，页面自行保存引用
-     */
+    公共：打开AI转圈等待弹窗
+    @param act 当前发起页面Activity
+    @return 创建好的AlertDialog实例，页面自行保存引用
+    */
     public static androidx.appcompat.app.AlertDialog showAiLoadingDialog(
         Activity act
     ) {
@@ -2768,14 +2718,23 @@ public class MyActivity
             return null;
         }
 
+        // 关键：现场读当前 Activity 的暗黑状态，不用全局 isDark
+        Configuration cfg = act.getResources().getConfiguration();
+        boolean dark =
+            (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES;
+
         String msg = MyActivity.zh_cn
             ? "处理中，请稍后..."
             : "Processing, please wait...";
+        int textColor = dark ? 0xFFFFFFFF : 0xFF000000;
+        int bgColor = dark ? 0xFF1E1E1E : 0xFFFFFFFF;
 
         LinearLayout layout = new LinearLayout(act);
         layout.setOrientation(LinearLayout.HORIZONTAL);
         layout.setPadding(dp(act, 24), dp(act, 16), dp(act, 24), dp(act, 16));
         layout.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        layout.setBackgroundColor(bgColor);
 
         android.widget.ProgressBar progressBar = new android.widget.ProgressBar(
             act
@@ -2791,7 +2750,7 @@ public class MyActivity
         TextView tvMsg = new TextView(act);
         tvMsg.setText(msg);
         tvMsg.setTextSize(14);
-        tvMsg.setTextColor(isDark ? 0xFFFFFFFF : 0xFF000000);
+        tvMsg.setTextColor(textColor);
 
         layout.addView(progressBar);
         layout.addView(tvMsg);
@@ -2806,10 +2765,9 @@ public class MyActivity
     }
 
     /**
-     * 公共：关闭等待弹窗
-     *
-     * @param dialogRef 页面持有的弹窗引用
-     */
+    公共：关闭等待弹窗
+    @param dialogRef 页面持有的弹窗引用
+    */
     public static void dismissAiLoadingDialog(
         androidx.appcompat.app.AlertDialog dialogRef
     ) {

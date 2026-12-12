@@ -550,10 +550,16 @@ public class CloudBackupActivity extends AppCompatActivity {
 
             String currentUrl = mEtWebdavUrl.getText().toString();
             int highlightBg;
+            int textNormal;
+            int textHighlight;
             if (mIsDark) {
-                highlightBg = 0xFF444444;
+                highlightBg = 0xFF506090; // 深色弹窗里更突出
+                textNormal = 0xFFE0E0E0;
+                textHighlight = 0xFFFFFFFF;
             } else {
                 highlightBg = 0xFFE0E0E0;
+                textNormal = 0xFF111111;
+                textHighlight = 0xFF000000;
             }
 
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -572,8 +578,10 @@ public class CloudBackupActivity extends AppCompatActivity {
                     TextView tv = (TextView) v;
                     if (list.get(position).equals(currentUrl)) {
                         tv.setBackgroundColor(highlightBg);
+                        tv.setTextColor(textHighlight);
                     } else {
                         tv.setBackgroundColor(Color.TRANSPARENT);
+                        tv.setTextColor(textNormal);
                     }
                     return v;
                 }
