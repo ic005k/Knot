@@ -705,8 +705,6 @@ void MainWindow::clearWidgetFocus() {
 void MainWindow::hideEvent(QHideEvent *event) { QWidget::hideEvent(event); }
 
 bool MainWindow::bakData() {
-  // ✅ 先清理（总共只保留最新10个）
-  cleanOldBackups(bakfileDir, "*_Knot.zip", 9);
 
   errorInfo = "";
   m_NotesList->clearFiles();
@@ -734,6 +732,9 @@ bool MainWindow::bakData() {
   QString enc_file = m_Method->useEnc(zipfile);
   if (enc_file != "")
     zipfile = enc_file;
+
+  // ✅ 清理（总共只保留最新15个）
+  cleanOldBackups(bakfileDir, "*_Knot.zip", 15);
 
   return true;
 }

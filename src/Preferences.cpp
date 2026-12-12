@@ -298,46 +298,6 @@ void Preferences::setLatestAction(QString action) {
   setBakStatus(false);
 }
 
-void Preferences::appendBakFile(QString action, QString bakfile) {
-  QSettings Reg(privateDir + iniBakFiles, QSettings::IniFormat);
-
-  int count = Reg.value("/BakFiles/BakCount", 0).toInt();
-  count++;
-  Reg.setValue("BakFiles/BakCount", count);
-  Reg.setValue("/BakFiles/Action" + QString::number(count - 1), action);
-  Reg.setValue("/BakFiles/File" + QString::number(count - 1), bakfile);
-}
-
-QStringList Preferences::getBakFilesList() {
-  QSettings Reg(privateDir + iniBakFiles, QSettings::IniFormat);
-
-  QStringList fileList;
-  QString action, bakfile;
-  int count = Reg.value("/BakFiles/BakCount", 0).toInt();
-  for (int i = 0; i < count; i++) {
-    action = Reg.value("/BakFiles/Action" + QString::number(i)).toString();
-    bakfile = Reg.value("/BakFiles/File" + QString::number(i)).toString();
-
-    QFile file(bakfile);
-    if (file.exists()) {
-      fileList.append(action + "-===-" + bakfile);
-    }
-  }
-
-  QStringList uniqueList;
-  QSet<QString> seen;
-
-  for (const QString &str : fileList) {
-    if (!seen.contains(str)) {
-      seen.insert(str);
-      uniqueList.append(str);
-    }
-  }
-  fileList = uniqueList;
-
-  return fileList;
-}
-
 void Preferences::initCheckStatus() {
   if (isVisible()) {
     listCheckStatus.clear();

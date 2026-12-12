@@ -295,8 +295,6 @@ void MainWindow::bakDataDone() {
 
   safeCloseProgress();
 
-  m_MainHelper->startBackgroundTaskUpdateBakFileList();
-
   if (!errorInfo.isEmpty()) {
     QMessageBox::critical(this, "Knot", errorInfo);
 
@@ -331,8 +329,6 @@ void MainWindow::bakDataDone() {
           QString("%1\n%2\n%3")
               .arg(QDateTime::currentDateTime().toString("yyyy-M-d HH:mm:ss"),
                    strLatestModify, fileSize);
-
-      m_Preferences->appendBakFile(bakInfo, zipfile);
 
       QString msgContent = tr("The data was exported successfully.") + "\n\n" +
                            zipfile + "\n\n" + fileSize;

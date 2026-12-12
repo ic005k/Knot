@@ -78,9 +78,6 @@ public:
 
   void openTabRecycle();
 
-  void startBackgroundTaskUpdateBakFileList();
-
-  void delBakFile();
   void delTabRecycleFile(const QString &tabFilePath);
   void importBakFileList(const QString &mzipfile);
 

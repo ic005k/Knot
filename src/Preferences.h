@@ -64,10 +64,6 @@ public:
   bool getBakStatus();
   void setLatestAction(QString action);
 
-  void appendBakFile(QString action, QString bakfile);
-
-  QStringList getBakFilesList();
-
   void initCheckStatus();
 
   bool isOverUIFont();
