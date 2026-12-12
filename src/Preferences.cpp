@@ -417,27 +417,19 @@ void Preferences::on_btnShowValidate_released() {
 void Preferences::setEncSyncStatusTip() {
   mw_one->ui->lblStats->setStyleSheet(mw_one->labelNormalStyleSheet);
 
-  if (mw_one->ui->chkZip->isChecked() && mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked())
+  if (mw_one->ui->chkZip->isChecked() && mw_one->ui->chkAutoSync->isChecked())
     mw_one->ui->lblStats->setStyleSheet(mw_one->labelEnSyncStyleSheet);
 
-  if (mw_one->ui->chkZip->isChecked() &&
-      !mw_one->ui->chkAutoSync->isChecked() &&
-      !mw_one->ui->chkWebDAV->isChecked())
+  if (mw_one->ui->chkZip->isChecked() && !mw_one->ui->chkAutoSync->isChecked())
     mw_one->ui->lblStats->setStyleSheet(mw_one->labelEncStyleSheet);
 
-  if (mw_one->ui->chkZip->isChecked() &&
-      !mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked())
+  if (mw_one->ui->chkZip->isChecked() && !mw_one->ui->chkAutoSync->isChecked())
     mw_one->ui->lblStats->setStyleSheet(mw_one->labelEncStyleSheet);
 
-  if (mw_one->ui->chkZip->isChecked() && mw_one->ui->chkAutoSync->isChecked() &&
-      !mw_one->ui->chkWebDAV->isChecked())
+  if (mw_one->ui->chkZip->isChecked() && mw_one->ui->chkAutoSync->isChecked())
     mw_one->ui->lblStats->setStyleSheet(mw_one->labelEncStyleSheet);
 
-  if (!mw_one->ui->chkZip->isChecked() &&
-      mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked())
+  if (!mw_one->ui->chkZip->isChecked() && mw_one->ui->chkAutoSync->isChecked())
     mw_one->ui->lblStats->setStyleSheet(mw_one->labelSyncStyleSheet);
 
   if (isAndroid)

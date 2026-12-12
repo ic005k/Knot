@@ -445,8 +445,7 @@ void NotesList::clearMD_Pic() {
     }
   }
 
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     int count = needDelWebDAVFiles.count();
     if (count > 0)
       m_Notes->delRemoteFile(needDelWebDAVFiles);

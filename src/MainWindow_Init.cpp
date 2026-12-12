@@ -309,7 +309,6 @@ void MainWindow::init_UIWidget() {
 
   mw_one->ui->twCloudBackup->setCurrentIndex(0);
 
-  mw_one->ui->chkWebDAV->hide();
   mw_one->ui->lblWebDAV->hide();
 
   mw_one->ui->editWebDAVPassword->setEchoMode(QLineEdit::EchoMode::Password);
@@ -363,7 +362,6 @@ void MainWindow::init_UIWidget() {
 
   if (isAndroid) {
     ui->chkAutoSync->setStyleSheet(strCheckBoxStyle);
-    ui->chkWebDAV->setStyleSheet(strCheckBoxStyle);
     ui->chkZip->setStyleSheet(strCheckBoxStyle);
   }
 }

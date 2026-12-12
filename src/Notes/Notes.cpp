@@ -468,8 +468,7 @@ void Notes::openNotes() {
 
   loadNotesCounter();
 
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
       m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
                              "MainEntrance");
@@ -925,8 +924,7 @@ void Notes::loadNotesToUI() {
 }
 
 void Notes::openNotesUI() {
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
 
     } else

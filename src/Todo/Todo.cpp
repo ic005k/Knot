@@ -259,8 +259,7 @@ void Todo::closeTodo() {
   refreshTableLists();
   refreshAlarm();
 
-  if (isNeedSync && mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (isNeedSync && mw_one->ui->chkAutoSync->isChecked()) {
     QString todoFile = iniDir + "todo.json";
     QString todoZipFile = privateDir + "KnotData/todo.json.zip";
 
@@ -1435,8 +1434,7 @@ void Todo::openTodo() {
   isPasswordError = false;
   isGetWebDavModiTime = true;
 
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
       m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
                              "MainEntrance");

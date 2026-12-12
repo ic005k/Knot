@@ -6,8 +6,7 @@
 #include "src/Notes/Notes.h"
 
 void Notes::syncToWebDAV() {
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     if (notes_sync_files.count() > 0) {
       mw_one->showProgress();
       m_CloudBackup->createRemoteWebDAVDir();
@@ -127,8 +126,7 @@ void Notes::appendToSyncList(QString file) {
 }
 
 void Notes::startBackgroundTaskDelAndClear() {
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     mw_one->showProgress();
 
     QFuture<void> future =

@@ -2,8 +2,7 @@
 #include "src/MainWindow.h"
 
 void NotesList::delRemoteWebDAVFiles() {
-  if (mw_one->ui->chkAutoSync->isChecked() &&
-      mw_one->ui->chkWebDAV->isChecked()) {
+  if (mw_one->ui->chkAutoSync->isChecked()) {
     // 去重
     QSet<QString> uniqueSet(needDelWebDAVFiles.begin(),
                             needDelWebDAVFiles.end());
@@ -27,7 +26,7 @@ void NotesList::needDelNotes() {
     QFile f(jsonFile0);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
       qWarning() << "打开 mainnotes.json 失败:" << f.errorString();
-      return;  // 文件不存在或无法打开
+      return; // 文件不存在或无法打开
     }
 
     QByteArray data = f.readAll();
@@ -36,7 +35,7 @@ void NotesList::needDelNotes() {
     QJsonDocument doc = QJsonDocument::fromJson(data);
     if (doc.isNull()) {
       qWarning() << "解析 mainnotes.json 失败（格式无效）";
-      return;  // JSON 解析失败
+      return; // JSON 解析失败
     }
 
     QJsonObject rootObj = doc.object();
@@ -54,7 +53,8 @@ void NotesList::needDelNotes() {
     count = needDelArray.size();
     for (int i = 0; i < count; ++i) {
       QString str1 = needDelArray[i].toString();
-      if (str1.isEmpty()) continue;
+      if (str1.isEmpty())
+        continue;
       needDelFiles.append(str1);
     }
 
@@ -72,7 +72,8 @@ void NotesList::needDelNotes() {
     for (int j = 0; j < m_Notes->orgRemoteFiles.count(); j++) {
       QString remoteFile = m_Notes->orgRemoteFiles.at(j);
 
-      if (j == 0 && i == 0) qDebug() << "remoteFile=" << remoteFile;
+      if (j == 0 && i == 0)
+        qDebug() << "remoteFile=" << remoteFile;
 
       if (remoteFile.contains(delFileName)) {
         if (!needDelWebDAVFiles.contains(remoteFile))
@@ -100,8 +101,10 @@ void NotesList::needDelNotes() {
     }
 
     if (!isAndroid) {
-      if (isDelMDOk) qDebug() << "Del Note: " << mdFile << isDelMDOk;
-      if (isDelJSONOk) qDebug() << "Del Note: " << strFile << isDelJSONOk;
+      if (isDelMDOk)
+        qDebug() << "Del Note: " << mdFile << isDelMDOk;
+      if (isDelJSONOk)
+        qDebug() << "Del Note: " << strFile << isDelJSONOk;
     }
   }
 }
@@ -110,6 +113,6 @@ void NotesList::setDelNoteFlag(QString mdFile) {
   int maxCount = 1000;
   needDelFiles.insert(0, mdFile);
   if (needDelFiles.count() > maxCount) {
-    needDelFiles.removeAt(maxCount);  // 移除老的
+    needDelFiles.removeAt(maxCount); // 移除老的
   }
 }

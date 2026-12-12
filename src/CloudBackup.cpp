@@ -122,17 +122,15 @@ void CloudBackup::uploadData() {
   mw_one->ui->btnWebDAVBackup->setEnabled(false);
   mw_one->ui->btnWebDAVRestore->setEnabled(false);
 
-  if (mw_one->ui->chkWebDAV->isChecked()) {
-    if (isAndroid) {
-      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
-                             "CloudBackupActivity");
-    } else {
-      mw_one->showProgress();
-    }
-    QString url = getWebDAVArgument();
-    createDirectory(url, "Knot/");
-    uploadFileToWebDAV(url, zipfile, "Knot/memo.zip");
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
+                           "CloudBackupActivity");
+  } else {
+    mw_one->showProgress();
   }
+  QString url = getWebDAVArgument();
+  createDirectory(url, "Knot/");
+  uploadFileToWebDAV(url, zipfile, "Knot/memo.zip");
 }
 
 QString CloudBackup::getWebDAVArgument() {
@@ -1113,8 +1111,6 @@ void CloudBackup::save_WebDav() {
   // ==========================
   // 5. 保存选项
   // ==========================
-  iniPreferences->setValue("/cloudbak/webdav",
-                           mw_one->ui->chkWebDAV->isChecked());
   iniPreferences->setValue("/cloudbak/autosync",
                            mw_one->ui->chkAutoSync->isChecked());
 
@@ -1152,8 +1148,6 @@ void CloudBackup::init_CloudBacup() {
   QString password = aesDecrypt(aesStr, aes_key, aes_iv);
   mw_one->ui->editWebDAVPassword->setText(password);
 
-  mw_one->ui->chkWebDAV->setChecked(
-      iniPreferences->value("/cloudbak/webdav", 1).toBool());
   mw_one->ui->chkAutoSync->setChecked(
       iniPreferences->value("/cloudbak/autosync", 0).toBool());
 }
