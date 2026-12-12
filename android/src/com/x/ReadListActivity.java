@@ -5,18 +5,18 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Toast;
-
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ReadListActivity extends AppCompatActivity {
+
+    public static ReadListActivity mInstance = null;
 
     private boolean isDark = false;
     private BookAdapter bookAdapter;
@@ -31,16 +31,16 @@ public class ReadListActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mInstance = this;
 
         // 注册返回拦截回调
-        mBackCallback =
-                new OnBackPressedCallback(true) {
-                    @Override
-                    public void handleOnBackPressed() {
-                        PublicJavaCallCpp("back_read_list");
-                        finish();
-                    }
-                };
+        mBackCallback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                PublicJavaCallCpp("back_read_list");
+                finish();
+            }
+        };
         getOnBackPressedDispatcher().addCallback(this, mBackCallback);
 
         isDark = ImmersiveUtil.applyRealImmersive(this);
@@ -84,7 +84,9 @@ public class ReadListActivity extends AppCompatActivity {
         bookList = new ArrayList<>();
 
         // ===================== 加载书籍列表 =====================
-        ArrayList<String> rawBookList = getIntent().getStringArrayListExtra("book_list");
+        ArrayList<String> rawBookList = getIntent().getStringArrayListExtra(
+            "book_list"
+        );
         if (rawBookList != null && !rawBookList.isEmpty()) {
             for (String line : rawBookList) {
                 String[] parts = line.split("\\|");
@@ -112,91 +114,125 @@ public class ReadListActivity extends AppCompatActivity {
         bookAdapter = new BookAdapter(bookList, isDark); // ✅ 传入 isDark
         recyclerView.setAdapter(bookAdapter);
 
-        btnOpen.setOnClickListener(
-                v -> {
-                    MyActivity.mInstance.openFilePicker();
-                    finish();
-                });
+        btnOpen.setOnClickListener(v -> {
+            MyActivity.mInstance.openFilePicker();
+            finish();
+        });
 
-        btnRead.setOnClickListener(
-                v -> {
-                    Book sel = bookAdapter.getSelectedItem();
-                    if (sel == null) {
-                        showSelectBookTip();
-                        return;
+        btnRead.setOnClickListener(v -> {
+            Book sel = bookAdapter.getSelectedItem();
+            if (sel == null) {
+                showSelectBookTip();
+                return;
+            }
+            String filePath = sel.getFilePath();
+            if (filePath == null || filePath.isEmpty()) return;
+
+            MyActivity.mInstance.setTempSwapStr(filePath);
+            PublicJavaCallCpp("read_book_file");
+            //finish();
+        });
+
+        btnShare.setOnClickListener(v -> {
+            Book sel = bookAdapter.getSelectedItem();
+            if (sel == null) {
+                showSelectBookTip();
+                return;
+            }
+            MyActivity.mInstance.shareImage(
+                sel.getTitle(),
+                sel.getFilePath(),
+                "*/*",
+                MyActivity.mInstance
+            );
+        });
+
+        btnRemove.setOnClickListener(v -> {
+            Book sel = bookAdapter.getSelectedItem();
+            if (sel == null) {
+                showSelectBookTip();
+                return;
+            }
+            int index = bookList.indexOf(sel);
+            bookList.remove(index);
+            bookAdapter.notifyItemRemoved(index);
+            MyActivity.mInstance.PublicJavaCallCpp(
+                "remove_read_list|==|" + index
+            );
+            if (bookAdapter.getSelectedPosition() == index) {
+                bookAdapter.clearAllSelect();
+            }
+        });
+
+        btnClear.setOnClickListener(v -> {
+            Book sel = bookAdapter.getSelectedItem();
+            if (sel == null) {
+                showSelectBookTip();
+                return;
+            }
+            String rawName = sel.getRawBookName();
+            if (rawName == null || rawName.isEmpty()) return;
+
+            String iniDir = "/storage/emulated/0/KnotData/";
+            String file_ini = iniDir + "bookini/" + rawName + ".ini";
+            File iniFile = new File(file_ini);
+            if (!iniFile.exists() || !iniFile.isFile()) return;
+
+            new AlertDialog.Builder(this)
+                .setTitle("Knot")
+                .setMessage(
+                    MyActivity.zh_cn
+                        ? "确定要清除本书阅读标记吗？\n\n " + file_ini
+                        : "Clear reading marks for the current book?\n\n " +
+                              file_ini
+                )
+                .setPositiveButton(
+                    MyActivity.zh_cn ? "确定" : "OK",
+                    (dialog, which) -> {
+                        MyActivity.mInstance.setTempSwapStr(rawName);
+                        PublicJavaCallCpp("clear_reader_records");
                     }
-                    String filePath = sel.getFilePath();
-                    if (filePath == null || filePath.isEmpty()) return;
-
-                    MyActivity.mInstance.setTempSwapStr(filePath);
-                    PublicJavaCallCpp("read_book_file");
-                    finish();
-                });
-
-        btnShare.setOnClickListener(
-                v -> {
-                    Book sel = bookAdapter.getSelectedItem();
-                    if (sel == null) {
-                        showSelectBookTip();
-                        return;
-                    }
-                    MyActivity.mInstance.shareImage(
-                            sel.getTitle(), sel.getFilePath(), "*/*", MyActivity.mInstance);
-                });
-
-        btnRemove.setOnClickListener(
-                v -> {
-                    Book sel = bookAdapter.getSelectedItem();
-                    if (sel == null) {
-                        showSelectBookTip();
-                        return;
-                    }
-                    int index = bookList.indexOf(sel);
-                    bookList.remove(index);
-                    bookAdapter.notifyItemRemoved(index);
-                    MyActivity.mInstance.PublicJavaCallCpp("remove_read_list|==|" + index);
-                    if (bookAdapter.getSelectedPosition() == index) {
-                        bookAdapter.clearAllSelect();
-                    }
-                });
-
-        btnClear.setOnClickListener(
-                v -> {
-                    Book sel = bookAdapter.getSelectedItem();
-                    if (sel == null) {
-                        showSelectBookTip();
-                        return;
-                    }
-                    String rawName = sel.getRawBookName();
-                    if (rawName == null || rawName.isEmpty()) return;
-
-                    String iniDir = "/storage/emulated/0/KnotData/";
-                    String file_ini = iniDir + "bookini/" + rawName + ".ini";
-                    File iniFile = new File(file_ini);
-                    if (!iniFile.exists() || !iniFile.isFile()) return;
-
-                    new AlertDialog.Builder(this)
-                            .setTitle("Knot")
-                            .setMessage(
-                                    MyActivity.zh_cn
-                                            ? "确定要清除本书阅读标记吗？\n\n " + file_ini
-                                            : "Clear reading marks for the current book?\n\n "
-                                                    + file_ini)
-                            .setPositiveButton(
-                                    MyActivity.zh_cn ? "确定" : "OK",
-                                    (dialog, which) -> {
-                                        MyActivity.mInstance.setTempSwapStr(rawName);
-                                        PublicJavaCallCpp("clear_reader_records");
-                                    })
-                            .setNegativeButton(MyActivity.zh_cn ? "取消" : "Cancel", null)
-                            .show();
-                });
+                )
+                .setNegativeButton(MyActivity.zh_cn ? "取消" : "Cancel", null)
+                .show();
+        });
     }
 
     /** 双语Toast：请首先选择一本书籍。 */
     private void showSelectBookTip() {
-        String msg = MyActivity.zh_cn ? "请首先选择一本书籍。" : "Please select a book first.";
+        String msg = MyActivity.zh_cn
+            ? "请首先选择一本书籍。"
+            : "Please select a book first.";
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    // 外部调用：刷新阅读列表
+    public void refreshBookList(ArrayList<String> rawBookList) {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+
+            bookList.clear();
+            if (rawBookList != null && !rawBookList.isEmpty()) {
+                for (String line : rawBookList) {
+                    String[] parts = line.split("\\|");
+                    if (parts.length >= 3) {
+                        String showTitle = parts[0];
+                        String path = parts[1];
+                        String hiddenRawName = parts[2];
+                        Book b = new Book(showTitle, path, hiddenRawName);
+                        String ext = "";
+                        int dotIndex = path.lastIndexOf('.');
+                        if (dotIndex >= 0) {
+                            ext = path.substring(dotIndex + 1).toLowerCase();
+                        }
+                        b.setExt(ext);
+                        bookList.add(b);
+                    }
+                }
+            }
+            bookAdapter.clearAllSelect();
+            bookAdapter.notifyDataSetChanged();
+        });
     }
 
     @Override
@@ -205,5 +241,6 @@ public class ReadListActivity extends AppCompatActivity {
         if (mBackCallback != null) {
             mBackCallback = null;
         }
+        mInstance = null;
     }
 }

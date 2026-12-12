@@ -1142,7 +1142,7 @@ void CloudBackup::init_CloudBacup() {
   mw_one->ui->cboxWebDAV->addItems(txtList);
 
   mw_one->ui->cboxWebDAV->setCurrentText(
-      iniPreferences->value("/webdav/url", "https://dav.jianguoyun.com/dav/")
+      iniPreferences->value("/webdav/url", "https://data.cstcloud.cn/dav/")
           .toString());
 
   mw_one->ui->editWebDAVUsername->setText(

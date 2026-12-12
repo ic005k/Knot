@@ -342,7 +342,7 @@ public slots:
 
   void on_tabWidget_currentChanged(int index);
   void safeCloseProgress();
-  void on_actionOneDriveBackupData();
+  void on_actionCloudBackupData();
 
   void on_actionPreferences_triggered();
 

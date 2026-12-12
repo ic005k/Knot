@@ -79,7 +79,7 @@ void MainWindow::delTab() {
   saveTab();
 }
 
-void MainWindow::on_actionOneDriveBackupData() {
+void MainWindow::on_actionCloudBackupData() {
   mw_one->ui->frameMain->hide();
 
   if (isAndroid) {
@@ -187,7 +187,7 @@ void MainWindow::init_Menu(QMenu *mainMenu) {
   connect(actPreferences, &QAction::triggered, mw_one,
           &MainWindow::on_actionPreferences_triggered);
   connect(actOneDrive, &QAction::triggered, mw_one,
-          &MainWindow::on_actionOneDriveBackupData);
+          &MainWindow::on_actionCloudBackupData);
   connect(actBakFileList, &QAction::triggered, mw_one,
           &MainWindow::on_BakFileList);
   connect(actAbout, &QAction::triggered, mw_one, &MainWindow::on_actionAbout);

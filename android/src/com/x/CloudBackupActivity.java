@@ -197,7 +197,9 @@ public class CloudBackupActivity extends AppCompatActivity {
         );
         btnTest.setOnClickListener(v -> {
             showAiLoadingDialog();
-            MyActivity.PublicJavaCallCpp("webdav_test");
+            ArrayList<String> saveData = collectToList();
+            String dataStr = String.join("|==|", saveData);
+            MyActivity.PublicJavaCallCpp("webdav_test|==|" + dataStr);
         });
 
         rowTitleLine.addView(titleDav);
@@ -364,10 +366,6 @@ public class CloudBackupActivity extends AppCompatActivity {
         root.addView(bottomBar);
         setContentView(root);
 
-        if (initList != null) {
-            fillFromList(initList);
-        }
-
         getOnBackPressedDispatcher().addCallback(
             this,
             new OnBackPressedCallback(true) {
@@ -384,6 +382,9 @@ public class CloudBackupActivity extends AppCompatActivity {
         );
 
         MyActivity.PublicJavaCallCpp("refresh_webdavlist");
+        if (initList != null) {
+            fillFromList(initList);
+        }
         mIsSpinnerInitDone = true;
     }
 

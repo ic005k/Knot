@@ -625,7 +625,7 @@ void mainuiBridge(const QString &strType) {
   }
   if (strType == "menu_id_cloud_backup_restore") {
     QTimer::singleShot(100, mw_one,
-                       [=]() { mw_one->on_actionOneDriveBackupData(); });
+                       [=]() { mw_one->on_actionCloudBackupData(); });
   }
   if (strType == "menu_id_backup_file_list") {
     QTimer::singleShot(100, mw_one,
@@ -1293,7 +1293,9 @@ void systemBridge(const QString &strType) {
           m_Method->exitSystemFullscreen();
 
           if (isAndroid) {
-            m_Reader->openReadListWindow(m_Reader->bookList);
+            // m_Reader->openReadListWindow(m_Reader->bookList);
+            m_Method->execJavaFunc("mInstance", "refreshBookList",
+                                   "ReadListActivity", m_Reader->bookList);
           } else {
             m_Reader->getReadList();
           }
@@ -1594,8 +1596,20 @@ void cloudbackupBridge(const QString &strType) {
     });
   }
 
-  if (strType.startsWith("webdav_test")) {
-    safeDelayedInvoke(100, []() { mw_one->on_btnTestWebDav_clicked(); });
+  if (strType.startsWith("webdav_test|==|")) {
+    QStringList list = strType.split("|==|");
+    safeDelayedInvoke(100, [list]() {
+      QString v4 = list.at(4);
+      mw_one->ui->cboxWebDAV->setCurrentText(v4.trimmed());
+
+      QString v5 = list.at(5);
+      mw_one->ui->editWebDAVUsername->setText(v5.trimmed());
+
+      QString v6 = list.at(6);
+      mw_one->ui->editWebDAVPassword->setText(v6.trimmed());
+
+      mw_one->on_btnTestWebDav_clicked();
+    });
   }
 
   if (strType.startsWith("cloud_backup")) {
