@@ -1169,6 +1169,7 @@ void CloudBackup::changeComBoxWebDAV(const QString &arg1) {
 
   if (isAndroid) {
     QStringList list;
+    list.append(arg1);
     list.append(username);
     list.append(password);
     m_Method->execJavaFunc("mInstance", "refreshWebdavUserPwd",

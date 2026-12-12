@@ -166,7 +166,7 @@ void Method::refreshMainEntranceCards() {
                               jArrayList.object());
   }
 
-  qInfo() << "Tab Text List=" << list1 << index;
+  // qInfo() << "Tab Text List=" << list1 << index;
 #endif
 }
 

@@ -7,7 +7,6 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -15,7 +14,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
@@ -24,8 +22,6 @@ import java.util.ArrayList;
 
 public class CloudBackupActivity extends AppCompatActivity {
 
-    private boolean mIsSpinnerInitDone = false;
-    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
     public static CloudBackupActivity mInstance = null;
     public static final String EXTRA_INIT_LIST = "init_list";
 
@@ -37,7 +33,6 @@ public class CloudBackupActivity extends AppCompatActivity {
     private boolean mPwdVisible = false;
     private boolean mVerifyVisible = false;
 
-    private Spinner mSpWebdavHistory;
     private EditText mEtWebdavUrl;
     private EditText mEtWebdavUser;
     private EditText mEtWebdavPwd;
@@ -45,6 +40,7 @@ public class CloudBackupActivity extends AppCompatActivity {
 
     private ProgressBar mProgressBar;
     private TextView mProgressText;
+    private androidx.appcompat.app.AlertDialog mAiLoadingDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -117,7 +113,6 @@ public class CloudBackupActivity extends AppCompatActivity {
         labelEnc.setText(isZh() ? "启用" : "Enable");
         labelEnc.setTextColor(textColor);
         mCbEncryptEnable = new CheckBox(this);
-        // 密码一致性校验
         mCbEncryptEnable.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (!isChecked) {
                 return;
@@ -171,30 +166,32 @@ public class CloudBackupActivity extends AppCompatActivity {
 
         addSpace(scrollWrap, 24);
 
-        // WebDAV
-        LinearLayout rowTitleLine = new LinearLayout(this);
-        rowTitleLine.setOrientation(LinearLayout.HORIZONTAL);
-        rowTitleLine.setGravity(Gravity.CENTER_VERTICAL);
-
+        // WebDAV 标题
         TextView titleDav = new TextView(this);
         titleDav.setText("WebDAV");
         titleDav.setTextSize(18);
         titleDav.setTextColor(textColor);
         titleDav.setPadding(0, 0, 0, dp2px(12));
+        scrollWrap.addView(titleDav);
 
-        View titleSpacer = new View(this);
-        LinearLayout.LayoutParams titleSpacerLp = new LinearLayout.LayoutParams(
-            0,
-            ViewGroup.LayoutParams.WRAP_CONTENT
+        // WebDAV 选择 + 测试 按钮行
+        LinearLayout rowDavBtn = new LinearLayout(this);
+        rowDavBtn.setOrientation(LinearLayout.HORIZONTAL);
+        rowDavBtn.setGravity(Gravity.CENTER_VERTICAL);
+        Button btnSelectDav = makeBtnSmall(
+            isZh() ? "WebDAV选择" : "Select",
+            btnBg,
+            btnTextColor
         );
-        titleSpacerLp.weight = 1;
-        titleSpacer.setLayoutParams(titleSpacerLp);
-
         Button btnTest = makeBtnSmall(
             isZh() ? "测试" : "Test",
             btnBg,
             btnTextColor
         );
+
+        btnSelectDav.setOnClickListener(v -> {
+            MyActivity.PublicJavaCallCpp("webdav_select");
+        });
         btnTest.setOnClickListener(v -> {
             showAiLoadingDialog();
             ArrayList<String> saveData = collectToList();
@@ -202,59 +199,17 @@ public class CloudBackupActivity extends AppCompatActivity {
             MyActivity.PublicJavaCallCpp("webdav_test|==|" + dataStr);
         });
 
-        rowTitleLine.addView(titleDav);
-        rowTitleLine.addView(titleSpacer);
-        rowTitleLine.addView(btnTest);
-        scrollWrap.addView(rowTitleLine);
+        rowDavBtn.addView(btnSelectDav);
+        rowDavBtn.addView(makeSpacer(8));
+        rowDavBtn.addView(btnTest);
+        scrollWrap.addView(rowDavBtn);
 
-        LinearLayout rowUrlLine = new LinearLayout(this);
-        rowUrlLine.setOrientation(LinearLayout.HORIZONTAL);
-        rowUrlLine.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView labelUrl = makeLabel(
-            isZh() ? "WebDAV网址" : "WebDAV URL",
-            textColor
+        // WebDAV 网址输入框
+        scrollWrap.addView(
+            makeLabel(isZh() ? "WebDAV网址" : "WebDAV URL", textColor)
         );
-        labelUrl.setLayoutParams(
-            new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        );
-        rowUrlLine.addView(labelUrl);
-
-        mSpWebdavHistory = new Spinner(this);
-        rowUrlLine.addView(mSpWebdavHistory);
-        scrollWrap.addView(rowUrlLine);
-
         mEtWebdavUrl = makeEdit(editBg, editTextColor, false);
         scrollWrap.addView(mEtWebdavUrl);
-
-        mSpWebdavHistory.setOnItemSelectedListener(
-            new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(
-                    AdapterView<?> parent,
-                    View view,
-                    int pos,
-                    long id
-                ) {
-                    if (!mIsSpinnerInitDone) {
-                        return; // 初始化自动触发，跳过
-                    }
-
-                    String val = parent.getItemAtPosition(pos).toString();
-                    mEtWebdavUrl.setText(val);
-                    // 发送选中索引给 C++
-                    MyActivity.PublicJavaCallCpp(
-                        "webdav_history_select|==|" + val
-                    );
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {}
-            }
-        );
 
         scrollWrap.addView(
             makeLabel(isZh() ? "用户名" : "Username", textColor)
@@ -381,11 +336,9 @@ public class CloudBackupActivity extends AppCompatActivity {
             }
         );
 
-        MyActivity.PublicJavaCallCpp("refresh_webdavlist");
         if (initList != null) {
             fillFromList(initList);
         }
-        mIsSpinnerInitDone = true;
     }
 
     private void setPasswordVisibility(EditText et, boolean visible) {
@@ -428,24 +381,9 @@ public class CloudBackupActivity extends AppCompatActivity {
         return out;
     }
 
-    public void setWebdavHistoryList(
-        ArrayList<String> history,
-        int selectedIndex
-    ) {
-        runOnUiThread(() -> {
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                history
-            );
-            adapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-            );
-            mSpWebdavHistory.setAdapter(adapter);
-            if (selectedIndex >= 0 && selectedIndex < history.size()) {
-                mSpWebdavHistory.setSelection(selectedIndex);
-            }
-        });
+    // 给 C++ 回调用：选中历史条目后填入地址
+    public void setWebdavUrlFromSelect(String url) {
+        runOnUiThread(() -> mEtWebdavUrl.setText(url));
     }
 
     public void setProgressValue(int percent) {
@@ -477,7 +415,6 @@ public class CloudBackupActivity extends AppCompatActivity {
                     InputType.TYPE_TEXT_VARIATION_PASSWORD
             );
         }
-        // 垂直列表里输入框默认撑满宽度
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -487,7 +424,6 @@ public class CloudBackupActivity extends AppCompatActivity {
         return et;
     }
 
-    // 底部按钮：保持正常大小
     private Button makeBtnBottom(String text, int bg, int textColor) {
         Button btn = new Button(this);
         btn.setText(text);
@@ -505,7 +441,6 @@ public class CloudBackupActivity extends AppCompatActivity {
         return btn;
     }
 
-    // 小按钮：..、测试，紧凑
     private Button makeBtnSmall(String text, int bg, int textColor) {
         Button btn = new Button(this);
         btn.setText(text);
@@ -559,33 +494,25 @@ public class CloudBackupActivity extends AppCompatActivity {
         });
     }
 
-    /** 显示AI分析等待弹窗，带转圈ProgressBar */
     public void showAiLoadingDialog() {
         runOnUiThread(() -> {
             if (isFinishing()) return;
             if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
                 return;
             }
-            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
             mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
         });
     }
 
-    /** 关闭AI等待弹窗 */
     public void dismissAiLoadingDialog() {
         runOnUiThread(() -> {
             MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
         });
     }
 
-    /**
-     * 确认弹窗，传入数组 [提示文本, c++命令]
-     * 点击确定：发送命令到 C++；取消：不做任何动作
-     */
     public void showConfirmDialog(ArrayList<String> arg) {
         runOnUiThread(() -> {
             dismissAiLoadingDialog();
-
             if (isFinishing() || arg == null || arg.size() < 2) {
                 return;
             }
@@ -606,9 +533,58 @@ public class CloudBackupActivity extends AppCompatActivity {
 
     public void refreshWebdavUserPwd(ArrayList<String> arr) {
         runOnUiThread(() -> {
-            if (arr == null || arr.size() < 2) return;
-            mEtWebdavUser.setText(arr.get(0));
-            mEtWebdavPwd.setText(arr.get(1));
+            if (arr == null || arr.size() < 3) return;
+            mEtWebdavUrl.setText(arr.get(0));
+            mEtWebdavUser.setText(arr.get(1));
+            mEtWebdavPwd.setText(arr.get(2));
+        });
+    }
+
+    /**
+     * 供 C++ 调用：弹出 webdav 历史列表弹窗
+     * @param list 历史地址列表
+     */
+    public void showWebdavList(ArrayList<String> list) {
+        runOnUiThread(() -> {
+            if (list == null || list.isEmpty()) return;
+
+            String currentUrl = mEtWebdavUrl.getText().toString();
+            int highlightBg;
+            if (mIsDark) {
+                highlightBg = 0xFF444444;
+            } else {
+                highlightBg = 0xFFE0E0E0;
+            }
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_list_item_1,
+                list
+            ) {
+                @Override
+                public View getView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+                ) {
+                    View v = super.getView(position, convertView, parent);
+                    TextView tv = (TextView) v;
+                    if (list.get(position).equals(currentUrl)) {
+                        tv.setBackgroundColor(highlightBg);
+                    } else {
+                        tv.setBackgroundColor(Color.TRANSPARENT);
+                    }
+                    return v;
+                }
+            };
+
+            builder.setAdapter(adapter, (dialog, which) -> {
+                String itemText = list.get(which);
+                String msg = "webdav_list_click|==|" + itemText;
+                MyActivity.PublicJavaCallCpp(msg);
+            });
+            builder.show();
         });
     }
 

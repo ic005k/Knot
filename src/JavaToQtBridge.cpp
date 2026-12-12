@@ -1587,7 +1587,7 @@ void cloudbackupBridge(const QString &strType) {
     });
   }
 
-  if (strType.startsWith("webdav_history_select|==|")) {
+  if (strType.startsWith("webdav_list_click|==|")) {
     QStringList list = strType.split("|==|");
     safeDelayedInvoke(100, [list, strType]() {
       qInfo() << strType << list;
@@ -1636,7 +1636,7 @@ void cloudbackupBridge(const QString &strType) {
     });
   }
 
-  if (strType.startsWith("refresh_webdavlist")) {
+  if (strType.startsWith("webdav_select")) {
     safeDelayedInvoke(100, []() { mw_one->refreshWebDAVList(); });
   }
 }

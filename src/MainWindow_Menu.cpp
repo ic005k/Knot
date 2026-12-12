@@ -109,8 +109,8 @@ void MainWindow::refreshWebDAVList() {
   for (int i = 0; i < ui->cboxWebDAV->count(); i++) {
     list1.append(ui->cboxWebDAV->itemText(i));
   }
-  m_Method->execJavaFunc("mInstance", "setWebdavHistoryList",
-                         "CloudBackupActivity", list1, 0);
+  m_Method->execJavaFunc("mInstance", "showWebdavList", "CloudBackupActivity",
+                         list1);
 }
 
 void MainWindow::on_actionExport_Data_triggered() {
