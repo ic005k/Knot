@@ -2707,12 +2707,26 @@ This method can parse out the real local file path from a file URI.
     }
 
     /**
-    公共：打开AI转圈等待弹窗
-    @param act 当前发起页面Activity
-    @return 创建好的AlertDialog实例，页面自行保存引用
-    */
+     * 公共：打开AI转圈等待弹窗（兼容旧调用，显示默认提示）
+     * @param act 当前发起页面Activity
+     * @return 创建好的AlertDialog实例，页面自行保存引用
+     */
     public static androidx.appcompat.app.AlertDialog showAiLoadingDialog(
         Activity act
+    ) {
+        // 不传文本，使用默认提示
+        return showAiLoadingDialog(act, null);
+    }
+
+    /**
+     * 公共：打开AI转圈等待弹窗（支持自定义提示文本）
+     * @param act       当前发起页面Activity
+     * @param customMsg 自定义提示文本；传 null 或空字符串则显示默认提示
+     * @return 创建好的AlertDialog实例，页面自行保存引用
+     */
+    public static androidx.appcompat.app.AlertDialog showAiLoadingDialog(
+        Activity act,
+        String customMsg
     ) {
         if (act == null || act.isFinishing()) {
             return null;
@@ -2724,9 +2738,16 @@ This method can parse out the real local file path from a file URI.
             (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES;
 
-        String msg = MyActivity.zh_cn
-            ? "处理中，请稍后..."
-            : "Processing, please wait...";
+        // ⭐ 核心改动：优先使用外部传入文本，否则回退默认提示
+        String msg;
+        if (customMsg != null && !customMsg.isEmpty()) {
+            msg = customMsg;
+        } else {
+            msg = MyActivity.zh_cn
+                ? "处理中，请稍后..."
+                : "Processing, please wait...";
+        }
+
         int textColor = dark ? 0xFFFFFFFF : 0xFF000000;
         int bgColor = dark ? 0xFF1E1E1E : 0xFFFFFFFF;
 

@@ -1325,6 +1325,18 @@ void backuplistBridge(const QString &strType) {
         Qt::QueuedConnection);
   }
 
+  if (strType.startsWith("backup_share|==|")) {
+    QStringList list = strType.split("|==|");
+    if (list.size() == 2) {
+      QString fname = list.at(1);
+      QTimer::singleShot(100, mw_one, [fname]() {
+        QString zipfile = bakfileDir + fname;
+        mw_one->m_ReceiveShare->shareImage(QObject::tr("Share to"), zipfile,
+                                           "*/*");
+      });
+    }
+  }
+
   if (strType.startsWith("backup_restore|==|")) {
     QStringList list = strType.split("|==|");
     if (list.size() == 2) {

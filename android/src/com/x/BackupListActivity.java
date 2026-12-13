@@ -152,6 +152,19 @@ public class BackupListActivity extends AppCompatActivity {
         });
         btnFromFile.setVisibility(View.GONE);
 
+        // 分享按钮
+        Button btnShare = new Button(this);
+        btnShare.setText(isZh() ? "分享" : "Share");
+        btnShare.setBackgroundColor(btnBg);
+        btnShare.setTextColor(btnTextColor);
+        btnShare.setOnClickListener(v -> {
+            if (mSelectedIndex < 0 || mSelectedIndex >= mFileList.size()) {
+                return;
+            }
+            String fileName = mFileList.get(mSelectedIndex);
+            MyActivity.PublicJavaCallCpp("backup_share|==|" + fileName);
+        });
+
         Button btnRestore = new Button(this);
         btnRestore.setText(isZh() ? "恢复" : "Restore");
         btnRestore.setBackgroundColor(btnBg);
@@ -184,9 +197,11 @@ public class BackupListActivity extends AppCompatActivity {
         int margin = dp2px(6);
         btnLp.setMargins(margin, 0, margin, 0);
         btnFromFile.setLayoutParams(btnLp);
+        btnShare.setLayoutParams(btnLp);
         btnRestore.setLayoutParams(btnLp);
 
         bottomRow.addView(btnFromFile);
+        bottomRow.addView(btnShare);
         bottomRow.addView(btnRestore);
         root.addView(bottomRow);
 

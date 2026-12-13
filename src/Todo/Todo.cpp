@@ -1436,8 +1436,9 @@ void Todo::openTodo() {
 
   if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
-      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
-                             "MainEntrance");
+      QString msg = tr("Fetching the latest todo data...");
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance",
+                             msg);
     } else {
       mw_one->showProgress();
     }

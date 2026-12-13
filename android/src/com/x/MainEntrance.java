@@ -179,7 +179,6 @@ public class MainEntrance extends AppCompatActivity {
             mCatAdapter.setItemSelected(position, true);
             // JNI统一在这里调用，业务集中
             PublicJavaCallCpp("maintab_selected|==|" + position);
-
         });
 
         // ---------- 顶部按钮容器绑定 ----------
@@ -207,7 +206,6 @@ public class MainEntrance extends AppCompatActivity {
         mTopBtnAdd.setOnClickListener(v -> {
             // TODO
             PublicJavaCallCpp("topbtn_add");
-
         });
 
         mTopBtnSearch = findViewById(R.id.top_btn_search_layout);
@@ -215,7 +213,6 @@ public class MainEntrance extends AppCompatActivity {
         tvTopSearch = findViewById(R.id.tv_top_search);
         mTopBtnSearch.setOnClickListener(v -> {
             PublicJavaCallCpp("topbtn_search");
-
         });
 
         mTopBtnUpload = findViewById(R.id.top_btn_upload_layout);
@@ -233,7 +230,6 @@ public class MainEntrance extends AppCompatActivity {
         tvTabRead = findViewById(R.id.tv_tab_read);
         mTabRead.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_reader");
-
         });
 
         mTabTodo = findViewById(R.id.tab_todo_layout);
@@ -241,7 +237,6 @@ public class MainEntrance extends AppCompatActivity {
         tvTabTodo = findViewById(R.id.tv_tab_todo);
         mTabTodo.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_todo");
-
         });
 
         mTabNote = findViewById(R.id.tab_note_layout);
@@ -249,7 +244,6 @@ public class MainEntrance extends AppCompatActivity {
         tvTabNote = findViewById(R.id.tv_tab_note);
         mTabNote.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_notes");
-
         });
 
         mTabSport = findViewById(R.id.tab_sport_layout);
@@ -257,7 +251,6 @@ public class MainEntrance extends AppCompatActivity {
         tvTabSport = findViewById(R.id.tv_tab_sport);
         mTabSport.setOnClickListener(v -> {
             PublicJavaCallCpp("tab_steps");
-
         });
 
         layoutRoot = findViewById(R.id.layout_root);
@@ -985,6 +978,17 @@ public class MainEntrance extends AppCompatActivity {
             }
             // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
             mAiLoadingDialog = MyActivity.showAiLoadingDialog(this);
+        });
+    }
+
+    public void showAiLoadingDialog(String msg) {
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 调用MyActivity公共方法，拿到dialog实例保存到本页面成员
+            mAiLoadingDialog = MyActivity.showAiLoadingDialog(this, msg);
         });
     }
 

@@ -43,7 +43,7 @@
     </message>
     <message>
         <location filename="AboutThis.ui" line="173"/>
-        <location filename="AboutThis.cpp" line="225"/>
+        <location filename="AboutThis.cpp" line="226"/>
         <source>Upgrade Check</source>
         <translation>检查更新</translation>
     </message>
@@ -67,33 +67,33 @@
         <translation type="vanished">修改备注</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="71"/>
-        <location filename="AboutThis.cpp" line="305"/>
+        <location filename="AboutThis.cpp" line="72"/>
+        <location filename="AboutThis.cpp" line="306"/>
         <source>Download link copied.</source>
         <translation>下载链接已拷贝</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="158"/>
+        <location filename="AboutThis.cpp" line="159"/>
         <source>Network error!</source>
         <translation>网络错误！</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="199"/>
+        <location filename="AboutThis.cpp" line="200"/>
         <source>New version detected!</source>
         <translation>有新版本！</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="200"/>
+        <location filename="AboutThis.cpp" line="201"/>
         <source>Version: </source>
         <translation>版本：</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="201"/>
+        <location filename="AboutThis.cpp" line="202"/>
         <source>Published at: </source>
         <translation>发布时间：</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="202"/>
+        <location filename="AboutThis.cpp" line="203"/>
         <source>Release Notes: </source>
         <translation>发布说明：</translation>
     </message>
@@ -102,17 +102,17 @@
         <translation type="vanished">下载</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="220"/>
+        <location filename="AboutThis.cpp" line="221"/>
         <source>You are currently using the latest version!</source>
         <translation>目前使用的是最新版！</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="237"/>
+        <location filename="AboutThis.cpp" line="238"/>
         <source>Downloading...</source>
         <translation>下载 ...</translation>
     </message>
     <message>
-        <location filename="AboutThis.cpp" line="317"/>
+        <location filename="AboutThis.cpp" line="318"/>
         <source>Log</source>
         <translation>日志</translation>
     </message>
@@ -284,7 +284,7 @@
         <translation type="vanished">获取用户信息成功</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="206"/>
+        <location filename="CloudBackup.cpp" line="204"/>
         <source>Success Upload File:</source>
         <translation>上传文件成功</translation>
     </message>
@@ -309,33 +309,33 @@
         <translation type="vanished">此操作将更新云端的数据</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="226"/>
-        <location filename="CloudBackup.cpp" line="402"/>
+        <location filename="CloudBackup.cpp" line="224"/>
+        <location filename="CloudBackup.cpp" line="400"/>
         <source>Authentication failed.</source>
         <translation>认证失败，请检查网址、用户名、密码。如果使用坚果云，请使用“应用密码”而不是主密码，“应用密码”可通过坚果云网页端登录后进行设置。</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="233"/>
+        <location filename="CloudBackup.cpp" line="231"/>
         <source>Upload error</source>
         <translation>上传错误</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="410"/>
+        <location filename="CloudBackup.cpp" line="408"/>
         <source>Download error</source>
         <translation>下载错误</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="1245"/>
+        <location filename="CloudBackup.cpp" line="1248"/>
         <source>Invalid URL</source>
         <translation>无效的网址</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="1282"/>
+        <location filename="CloudBackup.cpp" line="1285"/>
         <source>Connection succeeded</source>
         <translation>连接成功</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="1283"/>
+        <location filename="CloudBackup.cpp" line="1286"/>
         <source>Connection failed, status code: %1</source>
         <translation>连接失败，状态码：%1</translation>
     </message>
@@ -360,12 +360,12 @@
         <translation type="vanished">此操作将会用云端的文件覆盖本地文件</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="377"/>
+        <location filename="CloudBackup.cpp" line="375"/>
         <source>Successfully downloaded file,File saved to</source>
         <translation>文件下载成功，已保存到</translation>
     </message>
     <message>
-        <location filename="CloudBackup.cpp" line="385"/>
+        <location filename="CloudBackup.cpp" line="383"/>
         <source>Import this data?</source>
         <translation>是否导入这个数据？</translation>
     </message>
@@ -731,12 +731,11 @@
         <translation type="vanished">滑动到右边启动或停止</translation>
     </message>
     <message>
-        <location filename="MainHelper.cpp" line="264"/>
         <source>Whether to remove</source>
-        <translation>是否删除</translation>
+        <translation type="vanished">是否删除</translation>
     </message>
     <message>
-        <location filename="MainHelper.cpp" line="297"/>
+        <location filename="MainHelper.cpp" line="219"/>
         <source>Import this data?</source>
         <translation>是否导入这个数据？</translation>
     </message>
@@ -818,12 +817,12 @@
     </message>
     <message>
         <location filename="MainWindow.ui" line="20"/>
-        <location filename="MainWindow.ui" line="1074"/>
+        <location filename="MainWindow.ui" line="1064"/>
         <source>Knot</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1055"/>
+        <location filename="MainWindow.ui" line="1045"/>
         <source>Back</source>
         <translation>返回</translation>
     </message>
@@ -853,7 +852,7 @@
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="MainWindow_Init.cpp" line="380"/>
+        <location filename="MainWindow_Init.cpp" line="378"/>
         <source>Year</source>
         <translation>年</translation>
     </message>
@@ -910,7 +909,7 @@
         <translation type="vanished">输出到PDF</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1058"/>
+        <location filename="MainWindow.ui" line="1048"/>
         <source>Esc</source>
         <translation></translation>
     </message>
@@ -943,7 +942,7 @@
         <translation type="vanished">转到</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1128"/>
+        <location filename="MainWindow.ui" line="1118"/>
         <source>Find</source>
         <translation>查找</translation>
     </message>
@@ -981,7 +980,7 @@
         <translation>启用</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1021"/>
+        <location filename="MainWindow.ui" line="1011"/>
         <source>Backup</source>
         <translation>备份</translation>
     </message>
@@ -1000,7 +999,7 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="882"/>
+        <location filename="MainWindow.ui" line="872"/>
         <source>https://dav.jianguoyun.com/dav/</source>
         <translation></translation>
     </message>
@@ -1019,17 +1018,17 @@
         <translation>验证</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="877"/>
+        <location filename="MainWindow.ui" line="867"/>
         <source>https://data.cstcloud.cn/dav/</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="944"/>
+        <location filename="MainWindow.ui" line="934"/>
         <source>Automatic Synchronization</source>
         <translation>自动同步</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="957"/>
+        <location filename="MainWindow.ui" line="947"/>
         <source>Note: Data synchronization is performed automatically when Todo and Notes are opened and closed.</source>
         <translation>提示：当打开或关闭待办和笔记时，数据将自动同步。</translation>
     </message>
@@ -1108,37 +1107,37 @@
         <translation type="vanished">粘贴带有认证码的网址以获得认证：</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="815"/>
+        <location filename="MainWindow.ui" line="805"/>
         <source>WebDAV Url:</source>
         <translation>WebDAV网址：</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="835"/>
+        <location filename="MainWindow.ui" line="825"/>
         <source>Select</source>
         <translation>选取</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="849"/>
+        <location filename="MainWindow.ui" line="839"/>
         <source>Test</source>
         <translation>测试</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="887"/>
+        <location filename="MainWindow.ui" line="877"/>
         <source>https://soya.infini-cloud.net/dav/</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="892"/>
+        <location filename="MainWindow.ui" line="882"/>
         <source>https://app.koofr.net/dav/Koofr/</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="905"/>
+        <location filename="MainWindow.ui" line="895"/>
         <source>UserName:</source>
         <translation>用户名：</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="927"/>
+        <location filename="MainWindow.ui" line="917"/>
         <source>Password:</source>
         <translation>密码：</translation>
     </message>
@@ -1200,7 +1199,7 @@
         <translation type="vanished">工具栏</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1103"/>
+        <location filename="MainWindow.ui" line="1093"/>
         <source>Remarks</source>
         <translation>备注</translation>
     </message>
@@ -1330,7 +1329,7 @@
         <translation type="vanished">全部清除</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1034"/>
+        <location filename="MainWindow.ui" line="1024"/>
         <source>Restore</source>
         <translation>恢复</translation>
     </message>
@@ -1339,9 +1338,8 @@
         <translation type="vanished">切线截距</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="796"/>
         <source>Default</source>
-        <translation>默认</translation>
+        <translation type="vanished">默认</translation>
     </message>
     <message>
         <source>Tangent Line Slope</source>
@@ -1368,7 +1366,7 @@
         <translation type="vanished">厘米    本次：</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1004"/>
+        <location filename="MainWindow.ui" line="994"/>
         <source>0</source>
         <translation></translation>
     </message>
@@ -1394,7 +1392,7 @@
         <translation type="vanished">查看分类</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="318"/>
+        <location filename="MainWindow.cpp" line="315"/>
         <source>Details</source>
         <translation>详细</translation>
     </message>
@@ -1528,14 +1526,14 @@
         <translation type="vanished">AI API 列表：</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1088"/>
-        <location filename="MainWindow_Menu.cpp" line="177"/>
+        <location filename="MainWindow.ui" line="1078"/>
+        <location filename="MainWindow_Menu.cpp" line="178"/>
         <source>Rename Tab</source>
         <translation>重命名标签页</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1138"/>
-        <location filename="MainWindow_Menu.cpp" line="181"/>
+        <location filename="MainWindow.ui" line="1128"/>
+        <location filename="MainWindow_Menu.cpp" line="182"/>
         <source>Preferences</source>
         <translation>偏好设置</translation>
     </message>
@@ -1548,8 +1546,8 @@
         <translation type="vanished">图表分类：</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="316"/>
-        <location filename="MainWindow_Init.cpp" line="379"/>
+        <location filename="MainWindow.cpp" line="313"/>
+        <location filename="MainWindow_Init.cpp" line="377"/>
         <source>Amount</source>
         <translation>金额</translation>
     </message>
@@ -1579,7 +1577,7 @@
         <translation type="vanished">减少一次</translation>
     </message>
     <message>
-        <location filename="MainWindow_Init.cpp" line="411"/>
+        <location filename="MainWindow_Init.cpp" line="409"/>
         <source>Month</source>
         <translation>月</translation>
     </message>
@@ -1588,7 +1586,7 @@
         <translation type="vanished">数据</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="316"/>
+        <location filename="MainWindow.cpp" line="313"/>
         <source>Time</source>
         <translation>时间</translation>
     </message>
@@ -1601,45 +1599,45 @@
         <translation type="vanished">重命名标签页</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1093"/>
-        <location filename="MainWindow_Menu.cpp" line="34"/>
+        <location filename="MainWindow.ui" line="1083"/>
+        <location filename="MainWindow_Menu.cpp" line="35"/>
         <source>Add Tab</source>
         <translation>增加标签页</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1098"/>
-        <location filename="MainWindow_Menu.cpp" line="44"/>
+        <location filename="MainWindow.ui" line="1088"/>
+        <location filename="MainWindow_Menu.cpp" line="45"/>
         <source>Del Tab</source>
         <translation>删除标签页</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1108"/>
-        <location filename="MainWindow_Menu.cpp" line="184"/>
+        <location filename="MainWindow.ui" line="1098"/>
+        <location filename="MainWindow_Menu.cpp" line="185"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1113"/>
+        <location filename="MainWindow.ui" line="1103"/>
         <source>Export Data</source>
         <translation>导出数据</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1118"/>
+        <location filename="MainWindow.ui" line="1108"/>
         <source>Import Data</source>
         <translation>导入数据</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1123"/>
+        <location filename="MainWindow.ui" line="1113"/>
         <source>View App Data</source>
         <translation>查看App数据</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1143"/>
+        <location filename="MainWindow.ui" line="1133"/>
         <source>Memos</source>
         <translation>备忘录</translation>
     </message>
     <message>
-        <location filename="MainWindow.ui" line="1133"/>
+        <location filename="MainWindow.ui" line="1123"/>
         <source>Report</source>
         <translation>报表</translation>
     </message>
@@ -1706,7 +1704,7 @@
         <translation type="vanished">滑动到右边启动或停止</translation>
     </message>
     <message>
-        <location filename="MainWindow_Init.cpp" line="378"/>
+        <location filename="MainWindow_Init.cpp" line="376"/>
         <source>Freq</source>
         <translation>频次</translation>
     </message>
@@ -1723,8 +1721,8 @@
         <translation type="vanished">是否删除</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="516"/>
-        <location filename="MainWindow_Init.cpp" line="377"/>
+        <location filename="MainWindow.cpp" line="513"/>
+        <location filename="MainWindow_Init.cpp" line="375"/>
         <source>Date</source>
         <translation>日期</translation>
     </message>
@@ -1737,7 +1735,7 @@
         <translation type="vanished">步数</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="586"/>
+        <location filename="MainWindow.cpp" line="583"/>
         <source>Modify</source>
         <translation>修改</translation>
     </message>
@@ -1776,12 +1774,12 @@
         <translation>标签页</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="317"/>
+        <location filename="MainWindow.cpp" line="314"/>
         <source>Category</source>
         <translation>分类</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="329"/>
+        <location filename="MainWindow.cpp" line="326"/>
         <source>Del Item</source>
         <translation>删除条目</translation>
     </message>
@@ -1806,7 +1804,7 @@
         <translation type="vanished">分类：</translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="129"/>
+        <location filename="MainWindow_Menu.cpp" line="130"/>
         <source>KnotBak</source>
         <translation></translation>
     </message>
@@ -1819,17 +1817,17 @@
         <translation type="vanished">请开启APP的存储权限！</translation>
     </message>
     <message>
-        <location filename="MyThread.cpp" line="307"/>
+        <location filename="MyThread.cpp" line="305"/>
         <source>Uploading data?</source>
         <translation>上传数据？</translation>
     </message>
     <message>
-        <location filename="MyThread.cpp" line="308"/>
+        <location filename="MyThread.cpp" line="306"/>
         <source>This action updates the data in the cloud.</source>
         <translation>此操作将更新云端的数据</translation>
     </message>
     <message>
-        <location filename="MyThread.cpp" line="337"/>
+        <location filename="MyThread.cpp" line="333"/>
         <source>The data was exported successfully.</source>
         <translation>数据导出成功。</translation>
     </message>
@@ -1872,22 +1870,22 @@
         <translation type="vanished">最后一条记录将被删除</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="323"/>
+        <location filename="MainWindow.cpp" line="320"/>
         <source>The last record of today will be moved.</source>
         <translation>今天的最后一条记录将被移动</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="325"/>
+        <location filename="MainWindow.cpp" line="322"/>
         <source>The last record of today will be deleted.</source>
         <translation>今天的最后一条记录将被删除</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="300"/>
+        <location filename="MainWindow.cpp" line="297"/>
         <source>Only the current day&apos;s records can be moved.</source>
         <translation>只能移动当天的记录</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="302"/>
+        <location filename="MainWindow.cpp" line="299"/>
         <source>Only the current day&apos;s records can be deleted.</source>
         <translation>只能删除当天的记录</translation>
     </message>
@@ -1900,7 +1898,7 @@
         <translation type="vanished">请输入标签页名称：</translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="74"/>
+        <location filename="MainWindow_Menu.cpp" line="75"/>
         <source>Tab 1</source>
         <translation></translation>
     </message>
@@ -1909,12 +1907,12 @@
         <translation type="vanished">复制日志到剪贴板</translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="182"/>
+        <location filename="MainWindow_Menu.cpp" line="183"/>
         <source>Cloud Backup</source>
         <translation>云备份</translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="183"/>
+        <location filename="MainWindow_Menu.cpp" line="184"/>
         <source>Local Backup</source>
         <translation>本地备份</translation>
     </message>
@@ -2020,22 +2018,22 @@
         <translation type="vanished">今天的日志被复制到了剪贴板，您可以在任何地方粘贴它。</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="569"/>
+        <location filename="MainWindow.cpp" line="566"/>
         <source>Only the data of the current year can be modified.</source>
         <translation>只允许修改当前年的数据。</translation>
     </message>
     <message>
-        <location filename="MainWindow.cpp" line="732"/>
+        <location filename="MainWindow.cpp" line="727"/>
         <source>An error occurred while compressing the file.</source>
         <translation>压缩文件时发生错误。</translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="132"/>
+        <location filename="MainWindow_Menu.cpp" line="133"/>
         <source>Zip File (*.*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="MainWindow_Menu.cpp" line="134"/>
+        <location filename="MainWindow_Menu.cpp" line="135"/>
         <source>Zip File (*.zip);;All(*.*)</source>
         <translation></translation>
     </message>
@@ -2798,9 +2796,9 @@ This action cannot be undone.</source>
         <translation>修改笔记</translation>
     </message>
     <message>
-        <location filename="Notes/Notes_Sync.cpp" line="65"/>
-        <location filename="Notes/Notes_Sync.cpp" line="78"/>
-        <location filename="Notes/Notes_Sync.cpp" line="106"/>
+        <location filename="Notes/Notes_Sync.cpp" line="64"/>
+        <location filename="Notes/Notes_Sync.cpp" line="77"/>
+        <location filename="Notes/Notes_Sync.cpp" line="105"/>
         <source>An error occurred while compressing the file.</source>
         <translation>压缩文件时发生错误。</translation>
     </message>
@@ -2854,12 +2852,12 @@ This action cannot be undone.</source>
         <translation type="vanished">当前笔记不存在。请选择其它笔记或新建笔记。</translation>
     </message>
     <message>
-        <location filename="Notes/Notes.cpp" line="479"/>
+        <location filename="Notes/Notes.cpp" line="487"/>
         <source>WebDAV connection failed. Please check the network, website address or login information.</source>
         <translation>WebDAV连接失败，请检查网络、网址或登录信息</translation>
     </message>
     <message>
-        <location filename="Notes/Notes.cpp" line="474"/>
+        <location filename="Notes/Notes.cpp" line="477"/>
         <source>Processing...</source>
         <translation>处理中...</translation>
     </message>
@@ -2873,14 +2871,19 @@ This action cannot be undone.</source>
         <translation>笔记文件不存在</translation>
     </message>
     <message>
-        <location filename="Notes/Notes.cpp" line="624"/>
+        <location filename="Notes/Notes.cpp" line="473"/>
+        <source>Fetching the latest note data...</source>
+        <translation>获取最新笔记数据中...</translation>
+    </message>
+    <message>
+        <location filename="Notes/Notes.cpp" line="636"/>
         <source>Synchronization failed. Please try again later.</source>
         <translation>同步失败，请稍后再试。</translation>
     </message>
     <message>
-        <location filename="Notes/Notes.cpp" line="705"/>
-        <location filename="Notes/Notes.cpp" line="748"/>
-        <location filename="Notes/Notes.cpp" line="795"/>
+        <location filename="Notes/Notes.cpp" line="726"/>
+        <location filename="Notes/Notes.cpp" line="777"/>
+        <location filename="Notes/Notes.cpp" line="831"/>
         <source>Decompression failed. Please verify the data encryption password.</source>
         <translation>解压失败，请核对数据加密密码。</translation>
     </message>
@@ -3380,7 +3383,7 @@ This action cannot be undone.</source>
         <translation>请输入子笔记本名称：</translation>
     </message>
     <message>
-        <location filename="Notes/NotesList_Menu.cpp" line="727"/>
+        <location filename="Notes/NotesList_Menu.cpp" line="731"/>
         <source>Vector Update:</source>
         <translation>向量更新：</translation>
     </message>
@@ -3579,30 +3582,30 @@ This action cannot be undone.</source>
         <translation type="vanished">字体</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="521"/>
-        <location filename="Preferences.cpp" line="590"/>
-        <location filename="Preferences.cpp" line="615"/>
-        <location filename="Preferences.cpp" line="937"/>
+        <location filename="Preferences.cpp" line="474"/>
+        <location filename="Preferences.cpp" line="543"/>
+        <location filename="Preferences.cpp" line="568"/>
+        <location filename="Preferences.cpp" line="900"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="521"/>
+        <location filename="Preferences.cpp" line="474"/>
         <source>No AI configurations available.</source>
         <translation>暂无可用的AI配置</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="937"/>
+        <location filename="Preferences.cpp" line="900"/>
         <source>No configuration selected to delete.</source>
         <translation>未选择要删除的配置</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="951"/>
+        <location filename="Preferences.cpp" line="914"/>
         <source>Confirm Delete</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="952"/>
+        <location filename="Preferences.cpp" line="915"/>
         <source>Are you sure to delete this configuration?
 
 %1</source>
@@ -3711,18 +3714,18 @@ Model ID: %1</source>
         <translation type="vanished">连接测试通过！模型 ID：%1</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="591"/>
-        <location filename="Preferences.cpp" line="616"/>
+        <location filename="Preferences.cpp" line="544"/>
+        <location filename="Preferences.cpp" line="569"/>
         <source>Endpoint / API Key / Model ID cannot be empty</source>
         <translation>接入地址 / API 密钥 / 模型 ID 不能为空</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="659"/>
+        <location filename="Preferences.cpp" line="612"/>
         <source>Save Failed</source>
         <translation>保存失败</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="660"/>
+        <location filename="Preferences.cpp" line="613"/>
         <source>Cannot open config file to write</source>
         <translation>无法打开配置文件写入数据</translation>
     </message>
@@ -3740,7 +3743,7 @@ Model ID: %1</source>
         <translation type="vanished">定制字体（选择外部字体）</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="208"/>
+        <location filename="Preferences.cpp" line="209"/>
         <source>Custom Font</source>
         <translation>自选字体</translation>
     </message>
@@ -3807,7 +3810,7 @@ Model ID: %1</source>
     </message>
     <message>
         <location filename="Preferences.ui" line="288"/>
-        <location filename="Preferences.cpp" line="472"/>
+        <location filename="Preferences.cpp" line="425"/>
         <source>Select Model</source>
         <translation>选择模型</translation>
     </message>
@@ -3957,7 +3960,7 @@ Model ID: %1</source>
         <translation type="vanished">自动备份</translation>
     </message>
     <message>
-        <location filename="Preferences.cpp" line="357"/>
+        <location filename="Preferences.cpp" line="318"/>
         <source>Password validation error.</source>
         <translation>密码验证错误</translation>
     </message>
@@ -4497,12 +4500,12 @@ Model ID: %1</source>
         <translation type="vanished">从列表中移除？</translation>
     </message>
     <message>
-        <location filename="Reader/Reader.cpp" line="1514"/>
+        <location filename="Reader/Reader.cpp" line="1512"/>
         <source>The EPUB file was opened with an error.</source>
         <translation>EPUB文件打开出错</translation>
     </message>
     <message>
-        <location filename="Reader/Reader.cpp" line="1672"/>
+        <location filename="Reader/Reader.cpp" line="1670"/>
         <source>Share to</source>
         <translation>分享到</translation>
     </message>
@@ -4881,7 +4884,7 @@ Model ID: %1</source>
 <context>
     <name>SliderButton</name>
     <message>
-        <location filename="MainHelper.h" line="137"/>
+        <location filename="MainHelper.h" line="134"/>
         <source>Slide Right to Start.</source>
         <translation>滑动到右边启动</translation>
     </message>
@@ -5605,37 +5608,36 @@ Model ID: %1</source>
         <translation>修改待办</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="409"/>
-        <location filename="Todo/Todo.cpp" line="412"/>
-        <location filename="Todo/Todo.cpp" line="874"/>
+        <location filename="Todo/Todo.cpp" line="408"/>
+        <location filename="Todo/Todo.cpp" line="411"/>
+        <location filename="Todo/Todo.cpp" line="873"/>
         <source>Alarm</source>
         <translation>定时提醒</translation>
     </message>
     <message>
         <location filename="Todo/Todo.cpp" line="22"/>
-        <location filename="Todo/Todo.cpp" line="671"/>
+        <location filename="Todo/Todo.cpp" line="670"/>
         <source>Todo</source>
         <translation>待办事项</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1126"/>
-        <location filename="Todo/Todo.cpp" line="1301"/>
-        <location filename="Todo/Todo.cpp" line="1313"/>
-        <location filename="Todo/Todo.cpp" line="1325"/>
-        <location filename="Todo/Todo.cpp" line="1339"/>
-        <location filename="Todo/Todo.cpp" line="1353"/>
+        <location filename="Todo/Todo.cpp" line="1125"/>
+        <location filename="Todo/Todo.cpp" line="1300"/>
+        <location filename="Todo/Todo.cpp" line="1312"/>
+        <location filename="Todo/Todo.cpp" line="1324"/>
+        <location filename="Todo/Todo.cpp" line="1338"/>
+        <location filename="Todo/Todo.cpp" line="1352"/>
         <source>Voice</source>
         <translation>语音</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="837"/>
-        <location filename="Todo/Todo.cpp" line="904"/>
-        <location filename="Todo/Todo_Java.cpp" line="117"/>
+        <location filename="Todo/Todo.cpp" line="836"/>
+        <location filename="Todo/Todo.cpp" line="903"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="269"/>
+        <location filename="Todo/Todo.cpp" line="268"/>
         <source>An error occurred while compressing the file.</source>
         <translation>压缩文件时发生错误。</translation>
     </message>
@@ -5644,34 +5646,39 @@ Model ID: %1</source>
         <translation type="vanished">待办闹钟</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1158"/>
+        <location filename="Todo/Todo.cpp" line="1157"/>
         <source>Editor</source>
         <translation>编辑</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1190"/>
+        <location filename="Todo/Todo.cpp" line="1189"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1191"/>
+        <location filename="Todo/Todo.cpp" line="1190"/>
         <source>Copy</source>
         <translation>拷贝</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1192"/>
+        <location filename="Todo/Todo.cpp" line="1191"/>
         <source>Share</source>
         <translation>分享</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1193"/>
+        <location filename="Todo/Todo.cpp" line="1192"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1247"/>
+        <location filename="Todo/Todo.cpp" line="1246"/>
         <source>Share to</source>
         <translation>分享到</translation>
+    </message>
+    <message>
+        <location filename="Todo/Todo.cpp" line="1439"/>
+        <source>Fetching the latest todo data...</source>
+        <translation>获取最新待办数据中...</translation>
     </message>
     <message>
         <location filename="Todo/Todo.cpp" line="1730"/>
@@ -5694,7 +5701,7 @@ Model ID: %1</source>
         <translation>内容不能为空！</translation>
     </message>
     <message>
-        <location filename="Todo/Todo.cpp" line="1285"/>
+        <location filename="Todo/Todo.cpp" line="1284"/>
         <source>Done</source>
         <translation>完成</translation>
     </message>
@@ -5714,9 +5721,8 @@ Model ID: %1</source>
         <translation>解压失败，请核对数据加密密码。</translation>
     </message>
     <message>
-        <location filename="Todo/Todo_Java.cpp" line="111"/>
         <source>Play</source>
-        <translation>播放</translation>
+        <translation type="vanished">播放</translation>
     </message>
     <message>
         <source>An error occurred while unzipping the file.</source>

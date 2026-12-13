@@ -470,8 +470,9 @@ void Notes::openNotes() {
 
   if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
-      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog",
-                             "MainEntrance");
+      QString msg = tr("Fetching the latest note data...");
+      m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance",
+                             msg);
     } else
       m_Method->showInfoWindow(tr("Processing..."));
 

@@ -249,48 +249,44 @@ void ReceiveShare::shareString(const QString &title, const QString &content) {
 
 void ReceiveShare::shareImage(const QString &title, const QString &path,
                               const QString &fileType) {
-  Q_UNUSED(title);
-  Q_UNUSED(path);
-  Q_UNUSED(fileType);
 #ifdef Q_OS_ANDROID
-
   QJniObject jTitle = QJniObject::fromString(title);
   QJniObject jPath = QJniObject::fromString(path);
   QJniObject jType = QJniObject::fromString(fileType);
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
-  activity.callMethod<void>("shareImage",
-                            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/"
-                            "String;Lorg/qtproject/qt/android/"
-                            "bindings/QtActivity;)V",
-                            jTitle.object<jstring>(), jPath.object<jstring>(),
-                            jType.object<jstring>(),
-                            activity.object<jobject>());
 
+  activity.callMethod<void>(
+      "shareImage",
+      "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
+      "Landroid/app/Activity;)V",
+      jTitle.object<jstring>(), jPath.object<jstring>(),
+      jType.object<jstring>(), activity.object<jobject>());
 #endif
 }
 
 void ReceiveShare::shareImages(const QString &title,
                                const QStringList &imagesPathList) {
-  Q_UNUSED(title);
-  Q_UNUSED(imagesPathList);
 #ifdef Q_OS_ANDROID
-
-  QString imagesPath;
-  foreach (QString str, imagesPathList) {
-    imagesPath += str + "|";
+  QStringList cleaned;
+  for (const QString &s : imagesPathList) {
+    if (!s.isEmpty() && !s.contains(QLatin1Char('|')))
+      cleaned << s;
   }
-  imagesPath = imagesPath.remove(imagesPath.size() - 1, 1).trimmed();
+  if (cleaned.isEmpty())
+    return;
+
+  const QString imagesPath = cleaned.join(QLatin1Char('|'));
 
   QJniObject jTitle = QJniObject::fromString(title);
   QJniObject jPathList = QJniObject::fromString(imagesPath);
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
+
   QJniObject::callStaticMethod<void>(
-      "com.x/MyActivity", "shareImages",
-      "(Ljava/lang/String;Ljava/lang/String;Lorg/qtproject/qt/android/"
-      "bindings/QtActivity;)V",
+      "com/x/MyActivity", // ⚠️ 用 /
+      "shareImages",
+      "(Ljava/lang/String;Ljava/lang/String;Landroid/app/Activity;)V",
       jTitle.object<jstring>(), jPathList.object<jstring>(),
       activity.object<jobject>());
-
 #endif
 }
 
