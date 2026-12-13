@@ -80,7 +80,7 @@ void MainWindow::delTab() {
 }
 
 void MainWindow::on_actionCloudBackupData() {
-  mw_one->ui->frameMain->hide();
+  ui->frameMain->hide();
 
   if (isAndroid) {
     QStringList list;
@@ -88,6 +88,8 @@ void MainWindow::on_actionCloudBackupData() {
       list.append("1");
     else
       list.append("0");
+    qInfo() << "Get Data encryption=" << ui->chkZip->isChecked();
+
     list.append(ui->editPassword->text());
     list.append(ui->editValidate->text());
     list.append(ui->cboxWebDAV->currentText());
@@ -100,7 +102,7 @@ void MainWindow::on_actionCloudBackupData() {
     m_Method->execJavaFunc("mInstance", "openCloudBackup", "MyActivity", list);
 
   } else {
-    mw_one->ui->frameOne->show();
+    ui->frameOne->show();
   }
 }
 

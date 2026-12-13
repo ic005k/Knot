@@ -488,4 +488,16 @@ public class PreferenceActivity extends AppCompatActivity {
             }
         );
     }
+
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
+            int textColor = mIsDark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
 }

@@ -1358,7 +1358,7 @@ void sportBridge(const QString &strType) {
 
   if (strType == "sport_ai") {
     QMetaObject::invokeMethod(
-        mw_one, []() { m_Steps->on_btnAIExerciseSuggestions_clicked(); },
+        mw_one, []() { mw_one->on_btnAIExerciseSuggestions_clicked(); },
         Qt::QueuedConnection);
   }
 
@@ -1571,14 +1571,21 @@ void cloudbackupBridge(const QString &strType) {
   if (strType.startsWith("cloud_close_save|==|")) {
     QStringList list = strType.split("|==|");
     safeDelayedInvoke(100, [list]() {
-      QString v1 = list.at(1);
-      mw_one->ui->chkZip->setChecked(v1.toInt());
-
       QString v2 = list.at(2);
       QString v3 = list.at(3);
       if (v2 == v3) {
         mw_one->ui->editPassword->setText(v2.trimmed());
+        mw_one->ui->editValidate->setText(v3.trimmed());
       }
+      QString v1 = list.at(1);
+      bool is_check;
+      if (v1 == "1")
+        is_check = true;
+      else
+        is_check = false;
+      mw_one->ui->chkZip->setChecked(is_check);
+      qInfo() << "Data encryption=" << mw_one->ui->chkZip->isChecked();
+
       mw_one->m_Preferences->saveOptions();
 
       QString v4 = list.at(4);

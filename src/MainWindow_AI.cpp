@@ -4,6 +4,12 @@
 void MainWindow::gotoEnd() {
   safeCloseProgress();
   if (isAndroid) {
+    if (m_Preferences->isTestAI) {
+      m_Preferences->isTestAI = false;
+      m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                             "PreferenceActivity");
+    }
+
     if (m_NotesList->isAINoteRename) {
       m_NotesList->isAINoteRename = false;
       m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
@@ -33,6 +39,9 @@ void MainWindow::gotoEnd() {
       m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
                              "StepListActivity");
     }
+
+    m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                           "SportActivity");
   } else {
     m_Notes->ui->progQA->setRange(0, 100);
   }
@@ -248,64 +257,6 @@ void MainWindow::sendAiChatRequest(const AiSingleRecord &cfg,
           });
 }
 
-void MainWindow::checkAiConnectivity(const AiSingleRecord &cfg,
-                                     std::function<void()> onSuccess) {
-  QUrl url = buildAiApiUrl(cfg.endpoint);
-  if (!url.isValid()) {
-    if (!isAndroid) {
-      QMessageBox::critical(mw_one, tr("Error"), tr("Endpoint URL invalid"));
-    }
-    return;
-  }
-  QNetworkRequest req(url);
-  req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-  req.setRawHeader("Authorization",
-                   QString("Bearer %1").arg(cfg.apiKey).toUtf8());
-
-  QJsonObject body;
-  body["model"] = cfg.modelId;
-  body["max_tokens"] = 1;
-  body["thinking_enable"] = false;
-  QJsonArray messages;
-  QJsonObject msgUser;
-  msgUser["role"] = "user";
-  msgUser["content"] = "hello";
-  messages.append(msgUser);
-  body["messages"] = messages;
-
-  QByteArray postData = QJsonDocument(body).toJson(QJsonDocument::Compact);
-  QNetworkReply *reply = m_ainetMgr->post(req, postData);
-
-  connect(reply, &QNetworkReply::finished, mw_one,
-          [this, reply, cfg, onSuccess]() {
-            reply->deleteLater();
-            if (!this->isVisible())
-              return;
-
-            QString reqUrl = reply->request().url().toString();
-            if (reply->error() != QNetworkReply::NoError) {
-              QString errMsg = reply->errorString();
-              QString content =
-                  tr("Network Error") + ":\n%1\n" + tr("Request URL") + ":\n%2";
-              content = content.arg(errMsg, reqUrl);
-              if (!isAndroid) {
-                QMessageBox::critical(mw_one, tr("Connect Failed"), content);
-              }
-              return;
-            }
-            // 连通测试弹窗提示
-            // QString text = tr("Connection test passed!") + "\n" +
-            //               tr("Model ID: %1").arg(cfg.modelId);
-            // showInfo(tr("Success"), text);
-
-            m_Preferences->saveAIConfig();
-
-            // 连通成功，执行传入的回调函数
-            if (onSuccess)
-              onSuccess();
-          });
-}
-
 void MainWindow::aiChatQuery(const QString &userQuestion) {
   // 读取界面配置
   QString ep = m_Preferences->ui->editEndpoint->text().trimmed();
@@ -325,6 +276,8 @@ void MainWindow::aiChatQuery(const QString &userQuestion) {
     if (!isAndroid) {
       QMessageBox::warning(parentWnd, tr("Warning"),
                            tr("Endpoint / API Key / Model ID cannot be empty"));
+    } else {
+      gotoEnd();
     }
     return;
   }

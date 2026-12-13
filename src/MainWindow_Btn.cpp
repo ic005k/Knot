@@ -77,8 +77,6 @@ void MainWindow::btnEndDate_clicked() {
 }
 
 void MainWindow::on_btnAIExerciseSuggestions_clicked() {
-  if (!isEnabledAiApi)
-    return;
 
   // 获取当前程序生效的语言标识
   QLocale loc = QLocale::system();
@@ -136,9 +134,6 @@ void MainWindow::btnAIBookExplanation_clicked(const QString &selectedText) {
     return;
   }
 
-  if (!isEnabledAiApi)
-    return;
-
   // qDebug() << trimText;
 
   // 获取当前程序生效的语言标识
@@ -190,9 +185,6 @@ void MainWindow::btnAISteps_clicked() {
     return;
   }
 
-  if (!isEnabledAiApi)
-    return;
-
   m_Steps->isAiSteps = true;
 
   // qDebug() << trimText;
@@ -229,9 +221,6 @@ void MainWindow::btnAIReportAnalysis_clicked() {
   if (trimText.isEmpty()) {
     return;
   }
-
-  if (!isEnabledAiApi)
-    return;
 
   mw_one->m_Report->isAiCategory = true;
 

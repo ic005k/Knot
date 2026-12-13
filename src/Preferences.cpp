@@ -315,7 +315,14 @@ void Preferences::on_chkZip_clicked() {
   if (mw_one->ui->editPassword->text().trimmed() !=
       mw_one->ui->editValidate->text().trimmed()) {
     mw_one->ui->chkZip->setChecked(false);
-    showInfo("Knot", tr("Password validation error."));
+
+    QString msg = tr("Password validation error.");
+    if (isAndroid) {
+      // m_Method->execJavaFunc("mInstance", "showMessage",
+      // "CloudBackupActivity",
+      //                        msg);
+    } else
+      showInfo("Knot", msg);
 
     return;
   }
@@ -351,11 +358,6 @@ void Preferences::closeEvent(QCloseEvent *event) {
   else
     mw_one->ui->lblVectorStatus->hide();
   m_NotesList->rebuilderNotesVector();
-
-  if (m_aiAllRecords.count() == 0)
-    isEnabledAiApi = false;
-  else
-    isEnabledAiApi = true;
 }
 
 void Preferences::on_btnShowPassword_pressed() {
@@ -532,29 +534,6 @@ void Preferences::on_btnAITest_clicked() {
   isTestBtnClicked = true;
   isTestAI = true;
   mw_one->aiChatQuery("Hello!");
-
-  return;
-
-  QString ep = ui->editEndpoint->text().trimmed();
-  QString key = ui->editAIKey->text().trimmed();
-  QString mid = ui->editAIModelID->text().trimmed();
-
-  if (ep.isEmpty() || key.isEmpty() || mid.isEmpty()) {
-    showInfo(tr("Warning"),
-             tr("Endpoint / API Key / Model ID cannot be empty"));
-    return;
-  }
-
-  AiSingleRecord tempCfg;
-  tempCfg.endpoint = ep;
-  tempCfg.apiKey = key;
-  tempCfg.modelId = mid;
-  tempCfg.temperature = 0.1;
-  tempCfg.timeoutSec = 10;
-  tempCfg.maxTokens = 1024;
-
-  // 只做连通，无后续操作，传空回调
-  mw_one->checkAiConnectivity(tempCfg, nullptr);
 }
 
 void Preferences::saveAIConfig() {
@@ -676,11 +655,6 @@ void Preferences::initAIConfig() {
     ui->cboxEndpoint->addItem(rec.displayText());
     ui->cboxEndpoint->setItemData(i, i);
   }
-
-  if (m_aiAllRecords.count() == 0)
-    isEnabledAiApi = false;
-  else
-    isEnabledAiApi = true;
 }
 
 void Preferences::on_cboxEndpoint_currentIndexChanged(int index) {

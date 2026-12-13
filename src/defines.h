@@ -221,8 +221,6 @@ inline bool isAndroid, isLinux, isMacOS, isZipOK, loading, isEncrypt, isIOS,
     isGetWebDavModiTime, isPlayBook, isSelectTab, isLocalAIModel,
     isVectorSearchDone, isMainTop, isAboutVisible;
 
-inline bool isEnabledAiApi = false;
-
 inline bool g_cpu_supports_llama = false;
 
 inline bool isPasswordError = false;

@@ -651,9 +651,6 @@ void Notes::on_btnQuestion_clicked() {
   if (fullPrompt.isEmpty())
     return;
 
-  if (!isEnabledAiApi)
-    return;
-
   isAIQA = true;
   ui->progQA->setRange(0, 0);
   ui->editQuestion->setEnabled(false);

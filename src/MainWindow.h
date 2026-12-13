@@ -297,8 +297,6 @@ public:
   void sendAiChatRequest(const AiSingleRecord &cfg,
                          const QString &userQuestion);
   void aiChatQuery(const QString &userQuestion);
-  void checkAiConnectivity(const AiSingleRecord &cfg,
-                           std::function<void()> onSuccess);
 
   void setVectorStatus(int status, int current, int total);
 
