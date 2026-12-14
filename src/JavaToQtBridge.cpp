@@ -1170,7 +1170,7 @@ void maintoolbarBridge(const QString &strType) {
   if (strType == "tab_reader") {
     isMainTop = false;
 
-    QTimer::singleShot(100, mw_one, [=]() { m_Reader->openReader(); });
+    safeDelayedInvoke(100, []() { m_Reader->openReader(); });
   }
 
   if (strType == "tab_todo") {

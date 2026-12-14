@@ -1345,20 +1345,6 @@ This method can parse out the real local file path from a file URI.
 
     /** 打开阅读列表窗口 */
     public void openReadListWindow(ArrayList<String> readItemList) {
-        // ✅ 已存在且未销毁 → 直接返回，不重复打开
-        ReadListActivity existing = mReadListRef.get();
-        if (
-            existing != null &&
-            !existing.isFinishing() &&
-            !existing.isDestroyed()
-        ) {
-            return;
-        }
-
-        if (readItemList == null || readItemList.isEmpty()) {
-            return;
-        }
-
         Intent intent = new Intent(this, ReadListActivity.class);
         intent.putStringArrayListExtra("book_list", readItemList);
         startActivity(intent);

@@ -40,8 +40,11 @@ void MainWindow::gotoEnd() {
                              "StepListActivity");
     }
 
-    m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
-                           "SportActivity");
+    if (m_Steps->isAiSport) {
+      m_Steps->isAiSport = false;
+      m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                             "SportActivity");
+    }
   } else {
     m_Notes->ui->progQA->setRange(0, 100);
   }
@@ -242,9 +245,8 @@ void MainWindow::sendAiChatRequest(const AiSingleRecord &cfg,
               } else {
                 showInfo(tr("AI Response Completed"), aiReplyText);
               }
-            } else
-
-            {
+            } else if (m_Steps->isAiSport) {
+              m_Steps->isAiSport = false;
               if (isAndroid) {
                 QStringList list;
                 list.append(aiReplyText);

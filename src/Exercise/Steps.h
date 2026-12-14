@@ -85,6 +85,7 @@ public:
 
   QString ai_stepstext = "";
   bool isAiSteps = false;
+  bool isAiSport = false;
 
   QString strMapKeyTestInfo;
 

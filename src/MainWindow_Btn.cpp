@@ -77,7 +77,7 @@ void MainWindow::btnEndDate_clicked() {
 }
 
 void MainWindow::on_btnAIExerciseSuggestions_clicked() {
-
+  m_Steps->isAiSport = true;
   // 获取当前程序生效的语言标识
   QLocale loc = QLocale::system();
   QString langCode = loc.name();
