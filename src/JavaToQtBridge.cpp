@@ -1491,6 +1491,10 @@ void aboutBridge(const QString &strType) {
         100, []() { mw_one->m_AboutThis->on_btnCheckUpdate_clicked(); });
   }
 
+  if (strType.startsWith("about_download_latest")) {
+    safeDelayedInvoke(100, []() { mw_one->m_AboutThis->show_download(); });
+  }
+
   if (strType.startsWith("about_view_log")) {
     safeDelayedInvoke(100,
                       []() { mw_one->m_AboutThis->on_btnViewLog_clicked(); });

@@ -28,7 +28,6 @@ public:
   std::unique_ptr<AutoUpdate> m_AutoUpdate = nullptr;
   QNetworkAccessManager *manager;
   int parse_UpdateJSON(QString str);
-  bool blAutoCheckUpdate = false;
 
   int sliderPos;
 

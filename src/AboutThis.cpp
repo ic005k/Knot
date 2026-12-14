@@ -100,12 +100,26 @@ void AboutThis::CheckUpdate() {
   quest.setUrl(QUrl("https://api.github.com/repos/ic005k/" + appName +
                     "/releases/latest"));
   quest.setHeader(QNetworkRequest::UserAgentHeader, "RT-Thread ART");
+  quest.setTransferTimeout(
+      45000); // 45 秒，超时会走 finished 且 error=TimeoutError
   manager->get(quest);
 }
 
 void AboutThis::replyFinished(QNetworkReply *reply) {
-  QString str = reply->readAll();
-  parse_UpdateJSON(str);
+  if (reply->error() != QNetworkReply::NoError) {
+    qWarning() << "[UP] network error:" << reply->errorString();
+    QString msg = tr("Network error!") + "\n" + reply->errorString();
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                             "AboutActivity");
+      m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity", msg);
+    } else {
+      showInfo(appName, msg);
+    }
+    reply->deleteLater();
+    return;
+  }
+  parse_UpdateJSON(QString::fromUtf8(reply->readAll()));
   reply->deleteLater();
 }
 
@@ -155,10 +169,16 @@ int AboutThis::parse_UpdateJSON(QString str) {
   QJsonDocument root_Doc = QJsonDocument::fromJson(str.toUtf8(), &err_rpt);
 
   if (err_rpt.error != QJsonParseError::NoError) {
-    if (!blAutoCheckUpdate) {
-      showInfo(appName, tr("Network error!"));
+
+    QString msg = tr("Network error!");
+    if (isAndroid) {
+      m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
+                             "AboutActivity");
+      m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity", msg);
+    } else {
+      showInfo(appName, msg);
     }
-    blAutoCheckUpdate = false;
+
     return -1;
   }
   if (root_Doc.isObject()) {
@@ -202,33 +222,29 @@ int AboutThis::parse_UpdateJSON(QString str) {
                            tr("Published at: ") + UpdateTime + "\n" +
                            tr("Release Notes: ") + "\n" + ReleaseNote;
 
-      bool ret = showConfirm("Knot", warningStr);
-
-      if (ret) {
-#ifdef Q_OS_ANDROID
-        show_download();
-#else
-        // const QUrl url("https://github.com/ic005k/" + appName +
-        //                "/releases/latest");
-
-        QDesktopServices::openUrl(QUrl(s_link));
-
-        // QApplication::exit(0);
-#endif
-      }
-    } else {
-      if (!blAutoCheckUpdate) {
-        QString msg = tr("You are currently using the latest version!");
-        if (isAndroid) {
-          m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity",
-                                 msg);
-        } else {
-          showInfo(tr("Upgrade Check"), msg);
+      if (isAndroid) {
+        m_Method->execJavaFunc("mInstance", "showDownloadConfirmDialog",
+                               "AboutActivity", warningStr);
+        // java bridge call show_download();
+      } else {
+        bool ret = showConfirm("Knot", warningStr);
+        if (ret) {
+          QDesktopServices::openUrl(QUrl(s_link));
         }
+      }
+
+    } else {
+
+      QString msg = tr("You are currently using the latest version!");
+      if (isAndroid) {
+        m_Method->execJavaFunc("mInstance", "showMessage", "AboutActivity",
+                               msg);
+      } else {
+        showInfo(tr("Upgrade Check"), msg);
       }
     }
   }
-  blAutoCheckUpdate = false;
+
   return 0;
 }
 

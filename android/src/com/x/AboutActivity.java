@@ -254,6 +254,7 @@ public class AboutActivity extends AppCompatActivity {
     private void showMessage(String msg) {
         runOnUiThread(() -> {
             dismissAiLoadingDialog();
+
             boolean dark = ImmersiveUtil.applyRealImmersive(this);
             int textColor = dark ? Color.WHITE : Color.BLACK;
             new android.app.AlertDialog.Builder(this)
@@ -324,6 +325,28 @@ public class AboutActivity extends AppCompatActivity {
     // 外部调用：判断窗口是否有效（未销毁）
     public boolean isWindowValid() {
         return mInstance == this && !isFinishing() && !isDestroyed();
+    }
+
+    /**
+     * 确认弹窗：取消 / 下载
+     * @param msg 提示文本
+     */
+    private void showDownloadConfirmDialog(String msg) {
+        runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
+            if (isFinishing()) return;
+            String downloadTxt = isZh() ? "下载" : "Download";
+            String cancelTxt = isZh() ? "取消" : "Cancel";
+
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(downloadTxt, (dialog, which) -> {
+                    MyActivity.PublicJavaCallCpp("about_download_latest");
+                })
+                .setNegativeButton(cancelTxt, (dialog, which) -> {})
+                .show();
+        });
     }
 
     @Override
