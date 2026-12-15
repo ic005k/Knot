@@ -790,9 +790,6 @@ void MainWindow::cleanOldBackups(const QString &dirPath, const QString &pattern,
 }
 
 void MainWindow::showProgress() {
-  if (isAndroid)
-    return;
-
   if (dlgProg)
     closeProgress(); // 先关旧的
   dlgProg = m_Method->getProgBar();

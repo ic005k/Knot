@@ -322,8 +322,10 @@ void notesBridge(const QString &strType) {
   // Notes/////////////////////////////////////////////////////////////
 
   if (strType == "note_import") {
-    QTimer::singleShot(100, mw_one,
-                       [=]() { m_NotesList->on_btnImport_clicked(); });
+    safeDelayedInvoke(100, []() {
+      m_Method->closeMainEntranceWindow();
+      m_NotesList->on_btnImport_clicked();
+    });
   }
 
   if (strType.startsWith("note_export|==|")) {
@@ -459,10 +461,8 @@ void notesBridge(const QString &strType) {
 
   if (strType == "back_note") {
     QTimer::singleShot(100, mw_one, [=]() {
-      if (mw_one->ui->frameMain->isHidden()) {
-        mw_one->backNoteList();
-        m_Method->refreshMainEntranceCards();
-      }
+      mw_one->backNoteList();
+      m_Method->openMainEntranceWindow();
     });
   }
 
