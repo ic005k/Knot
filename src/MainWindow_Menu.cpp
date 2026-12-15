@@ -51,11 +51,9 @@ void MainWindow::delTab() {
   QString twName = tw->objectName();
   int c_year = QDate::currentDate().year();
 
-  bool isFileExists = false;
   for (int i = 2022; i <= c_year; i++) {
     QString file = iniDir + QString::number(i) + "-" + twName + ".json";
     if (QFile::exists(file)) {
-      isFileExists = true;
       QFileInfo fi(file);
       QString fn = fi.fileName();
       QString newFile = iniDir + "recycle_" + tab_name + "_" + fn;
