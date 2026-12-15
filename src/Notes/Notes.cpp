@@ -470,9 +470,9 @@ void Notes::openNotes() {
 
   if (mw_one->ui->chkAutoSync->isChecked()) {
     if (isAndroid) {
-      QString msg = tr("Fetching the latest note data...");
+      msgTip = tr("Fetching the latest note data...");
       m_Method->execJavaFunc("mInstance", "showAiLoadingDialog", "MainEntrance",
-                             msg);
+                             msgTip);
     } else
       m_Method->showInfoWindow(tr("Processing..."));
 
@@ -878,14 +878,15 @@ void Notes::processSingleRemoteFile(const QString &file) {
   }
 
   // 进度更新（安全跨线程）
+  QString showText = "[" + QString::number(n_Files.fetchAndAddOrdered(1) + 1) +
+                     "/" + QString::number(remoteFiles.size()) + "] " + pFile;
   if (!isAndroid) {
-    QString showText = "[" +
-                       QString::number(n_Files.fetchAndAddOrdered(1) + 1) +
-                       "/" + QString::number(remoteFiles.size()) + "] " + pFile;
     QMetaObject::invokeMethod(m_Method, [=]() {
       m_Method->emit sigUpdateProgressAndText(showText, remoteFiles.size(),
                                               n_Files);
     });
+  } else {
+    m_Method->setInfoText(showText);
   }
 }
 

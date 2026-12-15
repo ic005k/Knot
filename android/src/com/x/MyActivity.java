@@ -2710,6 +2710,9 @@ This method can parse out the real local file path from a file URI.
      * @param customMsg 自定义提示文本；传 null 或空字符串则显示默认提示
      * @return 创建好的AlertDialog实例，页面自行保存引用
      */
+    // 固定的 View ID，避免依赖 View.generateViewId() 的 API 版本
+    private static final int AI_LOADING_MSG_ID = 0x7f0f0001;
+
     public static androidx.appcompat.app.AlertDialog showAiLoadingDialog(
         Activity act,
         String customMsg
@@ -2717,22 +2720,17 @@ This method can parse out the real local file path from a file URI.
         if (act == null || act.isFinishing()) {
             return null;
         }
-
-        // 关键：现场读当前 Activity 的暗黑状态，不用全局 isDark
         Configuration cfg = act.getResources().getConfiguration();
         boolean dark =
             (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES;
 
-        // ⭐ 核心改动：优先使用外部传入文本，否则回退默认提示
-        String msg;
-        if (customMsg != null && !customMsg.isEmpty()) {
-            msg = customMsg;
-        } else {
-            msg = MyActivity.zh_cn
-                ? "处理中，请稍后..."
-                : "Processing, please wait...";
-        }
+        String msg =
+            customMsg != null && !customMsg.isEmpty()
+                ? customMsg
+                : MyActivity.zh_cn
+                  ? "处理中，请稍后..."
+                  : "Processing, please wait...";
 
         int textColor = dark ? 0xFFFFFFFF : 0xFF000000;
         int bgColor = dark ? 0xFF1E1E1E : 0xFFFFFFFF;
@@ -2743,9 +2741,7 @@ This method can parse out the real local file path from a file URI.
         layout.setGravity(android.view.Gravity.CENTER_VERTICAL);
         layout.setBackgroundColor(bgColor);
 
-        android.widget.ProgressBar progressBar = new android.widget.ProgressBar(
-            act
-        );
+        ProgressBar progressBar = new ProgressBar(act);
         progressBar.setIndeterminate(true);
         LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -2755,6 +2751,7 @@ This method can parse out the real local file path from a file URI.
         progressBar.setLayoutParams(progressLp);
 
         TextView tvMsg = new TextView(act);
+        tvMsg.setId(AI_LOADING_MSG_ID); // ★ 关键：给 TextView 一个固定 ID，供后续更新
         tvMsg.setText(msg);
         tvMsg.setTextSize(14);
         tvMsg.setTextColor(textColor);
@@ -2769,6 +2766,43 @@ This method can parse out the real local file path from a file URI.
         androidx.appcompat.app.AlertDialog dialog = builder.create();
         dialog.show();
         return dialog;
+    }
+
+    /**
+     * 更新 AI 等待弹窗的提示文本（弹窗显示期间随时可调用）
+     *
+     * @param dialogRef 页面持有的弹窗引用（showAiLoadingDialog 的返回值）
+     * @param newMsg    新文本；传 null 或空串则回退为默认提示
+     */
+    public static void updateAiLoadingDialogText(
+        androidx.appcompat.app.AlertDialog dialogRef,
+        String newMsg
+    ) {
+        if (dialogRef == null || !dialogRef.isShowing()) {
+            return;
+        }
+
+        final String msg =
+            newMsg != null && !newMsg.isEmpty()
+                ? newMsg
+                : MyActivity.zh_cn
+                  ? "处理中，请稍后..."
+                  : "Processing, please wait...";
+
+        Runnable task = () -> {
+            View v = dialogRef.findViewById(AI_LOADING_MSG_ID);
+            if (v instanceof TextView) {
+                ((TextView) v).setText(msg);
+            }
+        };
+
+        // 保证 setText 在 UI 线程执行
+        Context ctx = dialogRef.getContext();
+        if (ctx instanceof Activity) {
+            ((Activity) ctx).runOnUiThread(task);
+        } else {
+            task.run();
+        }
     }
 
     /**

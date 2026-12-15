@@ -196,6 +196,8 @@ public:
 
   void openNotes();
 
+  QString msgTip;
+
   void updateMainnotesIniToSyncLists();
 
   bool isSaveNotesConfig = false;

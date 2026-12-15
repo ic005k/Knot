@@ -972,6 +972,8 @@ public class MainEntrance extends AppCompatActivity {
     /** 显示AI分析等待弹窗，带转圈ProgressBar */
     public void showAiLoadingDialog() {
         runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
             if (isFinishing()) return;
             if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
                 return;
@@ -983,6 +985,8 @@ public class MainEntrance extends AppCompatActivity {
 
     public void showAiLoadingDialog(String msg) {
         runOnUiThread(() -> {
+            dismissAiLoadingDialog();
+
             if (isFinishing()) return;
             if (mAiLoadingDialog != null && mAiLoadingDialog.isShowing()) {
                 return;
@@ -992,10 +996,23 @@ public class MainEntrance extends AppCompatActivity {
         });
     }
 
+    /** 更新AI等待弹窗文本（弹窗显示期间随时可调） */
+    public void updateAiLoadingDialog(String msg) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (mAiLoadingDialog == null || !mAiLoadingDialog.isShowing()) {
+                return;
+            }
+            // 转发给 MyActivity 公共方法，内部已处理 UI 线程 / 空文本兜底
+            MyActivity.updateAiLoadingDialogText(mAiLoadingDialog, msg);
+        });
+    }
+
     /** 关闭AI等待弹窗 */
     public void dismissAiLoadingDialog() {
         runOnUiThread(() -> {
             MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+            mAiLoadingDialog = null; // ★ 关闭后置空，避免残留引用
         });
     }
 

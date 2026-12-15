@@ -155,16 +155,6 @@ void updateAllWidgets() {
 ///////////////////////////////////////////////////////////////
 
 int main(int argc, char *argv[]) {
-  ///////////////////////////////////////////////////////////////////////
-  // 防止整个数组被优化
-  //(void)g_force_link_cpu_backend;
-
-  int value = init_main_ai();
-  qDebug() << "init_main_ai=" << value;
-  if (value == 1)
-    return 1;
-
-  ///////////////////////////////////////////////////////////////////////////
 
   QElapsedTimer totalTimer;
   totalTimer.start();
@@ -198,6 +188,20 @@ int main(int argc, char *argv[]) {
 
   QApplication::setStyle(QStyleFactory::create("Fusion"));
 
+  // ============================ 闪屏============================
+  // 先初始化当前主题状态（替代原有的isDark直接赋值）
+  g_currentIsDark =
+      (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+  isDark = g_currentIsDark;
+
+  SplashTimer *splash;
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "openSplashActivity", "MyActivity");
+  } else {
+    splash = new SplashTimer(isAndroid, isDark, 200, 90);
+    splash->show();
+  }
+
   loadLocal();
 
 #ifdef Q_OS_ANDROID
@@ -221,19 +225,14 @@ int main(int argc, char *argv[]) {
   // msgThread->start();
 #endif
 
-  // ============================ 闪屏============================
-  // 先初始化当前主题状态（替代原有的isDark直接赋值）
-  g_currentIsDark =
-      (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
-  isDark = g_currentIsDark;
+  ///////////////////////////////////////////////////////////////////////
 
-  SplashTimer *splash;
-  if (isAndroid) {
-    m_Method->execJavaFunc("mInstance", "openSplashActivity", "MyActivity");
-  } else {
-    splash = new SplashTimer(isAndroid, isDark, 200, 90);
-    splash->show();
-  }
+  int value = init_main_ai();
+  qDebug() << "init_main_ai=" << value;
+  if (value == 1)
+    return 1;
+
+  ///////////////////////////////////////////////////////////////////////////
 
   // 设置应用程序标识（为QML里面使用Settings做准备）
   app.setOrganizationName("KnotCompany");

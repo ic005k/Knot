@@ -2974,11 +2974,16 @@ void Method::safeCloseInfoWindow(Method *m) {
 }
 
 void Method::setInfoText(const QString &newText) {
-  if (!infoWindow || !lblInfo) {
-    return;
-  }
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "updateAiLoadingDialog", "MainEntrance",
+                           m_Notes->msgTip + "\n\n" + newText);
+  } else {
+    if (!infoWindow || !lblInfo) {
+      return;
+    }
 
-  lblInfo->setText(newText);
+    lblInfo->setText(newText);
+  }
 }
 
 int Method::getFlagToday(QTreeWidget *tw) {
@@ -3004,20 +3009,6 @@ int Method::getFlagToday(QTreeWidget *tw) {
 
   return isFlagToday;
 }
-
-/*QString Method::getFileUTCString(const QString& file) {
-  QFileInfo fileInfo(file);
-  if (!fileInfo.exists()) return "00000000000000";
-
-  QDateTime localTime = fileInfo.lastModified();
-
-  if (!localTime.isValid()) {
-    return "00000000000000";
-  }
-
-  QDateTime utcTime = localTime.toUTC();
-  return utcTime.toString("yyyyMMddHHmmss");  // 无特殊字符，适合嵌入文件名
-}*/
 
 QString Method::getFileUTCString(const QString &file) {
   QFileInfo fileInfo(file);
