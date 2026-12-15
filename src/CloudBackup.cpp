@@ -148,10 +148,6 @@ void CloudBackup::startBakData() {
     mw_one->showProgress();
 
   mw_one->ui->progressBar->setValue(0);
-  // mw_one->ui->progBar->show();
-  mw_one->ui->progBar->setMaximum(100);
-  mw_one->ui->progBar->setMinimum(0);
-  mw_one->ui->progBar->setValue(0);
 
   mw_one->myBakDataThread->start();
 }
@@ -182,8 +178,6 @@ void CloudBackup::uploadFileToWebDAV(QString webdavUrl, QString localFilePath,
     return;
   }
 
-  // mw_one->ui->progBar->show();
-  mw_one->ui->progBar->setValue(0);
   mw_one->ui->progressBar->setValue(0);
 
   QNetworkReply *reply = manager->put(request, file);
@@ -212,13 +206,9 @@ void CloudBackup::uploadFileToWebDAV(QString webdavUrl, QString localFilePath,
         showInfo("WebDAV", msg);
       }
 
-      mw_one->ui->progBar->hide();
-
     } else {
       qDebug() << "上传失败：" << reply->errorString();
       qDebug() << "服务器响应：" << reply->readAll();
-
-      mw_one->ui->progBar->hide();
 
       if (statusCode == 401) {
         QString msg = tr("Authentication failed.");
@@ -252,7 +242,7 @@ void CloudBackup::updateUploadProgress(qint64 bytesSent, qint64 bytesTotal) {
       m_Method->execJavaFunc("mInstance", "setProgressValue",
                              "CloudBackupActivity", percent);
     } else {
-      mw_one->ui->progBar->setValue(percent);
+
       mw_one->ui->progressBar->setValue(percent);
     }
   }
@@ -545,11 +535,6 @@ void CloudBackup::startNextUpload() {
               if (total > 0) {
                 int percent = static_cast<int>(sent * 100.0 / total);
                 qDebug() << "Upload Progress:" << filePath << percent << "%";
-                // 同步更新界面进度条
-                mw_one->ui->progBar->show();
-                mw_one->ui->progBar->setMinimum(0);
-                mw_one->ui->progBar->setMaximum(100);
-                mw_one->ui->progBar->setValue(percent);
               }
             });
 
@@ -560,8 +545,6 @@ void CloudBackup::startNextUpload() {
       nam->deleteLater(); // 用完释放
       file->close();
       file->deleteLater();
-
-      mw_one->ui->progBar->setValue(0);
     });
 
     activeReplies.insert(reply);
@@ -594,7 +577,7 @@ void CloudBackup::handleUploadFinished(QNetworkReply *reply,
   if (activeReplies.isEmpty() && uploadQueue.isEmpty()) {
     if (mw_one) {
       mw_one->safeCloseProgress();
-      mw_one->ui->progBar->hide();
+
       mw_one->saveNeedSyncNotes();
       emit uploadAllFinished();
     }

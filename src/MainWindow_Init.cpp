@@ -59,11 +59,6 @@ void MainWindow::init_TotalData() {
   mw_one->ui->actionAdd_Tab->setEnabled(false);
   mw_one->ui->actionView_App_Data->setEnabled(false);
 
-  if (!initMain) {
-    mw_one->ui->progBar->setHidden(false);
-    mw_one->ui->progBar->setMaximum(0);
-  }
-
   m_ReadTWThread->start();
 }
 
@@ -324,20 +319,6 @@ void MainWindow::init_UIWidget() {
 
   mw_one->ui->lblStats->adjustSize();
   mw_one->ui->lblStats->setWordWrap(true);
-
-  mw_one->ui->progBar->setMaximumHeight(4);
-  mw_one->ui->progBar->hide();
-  mw_one->ui->progBar->setStyleSheet("QProgressBar{border:0px solid #FFFFFF;"
-                                     "height:30;"
-                                     "background:rgba(25,255,25,0);"
-                                     "text-align:right;"
-                                     "color:rgb(255,255,255);"
-                                     "border-radius:0px;}"
-
-                                     "QProgressBar:chunk{"
-                                     "border-radius:0px;"
-                                     "background-color:rgba(18,150,219,255);"
-                                     "}");
 
   int nIConFontSize;
 #ifdef Q_OS_ANDROID

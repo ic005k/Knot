@@ -26,8 +26,6 @@ void MainWindow::readTWDone() {
   mw_one->ui->actionAdd_Tab->setEnabled(true);
   mw_one->ui->actionView_App_Data->setEnabled(true);
   isReadTWEnd = true;
-
-  mw_one->ui->progBar->setMaximum(100);
 }
 
 ReadChartThread::ReadChartThread(QObject *parent) : QThread{parent} {
@@ -106,8 +104,6 @@ void MainWindow::saveDone() {
   }
 
   isSaveEnd = true;
-
-  mw_one->ui->progBar->setMaximum(100);
 
   if (SaveType == "tab" || SaveType == "alltab")
     startRead(strDate);

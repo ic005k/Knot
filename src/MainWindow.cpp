@@ -226,9 +226,6 @@ void MainWindow::startSave(QString str_type) {
     isBreak = false;
     SaveType = str_type;
 
-    mw_one->ui->progBar->setHidden(false);
-    mw_one->ui->progBar->setMaximum(0);
-
     mySaveThread->start();
   }
 }
