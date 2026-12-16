@@ -265,7 +265,8 @@ public:
 
   void on_btnExport_clicked(int idx);
 
-protected:
+  int importMarkdownFiles(const QStringList &MDFileList);
+  protected:
   bool eventFilter(QObject *watch, QEvent *evn) override;
 
   void closeEvent(QCloseEvent *event) override;

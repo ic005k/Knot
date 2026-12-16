@@ -286,8 +286,6 @@ bool MainWindow::del_Data(QTreeWidget *tw) {
   }
 
   if (!isTodayData) {
-    QString str =
-        mw_one->ui->tabWidget->tabText(mw_one->ui->tabWidget->currentIndex());
 
     QString strTip;
     if (isMoveEntry)
@@ -301,16 +299,11 @@ bool MainWindow::del_Data(QTreeWidget *tw) {
   } else {
     int childCount = topItem->childCount();
     if (childCount > 0) {
-      QString str =
-          mw_one->ui->tabWidget->tabText(mw_one->ui->tabWidget->currentIndex());
+
       strTime = topItem->child(childCount - 1)->text(0);
       strAmount = topItem->child(childCount - 1)->text(1);
       strCategory = topItem->child(childCount - 1)->text(2);
       strDetails = topItem->child(childCount - 1)->text(3);
-      QString str1 = tr("Time") + " : " + strTime + "\n" + tr("Amount") +
-                     " : " + strAmount + "\n" + tr("Category") + " : " +
-                     strCategory + "\n" + tr("Details") + " : " + strDetails +
-                     "\n";
 
       QString strTip;
       if (isMoveEntry)

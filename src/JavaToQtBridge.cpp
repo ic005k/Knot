@@ -322,7 +322,7 @@ void notesBridge(const QString &strType) {
   // Notes/////////////////////////////////////////////////////////////
 
   if (strType == "note_import") {
-    safeDelayedInvoke(100, []() {
+    safeDelayedInvoke(100, [strType]() {
       m_Method->closeMainEntranceWindow();
       m_NotesList->on_btnImport_clicked();
     });
@@ -332,6 +332,7 @@ void notesBridge(const QString &strType) {
     QTimer::singleShot(100, mw_one, [=]() {
       QStringList list = strType.split("|==|");
       if (list.count() == 2) {
+        m_Method->closeMainEntranceWindow();
         int idx = list.at(1).toInt();
         m_NotesList->on_btnExport_clicked(idx);
       }
@@ -342,6 +343,7 @@ void notesBridge(const QString &strType) {
     QTimer::singleShot(100, mw_one, [=]() {
       QStringList list = strType.split("|==|");
       if (list.count() == 2) {
+        m_Method->closeMainEntranceWindow();
         int idx = list.at(1).toInt();
         m_Notes->on_btnPDF_clicked();
       }

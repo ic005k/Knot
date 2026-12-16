@@ -179,6 +179,23 @@ int NotesList::on_btnImport_clicked() {
     }
   }
 
+  importMarkdownFiles(MDFileList);
+
+  return 0;
+}
+
+int NotesList::importMarkdownFiles(const QStringList &MDFileList) {
+  if (MDFileList.isEmpty()) {
+    if (isAndroid)
+      m_Notes->dismissLoadingDialog();
+    else
+      mw_one->safeCloseProgress();
+    return 0;
+  }
+
+  // if (isAndroid)
+  //   m_Notes->showLoadingDialog();
+  // else
   mw_one->showProgress();
 
   isImportFilesEnd = false;
