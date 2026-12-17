@@ -821,6 +821,17 @@ void readerBridge(const QString &strType) {
     QTimer::singleShot(100, mw_one, [=]() { m_Reader->openBookByLocal(); });
   }
 
+  if (strType.contains("open_book_uri|==|")) {
+    QTimer::singleShot(100, mw_one, [=]() {
+      QStringList list = strType.split("|==|");
+
+      if (list.count() == 2) {
+        QString bookUri = list.at(1);
+        m_Reader->startOpenFile(bookUri);
+      }
+    });
+  }
+
   if (strType.contains("remove_read_list|==|")) {
     QTimer::singleShot(100, mw_one, [=]() {
       QStringList list = strType.split("|==|");
@@ -1295,7 +1306,7 @@ void systemBridge(const QString &strType) {
           m_Method->exitSystemFullscreen();
 
           if (isAndroid) {
-            // m_Reader->openReadListWindow(m_Reader->bookList);
+            m_Reader->openReadListWindow(m_Reader->bookList);
             m_Method->execJavaFunc("mInstance", "refreshBookList",
                                    "ReadListActivity", m_Reader->bookList);
           } else {

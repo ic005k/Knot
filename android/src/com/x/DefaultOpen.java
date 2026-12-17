@@ -1,406 +1,222 @@
 package com.x;
 
 import android.app.Activity;
-import android.app.ActivityManager;
-import android.app.AlertDialog;
-import android.app.Application;
-import android.app.PendingIntent;
-import android.app.Service;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
-import android.content.BroadcastReceiver;
-import android.content.ComponentName;
-import android.content.ContentResolver;
-import android.content.ContentUris;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.database.Cursor;
-import android.graphics.Color;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
 import android.os.Bundle;
 import android.os.Environment;
-import android.os.FileObserver;
-import android.os.Handler;
 import android.provider.DocumentsContract;
-import android.provider.MediaStore;
-import android.provider.MediaStore.Images;
-import android.provider.MediaStore.Images.Media;
 import android.provider.OpenableColumns;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.method.ScrollingMovementMethod;
-import android.text.style.BackgroundColorSpan;
-import android.text.style.ForegroundColorSpan;
 import android.util.Log;
-import android.util.Log;
-import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
-import android.webkit.MimeTypeMap;
-import android.widget.Button;
-import android.widget.TextView;
-import android.widget.TextView;
-import android.widget.TextView;
-import android.widget.Toast;
-import com.x.FileUtils;
-import com.x.GetRealPath;
-import com.x.MyActivity;
-import com.x.NoteEditor;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.net.URI;
-import java.nio.file.Files;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Properties;
-import java.util.logging.Logger;
-import org.ini4j.Wini;
 
 public class DefaultOpen extends Activity {
 
-    private String shortcut_ini = "/storage/emulated/0/.Knot/shortcut.ini";
-
-    private static Context context;
-
-    private static boolean zh_cn;
-    private Uri uri;
+    private static final String TAG = "DefaultOpen";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        context = DefaultOpen.this;
-        goDefaultOpen();
-    }
+        Intent intent = getIntent();
+        Uri uri = intent.getData();
+        if (uri == null) {
+            finish();
+            return;
+        }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-    }
+        // 优先尝试解析真实文件路径
+        String realPath = resolveRealFilePath(this, uri);
+        if (realPath != null && !realPath.isEmpty()) {
+            realPath = realPath.replace("file://", "");
+        }
 
-    @Override
-    protected void onDestroy() {
-        System.out.println("onDestroy...");
+        File realFile =
+            realPath != null && !realPath.isEmpty() ? new File(realPath) : null;
+        boolean hasRealFile = realFile != null && realFile.exists();
 
-        super.onDestroy();
-    }
+        boolean isReady = MyService.isReady;
 
-    public void openAppFromPackageName(String pname) {
-        PackageManager packageManager = getPackageManager();
-        Intent it = packageManager.getLaunchIntentForPackage(pname);
-        startActivity(it);
-    }
-
-    public boolean isAppRun(String pName) {
-        Context context = MyActivity.getMyAppContext();
-
-        boolean isRun = false;
-        int uid = getPackageUid(context, pName);
-        if (uid > 0) {
-            boolean rstA = isAppRunning(context, pName);
-            boolean rstB = isProcessRunning(context, uid);
-            // if (rstA || rstB) {
-            if (rstB) {
-                // 指定包名的程序正在运行中
-                isRun = true;
+        if (hasRealFile) {
+            // ✅ 真实路径：直接传路径给 C++
+            Log.i(TAG, "使用真实路径: " + realPath);
+            if (isReady) {
+                if (MyActivity.mInstance != null) {
+                    String cmd = "open_book_uri|==|" + realPath;
+                    MyActivity.mInstance.PublicJavaCallCpp(cmd);
+                }
             } else {
-                // 指定包名的程序未在运行中
-                isRun = false;
+                // 冷启动：把真实路径作为 URI 传给主 Activity
+                Intent mainIntent = new Intent(this, MyActivity.class);
+                mainIntent.setData(Uri.fromFile(realFile));
+                startActivity(mainIntent);
             }
         } else {
-            // 应用未安装
-        }
-        return isRun;
-    }
+            // ⚠️ 无真实路径：回退临时文件
+            Log.w(TAG, "无法解析真实路径，回退临时文件方案");
+            String tempPath = copyUriToTempFile(uri);
 
-    public static boolean isAppRunning(Context context, String packageName) {
-        ActivityManager am = (ActivityManager) context.getSystemService(
-            Context.ACTIVITY_SERVICE
-        );
-        List<ActivityManager.RunningTaskInfo> list = am.getRunningTasks(100);
-        if (list.size() <= 0) {
-            return false;
-        }
-        for (ActivityManager.RunningTaskInfo info : list) {
-            if (info.baseActivity.getPackageName().equals(packageName)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // 获取已安装应用的 uid，-1 表示未安装此应用或程序异常
-    public static int getPackageUid(Context context, String packageName) {
-        try {
-            ApplicationInfo applicationInfo = context
-                .getPackageManager()
-                .getApplicationInfo(packageName, 0);
-            if (applicationInfo != null) {
-                Log.e("share", String.valueOf(applicationInfo.uid));
-                return applicationInfo.uid;
-            }
-        } catch (Exception e) {
-            return -1;
-        }
-        return -1;
-    }
-
-    public static boolean isProcessRunning(Context context, int uid) {
-        ActivityManager am = (ActivityManager) context.getSystemService(
-            Context.ACTIVITY_SERVICE
-        );
-        List<ActivityManager.RunningServiceInfo> runningServiceInfos =
-            am.getRunningServices(200);
-        if (runningServiceInfos.size() > 0) {
-            for (ActivityManager.RunningServiceInfo appProcess : runningServiceInfos) {
-                if (uid == appProcess.uid) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public static boolean isZh(Context context) {
-        Locale locale = context.getResources().getConfiguration().locale;
-        String language = locale.getLanguage();
-        if (language.endsWith("zh")) zh_cn = true;
-        else zh_cn = false;
-
-        return zh_cn;
-    }
-
-    private void goDefaultOpen() {
-        Intent intent = getIntent();
-        uri = intent.getData();
-
-        if (uri != null) {
-            String filePath = "";
-            String strUri = Uri.decode(uri.toString());
-
-            // 适配 MIUI 文件管理器
-            if (
-                "content".equals(uri.getScheme()) &&
-                "com.mi.android.globalFileexplorer.myprovider".equals(
-                    uri.getAuthority()
-                )
-            ) {
-                filePath = handleMiuiFileManagerUri(uri);
-            }
-            // 适配 LineageOS / 原生安卓文件管理器
-            else if ("content".equals(uri.getScheme())) {
-                filePath = getFilePathForAndroid11Plus(context, uri);
-            }
-            // 适配 file:// 类型
-            else if (strUri.contains("file://")) {
-                filePath = strUri;
-            }
-            // 兜底
-            else {
-                filePath = GetRealPath.getFilePathFromContentUri(context, uri);
-            }
-
-            // ========== 防崩溃核心（必加） ==========
-            if (filePath == null) {
-                filePath = "";
-            }
-            filePath = filePath.replace("file://", "");
-
-            System.err.println("最终解析路径: " + filePath);
-
-            // 如果最终路径为空，直接关闭页面，避免崩溃
-            if (filePath.isEmpty()) {
-                DefaultOpen.this.finish();
+            if (tempPath == null) {
+                Log.e(TAG, "临时文件创建也失败，退出");
+                finish();
                 return;
             }
 
-            File file_path = new File(filePath);
-            if (file_path.exists()) {
-                Toast.makeText(
-                    context,
-                    "已打开：" + filePath,
-                    Toast.LENGTH_LONG
-                ).show();
-
-                String filename = "/storage/emulated/0/.Knot/choice_book.ini";
-                try {
-                    File file = new File(filename);
-                    if (!file.exists()) file.createNewFile();
-                    Wini ini = new Wini(file);
-                    ini.put("book", "file", filePath);
-                    ini.put("book", "type", "defaultopen");
-                    ini.store();
-                } catch (IOException e) {
-                    e.printStackTrace();
+            if (isReady) {
+                if (MyActivity.mInstance != null) {
+                    String cmd = "open_book_uri|==|" + tempPath;
+                    MyActivity.mInstance.PublicJavaCallCpp(cmd);
                 }
             } else {
-                DefaultOpen.this.finish();
+                // 冷启动且只有临时文件：传原始 URI 延续权限
+                Intent mainIntent = new Intent(this, MyActivity.class);
+                mainIntent.setData(uri);
+                mainIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(mainIntent);
             }
-        } else {
-            DefaultOpen.this.finish();
         }
 
-        boolean isRun = MyService.isReady;
-
-        if (!isRun) {
-            try {
-                File file = new File(shortcut_ini);
-                if (!file.exists()) file.createNewFile();
-                Wini ini = new Wini(file);
-                ini.put("desk", "keyType", "defaultopen");
-                ini.put("desk", "execDone", "false");
-                ini.store();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            if (isZh(this)) Toast.makeText(
-                this,
-                getString(R.string.strTip_zh),
-                Toast.LENGTH_LONG
-            ).show();
-            else Toast.makeText(
-                this,
-                getString(R.string.strTip),
-                Toast.LENGTH_LONG
-            ).show();
-
-            openAppFromPackageName("com.x");
-        } else {
-            try {
-                File file = new File(shortcut_ini);
-                if (!file.exists()) file.createNewFile();
-                Wini ini = new Wini(file);
-                ini.put("desk", "keyType", "defaultopen");
-                ini.put("desk", "execDone", "true");
-                ini.store();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            MyActivity.mInstance.PublicJavaCallCpp("open_local_book_file");
-        }
-
-        DefaultOpen.this.finish();
+        finish();
     }
 
-    // 非媒体文件中查找
-    private static String getFilePathForNonMediaUri(Context context, Uri uri) {
-        String filePath = "";
-        Cursor cursor = context
-            .getContentResolver()
-            .query(uri, null, null, null, null);
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                int columnIndex = cursor.getColumnIndexOrThrow("_data");
-                filePath = cursor.getString(columnIndex);
-            }
-            cursor.close();
+    // ==================== 真实路径解析 ====================
+
+    private String resolveRealFilePath(Context context, Uri uri) {
+        String strUri = Uri.decode(uri.toString());
+
+        // 适配 MIUI 文件管理器
+        if (
+            "content".equals(uri.getScheme()) &&
+            "com.mi.android.globalFileexplorer.myprovider".equals(
+                uri.getAuthority()
+            )
+        ) {
+            return handleMiuiFileManagerUri(uri);
         }
-        return filePath;
+        // DocumentsContract / Android 11+
+        else if ("content".equals(uri.getScheme())) {
+            String path = getFilePathForAndroid11Plus(context, uri);
+            if (path != null) return path;
+            return getFilePathFromDataColumn(context, uri);
+        }
+        // file:// 类型
+        else if (strUri.contains("file://")) {
+            return strUri;
+        }
+        // 兜底
+        else {
+            return GetRealPath.getFilePathFromContentUri(context, uri);
+        }
     }
 
-    /**
-     * Android 10 以上适配 另一种写法
-     *
-     * @param context
-     * @param uri
-     * @return
-     */
-    private static String getFileFromContentUri(Context context, Uri uri) {
-        if (uri == null) {
-            return null;
-        }
-        String filePath;
-        String[] filePathColumn = {
-            MediaStore.MediaColumns.DATA,
-            MediaStore.MediaColumns.DISPLAY_NAME,
-        };
-        ContentResolver contentResolver = context.getContentResolver();
-        Cursor cursor = contentResolver.query(
-            uri,
-            filePathColumn,
-            null,
-            null,
-            null
-        );
-        if (cursor != null) {
-            cursor.moveToFirst();
-            try {
-                filePath = cursor.getString(
-                    cursor.getColumnIndex(filePathColumn[0])
-                );
-                return filePath;
-            } catch (Exception e) {
-            } finally {
-                cursor.close();
-            }
-        }
-        return "";
-    }
-
-    // 新增方法：专门处理MIUI文件管理器的URI
     private String handleMiuiFileManagerUri(Uri uri) {
-        List<String> segments = uri.getPathSegments();
+        java.util.List<String> segments = uri.getPathSegments();
         if (segments.size() > 1 && "external".equals(segments.get(0))) {
-            // 构建真实路径: /storage/emulated/0/ + 剩余路径部分
             return (
                 Environment.getExternalStorageDirectory() +
                 "/" +
                 TextUtils.join("/", segments.subList(1, segments.size()))
             );
         }
-        return uri.getPath(); // 回退到普通处理
+        return uri.getPath();
     }
 
-    // 适配 LineageOS / 原生安卓 10+ 路径解析
     private String getFilePathForAndroid11Plus(Context context, Uri uri) {
-        if (DocumentsContract.isDocumentUri(context, uri)) {
-            if (
-                "com.android.externalstorage.documents".equals(
-                    uri.getAuthority()
-                )
-            ) {
-                final String docId = DocumentsContract.getDocumentId(uri);
-                final String[] split = docId.split(":");
-                final String type = split[0];
-
-                if ("primary".equalsIgnoreCase(type)) {
-                    return (
-                        Environment.getExternalStorageDirectory() +
-                        "/" +
-                        split[1]
-                    );
+        try {
+            if (DocumentsContract.isDocumentUri(context, uri)) {
+                if (
+                    "com.android.externalstorage.documents".equals(
+                        uri.getAuthority()
+                    )
+                ) {
+                    String docId = DocumentsContract.getDocumentId(uri);
+                    String[] split = docId.split(":");
+                    if ("primary".equalsIgnoreCase(split[0])) {
+                        return (
+                            Environment.getExternalStorageDirectory() +
+                            "/" +
+                            split[1]
+                        );
+                    }
                 }
             }
+        } catch (Exception e) {
+            Log.e(TAG, "getFilePathForAndroid11Plus", e);
         }
         return null;
+    }
+
+    private String getFilePathFromDataColumn(Context context, Uri uri) {
+        Cursor cursor = null;
+        try {
+            cursor = context
+                .getContentResolver()
+                .query(uri, null, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndexOrThrow("_data");
+                return cursor.getString(idx);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "getFilePathFromDataColumn", e);
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return null;
+    }
+
+    // ==================== 临时文件回退 ====================
+
+    private String copyUriToTempFile(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) return null;
+
+            String displayName = getUriDisplayName(this, uri);
+            File tempFile = new File(
+                getCacheDir(),
+                "temp_book_" + System.currentTimeMillis() + "_" + displayName
+            );
+
+            try (FileOutputStream out = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[8192];
+                int len;
+                while ((len = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, len);
+                }
+            }
+            return tempFile.getAbsolutePath();
+        } catch (Exception e) {
+            Log.e(TAG, "copyUriToTempFile failed", e);
+            return null;
+        }
+    }
+
+    // ==================== 供 C++ 回调的静态方法 ====================
+
+    public static String getUriDisplayName(Context ctx, Uri uri) {
+        String name = null;
+        try (
+            Cursor c = ctx
+                .getContentResolver()
+                .query(uri, null, null, null, null)
+        ) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) name = c.getString(idx);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "getUriDisplayName", e);
+        }
+        return name != null ? name : uri.getLastPathSegment();
+    }
+
+    public static InputStream openUriStream(
+        Context ctx,
+        Uri uri
+    ) throws Exception {
+        return ctx.getContentResolver().openInputStream(uri);
     }
 }

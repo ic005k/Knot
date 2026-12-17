@@ -520,18 +520,24 @@
             android:exported="true"
             android:label="Reader"
             android:theme="@style/TransparentSplashTheme"
+            android:noHistory="true"
         >
-
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+
                 <data android:scheme="file" />
                 <data android:scheme="content" />
-                <data android:mimeType="text/plain" />
-                <data android:mimeType="application/epub+zip" />
-                <data android:mimeType="application/pdf" />
 
+                <!-- 电子书 MIME -->
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/x-mobi8-ebook" />
+                <data android:mimeType="application/azw3" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

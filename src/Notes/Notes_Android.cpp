@@ -78,9 +78,9 @@ void Notes::setOpenSearchResultForAndroid(bool isValue, QString strSearchText) {
 void Notes::openLocalHtmlFileInAndroid() {
 #ifdef Q_OS_ANDROID
   // 调用主Activity的静态方法启动WebView
-  QJniObject::callStaticMethod<void>(ANDROID_MAIN_ACTIVITY,  // 替换为实际包名
-                                     "launchWebView",  // 主Activity中的方法名
-                                     "()V"             // 方法签名
+  QJniObject::callStaticMethod<void>(ANDROID_MAIN_ACTIVITY, // 替换为实际包名
+                                     "launchWebView", // 主Activity中的方法名
+                                     "()V"            // 方法签名
   );
 
   // 检查异常
@@ -129,7 +129,8 @@ void Notes::javaNoteToQMLNote() {
     TitleGenerator generator;
     new_title = generator.genNewTitle(newText);
     int pos = getSelectedNote();
-    if (pos == -1) pos = 0;
+    if (pos == -1)
+      pos = 0;
     m_NotesList->renameNote(new_title, pos);
   }
 
@@ -141,7 +142,7 @@ void Notes::javaNoteToQMLNote() {
 void Notes::refreshNote() {
   QFuture<void> future = QtConcurrent::run([=]() { MD2Html(currentMDFile); });
 
-  QFutureWatcher<void>* watcher = new QFutureWatcher<void>(this);
+  QFutureWatcher<void> *watcher = new QFutureWatcher<void>(this);
   connect(watcher, &QFutureWatcher<void>::finished, this, [=]() {
     refreshLocalHtmlFileInAndroid();
 
@@ -168,20 +169,7 @@ void Notes::openNoteWindow() {
 #ifdef Q_OS_ANDROID
 
   QStringList list1 = m_NotesList->listNoteEntry;
-
-  QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list1) {
-    QJniObject jItem = QJniObject::fromString(item);
-    jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
-  }
-
-  QJniObject instance = QJniObject::getStaticObjectField(
-      "com/x/MyActivity", "mInstance", "Lcom/x/MyActivity;");
-
-  if (instance.isValid()) {
-    instance.callMethod<void>("openNoteWindow", "(Ljava/util/ArrayList;)V",
-                              jArrayList.object());
-  }
+  m_Method->execJavaFunc("mInstance", "openNoteWindow", "MyActivity", list1);
 
 #endif
 }
@@ -192,7 +180,7 @@ void Notes::setNoteEntryList() {
   QStringList list1 = m_NotesList->listNoteEntry;
 
   QJniObject jArrayList("java/util/ArrayList", "()V");
-  for (const QString& item : list1) {
+  for (const QString &item : list1) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
   }

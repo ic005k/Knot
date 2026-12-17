@@ -1311,6 +1311,27 @@ This method can parse out the real local file path from a file URI.
         startActivity(intent);
     }
 
+    /** 打开阅读列表窗口 */
+    public void openReadListWindow(ArrayList<String> readItemList) {
+        Intent intent = new Intent(this, ReadListActivity.class);
+        intent.putStringArrayListExtra("book_list", readItemList);
+        startActivity(intent);
+    }
+
+    /** 打开Todo列表窗口 */
+    public void openTodoListWindow(ArrayList<String> todoItemList) {
+        Intent intent = new Intent(this, TodoActivity.class);
+        // 把ArrayList直接放入intent
+        intent.putStringArrayListExtra("todo_list", todoItemList);
+        startActivity(intent);
+    }
+
+    public void openNoteWindow(ArrayList<String> notebookList) {
+        Intent intent = new Intent(this, NoteActivity.class);
+        intent.putStringArrayListExtra("notebook_list", notebookList);
+        startActivity(intent);
+    }
+
     public void openSportActivity(String strInfo) {
         Intent intent = new Intent(this, SportActivity.class);
         intent.putExtra(SportActivity.EXTRA_INIT_INFO, strInfo);
@@ -1341,21 +1362,6 @@ This method can parse out the real local file path from a file URI.
         i.putExtra("MD_FILE_PATH", strMDFile);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getMyAppContext().startActivity(i);
-    }
-
-    /** 打开阅读列表窗口 */
-    public void openReadListWindow(ArrayList<String> readItemList) {
-        Intent intent = new Intent(this, ReadListActivity.class);
-        intent.putStringArrayListExtra("book_list", readItemList);
-        startActivity(intent);
-    }
-
-    /** 打开Todo列表窗口 */
-    public void openTodoListWindow(ArrayList<String> todoItemList) {
-        Intent intent = new Intent(this, TodoActivity.class);
-        // 把ArrayList直接放入intent
-        intent.putStringArrayListExtra("todo_list", todoItemList);
-        startActivity(intent);
     }
 
     /**
@@ -1395,12 +1401,6 @@ This method can parse out the real local file path from a file URI.
     public void openDataReportActivity(ArrayList<String> mList) {
         Intent intent = new Intent(this, DataReportActivity.class);
         intent.putStringArrayListExtra("report_extra", mList);
-        startActivity(intent);
-    }
-
-    public void openNoteWindow(ArrayList<String> notebookList) {
-        Intent intent = new Intent(this, NoteActivity.class);
-        intent.putStringArrayListExtra("notebook_list", notebookList);
         startActivity(intent);
     }
 
@@ -1567,11 +1567,14 @@ This method can parse out the real local file path from a file URI.
     public void openMuPDF(String path) {
         File file = new File(path);
         if (!file.exists()) {
-            Toast.makeText(
-                getMyAppContext(),
-                "文件不存在",
-                Toast.LENGTH_SHORT
-            ).show();
+            runOnUiThread(() -> {
+                Toast.makeText(
+                    getMyAppContext(),
+                    "文件不存在",
+                    Toast.LENGTH_SHORT
+                ).show();
+            });
+
             return;
         }
 
@@ -2323,8 +2326,15 @@ This method can parse out the real local file path from a file URI.
         super.onNewIntent(intent);
         setIntent(intent); // 更新 Activity 的 Intent
         handleAlarmIntent(intent);
-
+        handleViewIntent(intent);
         handleLocationPermissionRequest(intent);
+    }
+
+    private void handleViewIntent(Intent intent) {
+        Uri uri = intent.getData();
+        if (uri == null) return;
+        // 同样发命令给 C++，和热打开走同一个分支
+        PublicJavaCallCpp("open_book_uri|==|" + uri.toString());
     }
 
     private void handleAlarmIntent(Intent intent) {

@@ -21,21 +21,22 @@
 #include <cerrno>
 #include <cstring>
 
-#include "Comm/Method.h"
 #include "Reader.h"
+#include "defines.h"
+#include "src/Comm/Method.h"
 
 #ifdef Q_OS_ANDROID
 #include <QJniEnvironment>
 #endif
 
-static QString decodeGbkViaJni(const QByteArray& gbk) {
+static QString decodeGbkViaJni(const QByteArray &gbk) {
 #ifdef Q_OS_ANDROID
 
   // 将 QByteArray 转为 Java byte[]
   QJniEnvironment env;
   jbyteArray jBytes = env->NewByteArray(gbk.size());
   env->SetByteArrayRegion(jBytes, 0, gbk.size(),
-                          reinterpret_cast<const jbyte*>(gbk.constData()));
+                          reinterpret_cast<const jbyte *>(gbk.constData()));
 
   QJniObject result = QJniObject::callStaticObjectMethod(
       "com/x/reader/DocumentActivity", "decodeGbk", "([B)Ljava/lang/String;",
@@ -55,28 +56,15 @@ static QString decodeGbkViaJni(const QByteArray& gbk) {
 
 void Reader::openReadListWindow(QStringList list) {
 #ifdef Q_OS_ANDROID
-  // QJniObject activity = QNativeInterface::QAndroidApplication::context();
-  auto* androidApp =
-      qGuiApp->nativeInterface<QNativeInterface::QAndroidApplication>();
-  QJniObject activity = androidApp->context();
-  // 构造 Java ArrayList<String>
-  QJniObject jArrayList("java/util/ArrayList", "()V");
-
-  for (const QString& item : list) {
-    QJniObject jItem = QJniObject::fromString(item);
-    jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
-  }
-
-  // 调用Java方法 openReadListWindow(ArrayList<String>)
-  activity.callMethod<void>("openReadListWindow", "(Ljava/util/ArrayList;)V",
-                            jArrayList.object());
+  m_Method->execJavaFunc("mInstance", "openReadListWindow", "MyActivity", list);
 #endif
 }
 
 void Reader::setPdfDataToJava(QString txtFile) {
 #ifdef Q_OS_ANDROID
   QByteArray pdfData = txtToPdf(txtFile);
-  if (pdfData.isEmpty()) return;
+  if (pdfData.isEmpty())
+    return;
 
   QJniObject instance = QJniObject::getStaticObjectField(
       "com/x/reader/DocumentActivity", "mPdfActivity",
@@ -89,13 +77,13 @@ void Reader::setPdfDataToJava(QString txtFile) {
     jbyteArray jPdfArray = env->NewByteArray(pdfData.size());
     env->SetByteArrayRegion(
         jPdfArray, 0, pdfData.size(),
-        reinterpret_cast<const jbyte*>(pdfData.constData()));
+        reinterpret_cast<const jbyte *>(pdfData.constData()));
     instance.callMethod<void>("setConvertedPdfBuffer", "([B)V", jPdfArray);
   }
 #endif
 }
 
-QByteArray Reader::txtToPdf(const QString& filePath) {
+QByteArray Reader::txtToPdf(const QString &filePath) {
   // ================= 1. 读取与解码文本 =================
   QFile file(filePath);
   if (!file.open(QIODevice::ReadOnly)) {
@@ -128,7 +116,7 @@ QByteArray Reader::txtToPdf(const QString& filePath) {
   }
 
   // ================= 2. 构建文档 =================
-  auto* doc = new QTextDocument();
+  auto *doc = new QTextDocument();
   doc->setPlainText(txtContent);
 
   QFont font("Noto Sans CJK SC", 16);
@@ -149,7 +137,7 @@ QByteArray Reader::txtToPdf(const QString& filePath) {
   QPdfWriter writer(&buffer);
   writer.setPageSize(QPageSize(QPageSize::A4));
   writer.setPageOrientation(QPageLayout::Portrait);
-  writer.setResolution(300);  // 对标原 QPrinter::HighResolution，保证清晰度
+  writer.setResolution(300); // 对标原 QPrinter::HighResolution，保证清晰度
   writer.setTitle(QFileInfo(filePath).fileName());
 
   // 执行渲染（QTextDocument::print 接受 QPagedPaintDevice，QPdfWriter
@@ -171,7 +159,8 @@ QByteArray Reader::txtToPdf(const QString& filePath) {
 void Reader::setFb2DataToJava(QString txtFile) {
 #ifdef Q_OS_ANDROID
   QByteArray fb2Data = txtToFb2(txtFile);
-  if (fb2Data.isEmpty()) return;
+  if (fb2Data.isEmpty())
+    return;
 
   QJniObject instance = QJniObject::getStaticObjectField(
       "com/x/reader/DocumentActivity", "mPdfActivity",
@@ -183,14 +172,14 @@ void Reader::setFb2DataToJava(QString txtFile) {
     jbyteArray jArray = env->NewByteArray(fb2Data.size());
     env->SetByteArrayRegion(
         jArray, 0, fb2Data.size(),
-        reinterpret_cast<const jbyte*>(fb2Data.constData()));
+        reinterpret_cast<const jbyte *>(fb2Data.constData()));
 
     instance.callMethod<void>("setConvertedFb2Buffer", "([B)V", jArray);
   }
 #endif
 }
 
-QByteArray Reader::txtToFb2(const QString& filePath) {
+QByteArray Reader::txtToFb2(const QString &filePath) {
   //  1. 读取与解码文本（完全保持原样）
   QFile file(filePath);
   if (!file.open(QIODevice::ReadOnly)) {
@@ -279,7 +268,7 @@ QByteArray Reader::txtToFb2(const QString& filePath) {
   bodyXml.writeTextElement(QStringLiteral("p"),
                            QStringLiteral("Converted from TXT by MuPDFMini"));
   bodyXml.writeEndElement();
-  bodyXml.writeEndElement();  // title-info
+  bodyXml.writeEndElement(); // title-info
 
   bodyXml.writeStartElement(QStringLiteral("document-info"));
   bodyXml.writeStartElement(QStringLiteral("author"));
@@ -293,7 +282,7 @@ QByteArray Reader::txtToFb2(const QString& filePath) {
   bodyXml.writeTextElement(QStringLiteral("version"), QStringLiteral("1.0"));
   bodyXml.writeTextElement(QStringLiteral("date"),
                            QDate::currentDate().toString(Qt::ISODate));
-  bodyXml.writeEndElement();  // document-info
+  bodyXml.writeEndElement(); // document-info
 
   bodyXml.writeStartElement(QStringLiteral("publish-info"));
   bodyXml.writeTextElement(QStringLiteral("book-name"), bookTitle);
@@ -302,9 +291,9 @@ QByteArray Reader::txtToFb2(const QString& filePath) {
   bodyXml.writeTextElement(QStringLiteral("city"), QStringLiteral("Unknown"));
   bodyXml.writeTextElement(QStringLiteral("year"),
                            QString::number(QDate::currentDate().year()));
-  bodyXml.writeEndElement();  // publish-info
+  bodyXml.writeEndElement(); // publish-info
 
-  bodyXml.writeEndElement();  // description
+  bodyXml.writeEndElement(); // description
 
   // --- body ---
   bodyXml.writeStartElement(QStringLiteral("body"));
@@ -313,25 +302,25 @@ QByteArray Reader::txtToFb2(const QString& filePath) {
   // ✅ section 必须有 title
   bodyXml.writeStartElement(QStringLiteral("title"));
   bodyXml.writeTextElement(QStringLiteral("p"), bookTitle);
-  bodyXml.writeEndElement();  // title
+  bodyXml.writeEndElement(); // title
 
   const QStringList lines = txtContent.split(QChar('\n'));
-  for (const QString& line : lines) {
+  for (const QString &line : lines) {
     const QString trimmed = line.trimmed();
-    if (trimmed.isEmpty()) continue;
+    if (trimmed.isEmpty())
+      continue;
     bodyXml.writeTextElement(QStringLiteral("p"), trimmed);
   }
 
-  bodyXml.writeEndElement();  // section
-  bodyXml.writeEndElement();  // body
-  bodyXml.writeEndElement();  // FictionBook
+  bodyXml.writeEndElement(); // section
+  bodyXml.writeEndElement(); // body
+  bodyXml.writeEndElement(); // FictionBook
   bodyXml.writeEndDocument();
 
   // ✅ 最终拼接：XML声明 + DOCTYPE + body，确保字节流干净无双重BOM
-  fb2Data =
-      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-      "<!DOCTYPE FictionBook SYSTEM \"FictionBook2.dtd\">\n" +
-      bodyData;
+  fb2Data = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            "<!DOCTYPE FictionBook SYSTEM \"FictionBook2.dtd\">\n" +
+            bodyData;
 
   if (fb2Data.isEmpty()) {
     qWarning() << "Generated FB2 data is empty for:" << filePath;
@@ -340,10 +329,11 @@ QByteArray Reader::txtToFb2(const QString& filePath) {
   return fb2Data;
 }
 
-void Reader::setEpubDataToJava(const QString& txtFile) {
+void Reader::setEpubDataToJava(const QString &txtFile) {
 #ifdef Q_OS_ANDROID
   QByteArray epubData = txtToEpub(txtFile);
-  if (epubData.isEmpty()) return;
+  if (epubData.isEmpty())
+    return;
 
   QJniObject instance = QJniObject::getStaticObjectField(
       "com/x/reader/DocumentActivity", "mPdfActivity",
@@ -354,13 +344,13 @@ void Reader::setEpubDataToJava(const QString& txtFile) {
     jbyteArray jArray = env->NewByteArray(epubData.size());
     env->SetByteArrayRegion(
         jArray, 0, epubData.size(),
-        reinterpret_cast<const jbyte*>(epubData.constData()));
+        reinterpret_cast<const jbyte *>(epubData.constData()));
     instance.callMethod<void>("setConvertedEpubBuffer", "([B)V", jArray);
   }
 #endif
 }
 
-QByteArray Reader::txtToEpub(const QString& filePath) {
+QByteArray Reader::txtToEpub(const QString &filePath) {
   // ==================== 1. 读取与解码文本 ====================
   QFile file(filePath);
   if (!file.open(QIODevice::ReadOnly)) {
@@ -432,9 +422,10 @@ QByteArray Reader::txtToEpub(const QString& filePath) {
   QStringList lines = txtContent.split(QChar('\n'));
   QString bodyContent;
   bodyContent.reserve(txtContent.size() * 2);
-  for (const QString& line : lines) {
+  for (const QString &line : lines) {
     QString trimmed = line.trimmed();
-    if (trimmed.isEmpty()) continue;
+    if (trimmed.isEmpty())
+      continue;
     trimmed.replace(QLatin1Char('&'), QStringLiteral("&amp;"));
     trimmed.replace(QLatin1Char('<'), QStringLiteral("&lt;"));
     trimmed.replace(QLatin1Char('>'), QStringLiteral("&gt;"));
@@ -442,14 +433,13 @@ QByteArray Reader::txtToEpub(const QString& filePath) {
   }
 
   QString chapterXhtml =
-      QStringLiteral(
-          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-          "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" "
-          "\"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">\n"
-          "<html xmlns=\"http://www.w3.org/1999/xhtml\">\n"
-          "<head><title>%1</title></head>\n"
-          "<body>\n%2</body>\n"
-          "</html>")
+      QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                     "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" "
+                     "\"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">\n"
+                     "<html xmlns=\"http://www.w3.org/1999/xhtml\">\n"
+                     "<head><title>%1</title></head>\n"
+                     "<body>\n%2</body>\n"
+                     "</html>")
           .arg(bookTitle.toHtmlEscaped(), bodyContent);
 
   // ==================== 3. 使用 QuaZip 打包到内存 ====================
@@ -473,8 +463,8 @@ QByteArray Reader::txtToEpub(const QString& filePath) {
   //   mode, newInfo, password, crc, method, level, raw, windowBits, memLevel,
   //   strategy
   // method=0 即 STORED
-  auto addStoredEntry = [&](const QString& name,
-                            const QByteArray& data) -> bool {
+  auto addStoredEntry = [&](const QString &name,
+                            const QByteArray &data) -> bool {
     QuaZipFile zf(&zip);
     QuaZipNewInfo ni(name);
     if (!zf.open(QIODevice::WriteOnly, ni, nullptr, 0, 0, 0, false, 15, 9,
@@ -489,8 +479,8 @@ QByteArray Reader::txtToEpub(const QString& filePath) {
   };
 
   // Helper lambda: 添加 DEFLATED 条目（压缩）
-  auto addDeflatedEntry = [&](const QString& name,
-                              const QByteArray& data) -> bool {
+  auto addDeflatedEntry = [&](const QString &name,
+                              const QByteArray &data) -> bool {
     QuaZipFile zf(&zip);
     QuaZipNewInfo ni(name);
     if (!zf.open(QIODevice::WriteOnly, ni, nullptr, 0, Z_DEFLATED,

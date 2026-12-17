@@ -2041,7 +2041,10 @@ void Reader::closeReader() {
   }
 }
 
-void Reader::closeReadList() { m_Method->refreshMainEntranceCards(); }
+void Reader::closeReadList() {
+  m_Method->openMainEntranceWindow();
+  m_Method->refreshMainEntranceCards();
+}
 
 void Reader::openReader() {
   // 延迟一小段时间再触发，避免模块快速切换时反复启停

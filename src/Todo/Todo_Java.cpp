@@ -40,17 +40,7 @@ void Todo::clearJavaNotify() {
 
 void Todo::openTodoListWindow(QStringList list) {
 #ifdef Q_OS_ANDROID
-  QJniObject activity = QNativeInterface::QAndroidApplication::context();
-
-  QJniObject jArrayList("java/util/ArrayList", "()V");
-
-  for (const QString &item : list) {
-    QJniObject jItem = QJniObject::fromString(item);
-    jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
-  }
-
-  activity.callMethod<void>("openTodoListWindow", "(Ljava/util/ArrayList;)V",
-                            jArrayList.object());
+  m_Method->execJavaFunc("mInstance", "openTodoListWindow", "MyActivity", list);
 #endif
 }
 
