@@ -486,6 +486,7 @@ void Notes::openNotes() {
       isWebDAVError = true;
       QString msg = tr("WebDAV connection failed. Please check the network, "
                        "website address or login information.");
+
       if (isAndroid)
         m_Method->execJavaFunc("mInstance", "showMessage", "MainEntrance", msg);
       else

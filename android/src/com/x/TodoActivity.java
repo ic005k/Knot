@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import android.graphics.Color;
 
 /**
  * Todo待办页面
@@ -230,5 +231,19 @@ public class TodoActivity extends AppCompatActivity {
             b.setNegativeButton(strCancel, (dialog, which) -> dialog.dismiss());
             b.create().show();
         });
+    }
+
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            int textColor = isDark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
+
+    private boolean isZh() {
+        return MyActivity.zh_cn;
     }
 }

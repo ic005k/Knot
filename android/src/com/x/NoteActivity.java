@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
+import android.graphics.Color;
 
 public class NoteActivity extends AppCompatActivity {
 
@@ -826,6 +827,20 @@ public class NoteActivity extends AppCompatActivity {
             return -1;
         }
         return mFilterOriginIndexList.get(displayPos);
+    }
+
+    private void showMessage(String msg) {
+        runOnUiThread(() -> {
+            int textColor = mIsDark ? Color.WHITE : Color.BLACK;
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(msg)
+                .setPositiveButton(isZh() ? "确定" : "OK", (d, w) -> {})
+                .show();
+        });
+    }
+
+    private boolean isZh() {
+        return MyActivity.zh_cn;
     }
 
     @Override
