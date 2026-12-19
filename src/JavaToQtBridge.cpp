@@ -452,6 +452,25 @@ void notesBridge(const QString &strType) {
     });
   }
 
+  if (strType.startsWith("note_share|==|")) {
+    QTimer::singleShot(100, mw_one, [=]() {
+      QStringList list = strType.split("|==|");
+      int index = list.at(1).toInt();
+      QString note_name = list.at(2);
+      QString org_note_file = MyAllNotes.at(index);
+      QString new_note_file = bakfileDir + note_name + ".md";
+      if (QFile::exists(new_note_file))
+        QFile::remove(new_note_file);
+      QFile::copy(org_note_file, new_note_file);
+
+      qInfo() << "org_note_file=" << org_note_file
+              << "new_note_file=" << new_note_file;
+
+      mw_one->m_ReceiveShare->shareImage(QObject::tr("Share to"), new_note_file,
+                                         "*/*");
+    });
+  }
+
   if (strType == "notes_statistics") {
     QTimer::singleShot(100, mw_one,
                        [=]() { m_NotesList->on_actionStatistics(); });

@@ -214,6 +214,7 @@ public class NoteActivity extends AppCompatActivity {
             String rename = isZh ? "重命名" : "Rename";
             String graphItem = isZh ? "关系图谱" : "Relation Graph";
             String historyItem = isZh ? "修改历史" : "Revision History";
+            String shareItem = isZh ? "分享" : "Share";   // 新增分享
             String statItem = isZh ? "统计" : "Statistics";
 
             popup.getMenu().add(0, 10, 0, imp);
@@ -221,11 +222,10 @@ public class NoteActivity extends AppCompatActivity {
             popup.getMenu().add(0, 12, 2, del);
             popup.getMenu().add(0, 13, 3, pdfOut);
             popup.getMenu().add(0, 15, 4, rename);
-            // 新增两项，放在统计上方
             popup.getMenu().add(0, 18, 5, graphItem);
             popup.getMenu().add(0, 19, 6, historyItem);
-            // 统计放到最后
-            popup.getMenu().add(0, 20, 7, statItem);
+            popup.getMenu().add(0, 21, 7, shareItem);    // 分享，排在统计前面
+            popup.getMenu().add(0, 20, 8, statItem);    // 统计放到分享之后
 
             popup.setOnMenuItemClickListener(item -> {
                 int id = item.getItemId();
@@ -236,96 +236,66 @@ public class NoteActivity extends AppCompatActivity {
                 } else if (id == 11) {
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
                     PublicJavaCallCpp("note_export|==|" + selectedNotePos);
                     return true;
                 } else if (id == 12) {
-                    // 删除笔记
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
-                    //String noteTitle = mNoteAdapter.getItemAt(selectedNotePos);
                     int originIndex = getSelectedOriginNoteIndex();
                     String noteTitle = mOriginNoteList.get(originIndex);
-
-                    showNoteDeleteConfirmDialog(
-                        isZh,
-                        selectedNotePos,
-                        noteTitle
-                    );
+                    showNoteDeleteConfirmDialog(isZh, selectedNotePos, noteTitle);
                     return true;
                 } else if (id == 13) {
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
                     PublicJavaCallCpp("note_export_pdf|==|" + selectedNotePos);
                     finish();
                     return true;
                 } else if (id == 15) {
-                    // 笔记重命名
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
-
                     showNoteRenameDialog(isZh, selectedNotePos);
                     return true;
                 } else if (id == 18) {
-                    // 关系图谱
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
                     showLoadingDialog();
-                    PublicJavaCallCpp(
-                        "note_relation_graph|==|" + selectedNotePos
-                    );
+                    PublicJavaCallCpp("note_relation_graph|==|" + selectedNotePos);
                     return true;
                 } else if (id == 19) {
-                    // 修改历史（打开刚才写的NoteHistoryActivity）
                     int selectedNotePos = getSelectedOriginNoteIndex();
                     if (selectedNotePos == -1) {
-                        showTipDialog(
-                            isZh
-                                ? "请先选择一条笔记"
-                                : "Please select a note first"
-                        );
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
                         return true;
                     }
-                    PublicJavaCallCpp(
-                        "note_open_history|==|" + selectedNotePos
-                    );
+                    PublicJavaCallCpp("note_open_history|==|" + selectedNotePos);
+                    return true;
+                } else if (id == 21) {
+                    // 分享菜单
+                    int selectedNotePos = getSelectedOriginNoteIndex();
+                    if (selectedNotePos == -1) {
+                        showTipDialog(isZh ? "请先选择一条笔记" : "Please select a note first");
+                        return true;
+                    }
+                    String fileName = mOriginNoteList.get(selectedNotePos);
+                    PublicJavaCallCpp("note_share|==|" + selectedNotePos + "|==|" + fileName);
                     return true;
                 } else if (id == 20) {
-                    // 统计，沿用原来的book_statistics指令
                     PublicJavaCallCpp("notes_statistics");
                     return true;
                 }
