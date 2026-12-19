@@ -1587,9 +1587,18 @@ void preferenceBridge(const QString &strType) {
                       []() { mw_one->m_Preferences->on_btnDel_clicked(); });
   }
 
-  if (strType.startsWith("pref_test_api")) {
-    safeDelayedInvoke(100,
-                      []() { mw_one->m_Preferences->on_btnAITest_clicked(); });
+  if (strType.startsWith("pref_test_api|==|")) {
+    QStringList list = strType.split("|==|");
+    safeDelayedInvoke(100, [list]() {
+      QString v2, v3, v4;
+      v2 = list.at(2);
+      v3 = list.at(3);
+      v4 = list.at(4);
+      mw_one->m_Preferences->ui->editEndpoint->setText(v2);
+      mw_one->m_Preferences->ui->editAIKey->setText(v3);
+      mw_one->m_Preferences->ui->editAIModelID->setText(v4);
+      mw_one->m_Preferences->on_btnAITest_clicked();
+    });
   }
 
   if (strType.startsWith("pref_download_model")) {

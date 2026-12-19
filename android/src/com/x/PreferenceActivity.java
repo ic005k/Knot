@@ -129,7 +129,8 @@ public class PreferenceActivity extends AppCompatActivity {
         Button btnTestApi = createButton(isZh() ? "测试" : "Test");
         btnTestApi.setOnClickListener(v -> {
             showAiLoadingDialog();
-            MyActivity.PublicJavaCallCpp("pref_test_api");
+            ArrayList<String> values = collectValues();
+            MyActivity.PublicJavaCallCpp("pref_test_api|==|" + String.join("|==|", values));
         });
 
         rowBtnModel.addView(btnSelectModel);
