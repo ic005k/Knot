@@ -552,7 +552,8 @@ void NotesList::on_actionStatistics() {
     } else {
       QStringList list;
       list.append(strTip);
-      m_Method->refreshJavaData("showStatisticDialog", "NoteActivity", list);
+      m_Method->execJavaFunc("mInstance", "showStatisticDialog", "NoteActivity",
+                             list);
     }
 
     delete imgCountPtr;

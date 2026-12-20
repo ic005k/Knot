@@ -754,21 +754,6 @@ public class NoteActivity extends AppCompatActivity {
     }
 
     /**
-     * 统计弹窗入口，复用已有的通用消息弹窗，不重复实现UI
-     * @param msgList JNI传入数组，第0项为统计文本
-     */
-    public void showStatisticDialog(ArrayList<String> msgList) {
-        if (msgList == null || msgList.isEmpty()) {
-            return;
-        }
-        String statContent = msgList.get(0);
-        String titleText = MyActivity.zh_cn ? "统计" : "Statistics";
-
-        String finalText = titleText + "\n\n" + statContent;
-        MyActivity.mInstance.showCommonMsgDialog(this, finalText);
-    }
-
-    /**
      * C++调用：打开AI等待弹窗，复用MyActivity公共showAiLoadingDialog
      */
     public void showLoadingDialog() {
@@ -811,6 +796,28 @@ public class NoteActivity extends AppCompatActivity {
 
     private boolean isZh() {
         return MyActivity.zh_cn;
+    }
+
+    public void showStatisticDialog(ArrayList<String> msgList) {
+        runOnUiThread(() -> {
+            if (msgList == null || msgList.isEmpty()) {
+                return;
+            }
+            String statContent = msgList.get(0);
+            String titleText = MyActivity.zh_cn ? "统计" : "Statistics";
+            String finalText = titleText + "\n\n" + statContent;
+
+            boolean dark = ImmersiveUtil.applyRealImmersive(this);
+            int textColor = dark ? 0xFFFFFFFF : 0xFF000000;
+            boolean isZh = MyActivity.zh_cn;
+            String okStr = isZh ? "确定" : "OK";
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setMessage(finalText);
+            builder.setPositiveButton(okStr, (dialog, which) -> dialog.dismiss());
+            AlertDialog dialog = builder.create();
+            dialog.show();
+        });
     }
 
     @Override
