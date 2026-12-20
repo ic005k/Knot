@@ -5,6 +5,9 @@
 QStringList NotesList::getRecycleNoteFiles() {
   QStringList cycleFiles;
   QTreeWidgetItem *cycleTopItem = twrb->topLevelItem(0);
+  if (!cycleTopItem)
+    return cycleFiles;
+
   int count = cycleTopItem->childCount();
   for (int i = 0; i < count; i++) {
     QString filePath = iniDir + cycleTopItem->child(i)->text(1);

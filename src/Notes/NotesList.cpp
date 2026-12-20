@@ -38,7 +38,6 @@ NotesList::NotesList(QWidget *parent) : QDialog(parent), ui(new Ui::NotesList) {
 
   tw = new QTreeWidget(nullptr);
   twrb = new QTreeWidget(nullptr);
-
   twrb->setSelectionMode(QAbstractItemView::MultiSelection);
 
   noteModel = new NoteListModel(this);
