@@ -72,6 +72,7 @@ class NoteManager : public QObject {
 
   bool hasMetadata(const QString &filePath) const;
   QString getJsonData();
+  void pruneToFiles(const QStringList &files);
   signals:
   void noteMetaChanged(const QString& filePath, const NoteMetadata& meta);
   void noteRemoved(const QString& filePath);

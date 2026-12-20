@@ -438,7 +438,6 @@ void Notes::buildCleanFileList() {
 
 void Notes::init_all_notes() {
   m_NotesList->initAllFromJson();
-  m_NotesList->initRecycle();
 
   QString dirPath = iniDir + "memo";
   MyAllNotes = findMarkdownFilesToSort(dirPath);
@@ -446,6 +445,9 @@ void Notes::init_all_notes() {
   MyNoteRecycle = m_NotesList->getRecycleNoteFiles();
   MyAllNotes.removeIf(
       [](const QString &f) { return MyNoteRecycle.contains(f); });
+
+  // 以 MyAllNotes（全局唯一）为准，同步/去重 m_NoteManager
+  m_Notes->m_NoteManager->pruneToFiles(MyAllNotes);
 
   m_NotesList->listNoteEntry.clear();
   for (int i = 0; i < MyAllNotes.count(); i++) {

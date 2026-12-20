@@ -39,7 +39,7 @@ void Notes::initEditor() {
   m_EditSource->send(SCI_GRABFOCUS, 0, 0);
 
   // 监听光标位置变化
-  connect(m_EditSource, &ScintillaEdit::notifyChange, this,
+  connect(m_EditSource, &ScintillaEdit::updateUi, this,
           [this]() { // ← 移除 (uptr_t, sptr_t) 参数
             int pos = m_EditSource->send(SCI_GETCURRENTPOS, 0, 0);
             int line = m_EditSource->send(SCI_LINEFROMPOSITION, pos, 0);

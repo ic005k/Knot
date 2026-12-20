@@ -129,13 +129,11 @@ public:
   bool delFile(QString file);
 
   void saveNotesList();
-  void initNotesList();
 
   void setWinPos();
 
   void addItem(QTreeWidget *tw, QTreeWidgetItem *item);
 
-  void initRecycle();
   QStringList needDelFiles;
   bool isDelNoteRecycle = false;
   void clearFiles();
@@ -242,7 +240,7 @@ public:
   void newCreateNote();
 
   void initAllFromJson();
-  void initNotesList(const QJsonObject &rootObj);
+
   void initRecycle(const QJsonObject &rootObj);
 
   void restoreToNotes(QStringList list);
@@ -266,7 +264,8 @@ public:
   void on_btnExport_clicked(int idx);
 
   int importMarkdownFiles(const QStringList &MDFileList);
-  protected:
+
+protected:
   bool eventFilter(QObject *watch, QEvent *evn) override;
 
   void closeEvent(QCloseEvent *event) override;
