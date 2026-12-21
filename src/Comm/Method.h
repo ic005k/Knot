@@ -80,25 +80,25 @@ class Method;
 class Method : public QDialog {
   Q_OBJECT
 
- public:
-  explicit Method(QWidget* parent = nullptr);
+public:
+  explicit Method(QWidget *parent = nullptr);
   ~Method();
-  Ui::Method* ui;
+  Ui::Method *ui;
 
-  QDialog* infoWindow = nullptr;
-  QProgressBar* infoProgBar = nullptr;
-  QTextEdit* lblInfo = nullptr;
-  void showInfoWindow(const QString& info);
+  QDialog *infoWindow = nullptr;
+  QProgressBar *infoProgBar = nullptr;
+  QTextEdit *lblInfo = nullptr;
+  void showInfoWindow(const QString &info);
   void closeInfoWindow();
-  void setInfoText(const QString& newText);
+  void setInfoText(const QString &newText);
 
-  EnhancedColorPicker* m_EnColorPicker = nullptr;
+  EnhancedColorPicker *m_EnColorPicker = nullptr;
 
   bool androidCopyFile(QString src, QString des);
 
-  static QString getFileSize(const qint64& size, int precision);
+  static QString getFileSize(const qint64 &size, int precision);
 
-  QWidget* m_widget = nullptr;
+  QWidget *m_widget = nullptr;
   QString qssSlider;
   QString ColorToString(QColor v_color);
 
@@ -276,27 +276,27 @@ QScrollBar::sub-page:horizontal {
 }
 )";
 
-  QString setPushButtonQss(
-      QPushButton* btn,                              // 按钮对象
-      int radius = 5,                                // 圆角半径
-      int padding = 8,                               // 间距
-      const QString& normalColor = "#34495E",        // 正常颜色
-      const QString& normalTextColor = "#FFFFFF",    // 文字颜色
-      const QString& hoverColor = "#4E6D8C",         // 悬停颜色
-      const QString& hoverTextColor = "#F0F0F0",     // 悬停文字颜色
-      const QString& pressedColor = "#2D3E50",       // 按下颜色
-      const QString& pressedTextColor = "#B8C6D1");  // 按下文字颜色
+  QString
+  setPushButtonQss(QPushButton *btn,                             // 按钮对象
+                   int radius = 5,                               // 圆角半径
+                   int padding = 8,                              // 间距
+                   const QString &normalColor = "#34495E",       // 正常颜色
+                   const QString &normalTextColor = "#FFFFFF",   // 文字颜色
+                   const QString &hoverColor = "#4E6D8C",        // 悬停颜色
+                   const QString &hoverTextColor = "#F0F0F0",    // 悬停文字颜色
+                   const QString &pressedColor = "#2D3E50",      // 按下颜色
+                   const QString &pressedTextColor = "#B8C6D1"); // 按下文字颜色
 
-  QString setToolButtonQss(
-      QToolButton* btn,                              // 按钮对象
-      int radius = 5,                                // 圆角半径
-      int padding = 8,                               // 间距
-      const QString& normalColor = "#34495E",        // 正常颜色
-      const QString& normalTextColor = "#FFFFFF",    // 文字颜色
-      const QString& hoverColor = "#4E6D8C",         // 悬停颜色
-      const QString& hoverTextColor = "#F0F0F0",     // 悬停文字颜色
-      const QString& pressedColor = "#2D3E50",       // 按下颜色
-      const QString& pressedTextColor = "#B8C6D1");  // 按下文字颜色
+  QString
+  setToolButtonQss(QToolButton *btn,                             // 按钮对象
+                   int radius = 5,                               // 圆角半径
+                   int padding = 8,                              // 间距
+                   const QString &normalColor = "#34495E",       // 正常颜色
+                   const QString &normalTextColor = "#FFFFFF",   // 文字颜色
+                   const QString &hoverColor = "#4E6D8C",        // 悬停颜色
+                   const QString &hoverTextColor = "#F0F0F0",    // 悬停文字颜色
+                   const QString &pressedColor = "#2D3E50",      // 按下颜色
+                   const QString &pressedTextColor = "#B8C6D1"); // 按下文字颜色
 
   QString lightScrollbarStyle =
       "/* Light Vertical Scrollbar */"
@@ -349,42 +349,42 @@ QScrollBar::sub-page:horizontal {
       "}";
 
   QString vsbarStyleSmall =
-      "QScrollBar:vertical{"  // 垂直滑块整体
+      "QScrollBar:vertical{" // 垂直滑块整体
       "width:6px;"
-      "background:rgb(255,255,255);"        // 背景色
-      "padding-top:0px;"                    // 上预留位置（放置向上箭头）
-      "padding-bottom:0px;"                 // 下预留位置（放置向下箭头）
-      "padding-left:1px;"                   // 左预留位置（美观）
-      "padding-right:1px;"                  // 右预留位置（美观）
-      "border-left:0px solid #d7d7d7;}"     // 左分割线
-      "QScrollBar::handle:vertical{"        // 滑块样式
-      "background:rgb(202,197,191);"        // 滑块颜色
-      "border-radius:2px;"                  // 边角圆润
-      "min-height:60px;}"                   // 滑块最小高度
-      "QScrollBar::handle:vertical:hover{"  // 鼠标触及滑块样式
-      "background:#d0d0d0;}"                // 滑块颜色
-      "QScrollBar::add-line:vertical{"      // 向下箭头样式
+      "background:rgb(255,255,255);"       // 背景色
+      "padding-top:0px;"                   // 上预留位置（放置向上箭头）
+      "padding-bottom:0px;"                // 下预留位置（放置向下箭头）
+      "padding-left:1px;"                  // 左预留位置（美观）
+      "padding-right:1px;"                 // 右预留位置（美观）
+      "border-left:0px solid #d7d7d7;}"    // 左分割线
+      "QScrollBar::handle:vertical{"       // 滑块样式
+      "background:rgb(202,197,191);"       // 滑块颜色
+      "border-radius:2px;"                 // 边角圆润
+      "min-height:60px;}"                  // 滑块最小高度
+      "QScrollBar::handle:vertical:hover{" // 鼠标触及滑块样式
+      "background:#d0d0d0;}"               // 滑块颜色
+      "QScrollBar::add-line:vertical{"     // 向下箭头样式
       "background:url() center no-repeat;}"
-      "QScrollBar::sub-line:vertical{"  // 向上箭头样式
+      "QScrollBar::sub-line:vertical{" // 向上箭头样式
       "background:url() center no-repeat;}";
 
   QString vsbarStyleBig =
       "QScrollBar:vertical{"
-      "width:48px;"              // 触摸区域大
-      "background:transparent;"  // 背景透明
+      "width:48px;"             // 触摸区域大
+      "background:transparent;" // 背景透明
       "margin:0px;"
       "padding:0px;"
       "}"
       "QScrollBar::handle:vertical{"
-      "background:rgba(150,150,150,180);"  // 半透明
-      "border-radius:2px;"                 // 平时细
+      "background:rgba(150,150,150,180);" // 半透明
+      "border-radius:2px;"                // 平时细
       "min-height:60px;"
-      "margin-left:22px;"  // 居中
+      "margin-left:22px;" // 居中
       "margin-right:22px;"
       "}"
       "QScrollBar::handle:vertical:hover{"
       "background:rgba(120,120,120,220);"
-      "border-radius:6px;"  // 触摸时变宽
+      "border-radius:6px;" // 触摸时变宽
       "margin-left:18px;"
       "margin-right:18px;"
       "}"
@@ -392,7 +392,7 @@ QScrollBar::sub-page:horizontal {
       "background:rgba(100,100,100,255);"
       "}"
       "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical{"
-      "height:0px;"  // 隐藏按钮
+      "height:0px;" // 隐藏按钮
       "}";
 
   QString listStyleMain =
@@ -401,18 +401,17 @@ QScrollBar::sub-page:horizontal {
       "blue;margin:0px,0px,0px,0px;border-radius:5;"
       "color:white}";
 
-  QString qssMenu =
-      "QMenu {"
-      "border: 1px solid rgb(172, 172, 172);"
-      "border-radius: 0px; }"
-      "QMenu::item {"
-      "border-bottom: 0px solid rgb(172, 172, 172);"
-      "padding:10px 10px;"
-      "margin:0px 0px; }"
-      "QMenu::item:selected {"
-      "background-color: rgb(62, 186, 231); }";
+  QString qssMenu = "QMenu {"
+                    "border: 1px solid rgb(172, 172, 172);"
+                    "border-radius: 0px; }"
+                    "QMenu::item {"
+                    "border-bottom: 0px solid rgb(172, 172, 172);"
+                    "padding:10px 10px;"
+                    "margin:0px 0px; }"
+                    "QMenu::item:selected {"
+                    "background-color: rgb(62, 186, 231); }";
 
-  QDialog* getProgBar();
+  QDialog *getProgBar();
   void startSearch();
   void initSearchResults();
 
@@ -426,7 +425,7 @@ QScrollBar::sub-page:horizontal {
   void addItem(QString text_tab, QString text0, QString text1, QString text2,
                QString text3, int itemH);
 
-  void setSCrollPro(QObject* obj);
+  void setSCrollPro(QObject *obj);
 
   void saveRecycleTabName(QString keyStr, QString tabName);
   QString getRecycleTabName(QString keyStr);
@@ -461,7 +460,7 @@ QScrollBar::sub-page:horizontal {
   QString getKeyType();
   void setAndroidProgressInfo(QString info);
 
-  void setQLabelImage(QLabel* lbl, int w, int h, QString imgFile);
+  void setQLabelImage(QLabel *lbl, int w, int h, QString imgFile);
 
   void playMyText(QString text);
   void stopPlayMyText();
@@ -497,74 +496,74 @@ QScrollBar::sub-page:horizontal {
   void setMDFile(QString strMDFile);
   void setAndroidFontSize(int nSize);
 
-  bool decompressWithPassword(const QString& zipPath, const QString& extractDir,
-                              const QString& password);
+  bool decompressWithPassword(const QString &zipPath, const QString &extractDir,
+                              const QString &password);
 
-  bool compressFile(const QString& zipPath, const QString& filePath,
-                    const QString& password);
+  bool compressFile(const QString &zipPath, const QString &filePath,
+                    const QString &password);
 
-  bool encryptFile(const QString& inputPath, const QString& outputPath,
-                   const QString& password);
-  bool decryptFile(const QString& inputPath, const QString& outputPath,
-                   const QString& password);
+  bool encryptFile(const QString &inputPath, const QString &outputPath,
+                   const QString &password);
+  bool decryptFile(const QString &inputPath, const QString &outputPath,
+                   const QString &password);
   QString useDec(QString enc_file);
   QString useEnc(QString m_file);
 
-  bool encryptFile_Old(const QString& inputPath, const QString& outputPath,
-                       const QString& password);
+  bool encryptFile_Old(const QString &inputPath, const QString &outputPath,
+                       const QString &password);
 
-  bool decompressFileWithZlib(const QString& sourcePath,
-                              const QString& destPath);
-  bool compressFileWithZlib(const QString& sourcePath, const QString& destPath,
+  bool decompressFileWithZlib(const QString &sourcePath,
+                              const QString &destPath);
+  bool compressFileWithZlib(const QString &sourcePath, const QString &destPath,
                             int level);
 
-  bool compressDirectory(const QString& zipPath, const QString& sourceDir,
-                         const QString& password);
+  bool compressDirectory(const QString &zipPath, const QString &sourceDir,
+                         const QString &password);
 
   void setOSFlag();
 
   void setDark(bool dark);
 
-  void setEditLightMode(QTextEdit* textEdit);
-  void setEditDarkMode(QTextEdit* textEdit);
+  void setEditLightMode(QTextEdit *textEdit);
+  void setEditDarkMode(QTextEdit *textEdit);
 
-  bool createDatabase(const QString& dbFileName);
-  static void saveTreeToDB(QTreeWidget* tree, const QString& dbFileName);
-  static void loadTreeFromDB(QTreeWidget* tree, const QString& dbFileName);
+  bool createDatabase(const QString &dbFileName);
+  static void saveTreeToDB(QTreeWidget *tree, const QString &dbFileName);
+  static void loadTreeFromDB(QTreeWidget *tree, const QString &dbFileName);
 
-  void setToolButtonStyle(QToolButton* btn, bool isDark);
+  void setToolButtonStyle(QToolButton *btn, bool isDark);
 
   QString setCurrentDateValue();
 
   QString formatSecondsToHMS(qlonglong seconds);
-  QStringList removeDuplicatesFromQStringList(const QStringList& list);
+  QStringList removeDuplicatesFromQStringList(const QStringList &list);
   QString setCurrentDateTimeValue();
   bool getLockScreenStatus();
 
   void closeAndroidKeyboard();
 
-  void set_ToolButtonStyle(QObject* parent);
-  void set_PushButtonStyle(QObject* parent);
+  void set_ToolButtonStyle(QObject *parent);
+  void set_PushButtonStyle(QObject *parent);
   QObjectList getAllToolButton(QObjectList lstUIControls);
   QObjectList getAllPushButton(QObjectList lstUIControls);
   QObjectList getAllTreeWidget(QObjectList lstUIControls);
-  QObjectList getAllUIControls(QObject* parent);
+  QObjectList getAllUIControls(QObject *parent);
   QString secondsToTime(ulong totalTime);
   bool copyFileToPath(QString sourceDir, QString toDir, bool coverFileIfExist);
 
-  QString highlightTextInHtml(const QString& originalText,
-                              const QString& targetText,
-                              const QString& color = "red", bool bold = true);
+  QString highlightTextInHtml(const QString &originalText,
+                              const QString &targetText,
+                              const QString &color = "red", bool bold = true);
 
   QString convertDataToUnicode(QByteArray data);
 
   void upIniFile(QString tempFile, QString endFile);
-  QStringList getMdFilesInDir(const QString& dirPath,
+  QStringList getMdFilesInDir(const QString &dirPath,
                               bool includeFullPath = false);
 
-  int getFlagToday(QTreeWidget* tw);
-  QString getFileUTCString(const QString& file);
-  QString getBaseFlag(const QString& file);
+  int getFlagToday(QTreeWidget *tw);
+  QString getFileUTCString(const QString &file);
+  QString getBaseFlag(const QString &file);
 
   void setAccessCount(int count);
 
@@ -572,30 +571,30 @@ QScrollBar::sub-page:horizontal {
 
   QObjectList getAllTextEdit(QObjectList lstUIControls);
   QObjectList getAllLineEdit(QObjectList lstUIControls);
-  void setLineEditToolBar(QObject* parent, EditEventFilter* editFilter);
-  void setTextEditToolBar(QObject* parent, EditEventFilter* editFilter);
+  void setLineEditToolBar(QObject *parent, EditEventFilter *editFilter);
+  void setTextEditToolBar(QObject *parent, EditEventFilter *editFilter);
 
   bool isInChina();
 
   QList<SearchItem> exportAllDataForSearch();
   QList<SearchItem> data_for_search;
-  void startSearch(QList<SearchItem> data, const QString& searchStr);
+  void startSearch(QList<SearchItem> data, const QString &searchStr);
 
-  void delayDelFile(const QString& filePath);
+  void delayDelFile(const QString &filePath);
 
   float getSystemFontScale();
 
   QString generateRandom3();
 
-  void safeCloseInfoWindow(Method* m);
+  void safeCloseInfoWindow(Method *m);
 
-  QString escapeAllHtml(const QString& src);
+  QString escapeAllHtml(const QString &src);
   void setLocalAIModelEnabled(bool isLocalAI);
 
   void exitSystemFullscreen();
 
   QString getTempSwapStr();
-  void setTempSwapStr(const QString& str);
+  void setTempSwapStr(const QString &str);
   void openMainEntranceWindow();
   void closeMainEntranceWindow();
   void setMainTabLastSelectedPos(int index);
@@ -607,7 +606,7 @@ QScrollBar::sub-page:horizontal {
 
   void openMyEventWindow();
 
-  QInputDialog* inputDialog(QString windowsTitle, QString lblEdit,
+  QInputDialog *inputDialog(QString windowsTitle, QString lblEdit,
                             QString defaultValue);
 
   void openTabRecycleBinActivity(QStringList list);
@@ -616,19 +615,19 @@ QScrollBar::sub-page:horizontal {
   void refreshJavaData(QString callJavaName, QString className,
                        QStringList list);
 
-  void setWinPos(QWidget* w, int width, int pos);
+  void setWinPos(QWidget *w, int width, int pos);
 
   void refreshJavaData(QString mInstance, QString callJavaName,
                        QString className, QStringList list);
   void execJavaFunc(QString mInstance, QString callJavaName, QString className);
   void execJavaFunc(QString mInstance, QString callJavaName, QString className,
-                    const QString& arg);
+                    const QString &arg);
   void execJavaFunc(QString mInstance, QString callJavaName, QString className,
                     bool arg);
   void execJavaFunc(QString mInstance, QString callJavaName, QString className,
                     int arg);
   void execJavaFunc(QString mInstance, QString callJavaName, QString className,
-                    const QStringList& arg);
+                    const QStringList &arg);
   QString getJavaFunc(QString mInstance, QString callJavaName,
                       QString className);
   bool getJavaFuncBool(QString mInstance, QString callJavaName,
@@ -641,46 +640,52 @@ QScrollBar::sub-page:horizontal {
                                     QString className);
 
   void openBackupList(QStringList list1);
-  void execJavaFunc(QString mInstance, QString callJavaName, QString className, double arg);
-  void execJavaFunc(QString mInstance, QString callJavaName, QString className, const QStringList &arg, const QString &extra);
-  void execJavaFunc(QString mInstance, QString callJavaName, QString className, const QStringList &arg, int extra);
-  protected:
-  bool eventFilter(QObject* watchDlgSearch, QEvent* evn) override;
+  void execJavaFunc(QString mInstance, QString callJavaName, QString className,
+                    double arg);
+  void execJavaFunc(QString mInstance, QString callJavaName, QString className,
+                    const QStringList &arg, const QString &extra);
+  void execJavaFunc(QString mInstance, QString callJavaName, QString className,
+                    const QStringList &arg, int extra);
+  void execJavaFunc(QString mInstance, QString callJavaName, QString className,
+                    const std::vector<int> &arg);
 
- signals:
-  void sigUpdateProgressAndText(const QString& showText, int progMax,
+protected:
+  bool eventFilter(QObject *watchDlgSearch, QEvent *evn) override;
+
+signals:
+  void sigUpdateProgressAndText(const QString &showText, int progMax,
                                 int progVal);
 
- public slots:
+public slots:
 
   void clickMainDateData(int index);
   void clickMainEventData();
 
- private slots:
+private slots:
 
- private:
+private:
   int count1 = 0;
   int count2 = 0;
 
   int secondCounter = 0;
 
-  void setCellText(int row, int column, QString str, QTableWidget* table);
+  void setCellText(int row, int column, QString str, QTableWidget *table);
   void generateData(int count);
   int nProgressBarType = 2;
 
   int x, y, w, h;
 
   QString quazipErrorString(int code);
-  bool addFilesToZip(void* zip_handle, const QString& currentDir,
-                     const QString& baseDir);
+  bool addFilesToZip(void *zip_handle, const QString &currentDir,
+                     const QString &baseDir);
   QByteArray generateRandomBytes(int length);
-  QByteArray deriveKey(const QString& password, const QByteArray& salt,
+  QByteArray deriveKey(const QString &password, const QByteArray &salt,
                        int keyLength);
 
-  static bool isUtf8(const QByteArray& data);
-  static bool isValidText(const QString& text);
+  static bool isUtf8(const QByteArray &data);
+  static bool isValidText(const QString &text);
   bool isInChinaOnline(int timeout = 3000);
   QString getLocalIP();
 };
 
-#endif  // METHOD_H
+#endif // METHOD_H

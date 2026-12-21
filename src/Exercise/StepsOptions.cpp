@@ -68,8 +68,6 @@ void StepsOptions::init() {
   if (isGpsRun)
     return;
 
-  m_Steps->tmeRefreshSteps->stop();
-
   if (!isAndroid) {
     int x, y, w, h;
     x = mw_one->geometry().x();

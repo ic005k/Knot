@@ -181,8 +181,6 @@ public:
   QList<QVariantList> m_Altitude;
   int nYear, nMonth;
 
-  QTimer *tmeRefreshSteps;
-
   bool isChkPlayRunVoice = false;
 
   QString strTotalDistance;
@@ -253,8 +251,6 @@ public slots:
   void getRouteList(int index);
   void getRemarks(const QString &strGpsTime);
   void updateGetGpsData();
-
-  void refreshSteps();
 
   void on_btnGPS_clicked();
 

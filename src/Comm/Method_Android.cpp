@@ -471,6 +471,35 @@ void Method::execJavaFunc(QString mInstance, QString callJavaName,
   // qInfo() << mInstance << callJavaName << className << arg;
 }
 
+// 重载：传入整数数组
+void Method::execJavaFunc(QString mInstance, QString callJavaName,
+                          QString className, const std::vector<int> &arg) {
+#ifdef Q_OS_ANDROID
+  QString c1 = "com/x/" + className;
+  QString c2 = "Lcom/x/" + className + ";";
+
+  QJniObject instance = QJniObject::getStaticObjectField(
+      c1.toUtf8().constData(), mInstance.toUtf8().constData(),
+      c2.toUtf8().constData());
+  if (instance.isValid()) {
+    QJniEnvironment env;
+
+    jsize len = static_cast<jsize>(arg.size());
+    jintArray jIntArray = env->NewIntArray(len);
+    if (jIntArray != nullptr) {
+      env->SetIntArrayRegion(
+          jIntArray, 0, len,
+          reinterpret_cast<const jint *>(arg.data())); // data() 即可
+
+      instance.callMethod<void>(callJavaName.toUtf8().constData(), "([I)V",
+                                jIntArray);
+
+      env->DeleteLocalRef(jIntArray);
+    }
+  }
+#endif
+}
+
 // 重载： QStringList + 单独 QString
 void Method::execJavaFunc(QString mInstance, QString callJavaName,
                           QString className, const QStringList &arg,

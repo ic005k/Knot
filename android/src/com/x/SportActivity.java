@@ -1,8 +1,12 @@
 package com.x;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -13,10 +17,12 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class SportActivity extends AppCompatActivity {
 
@@ -29,6 +35,9 @@ public class SportActivity extends AppCompatActivity {
     private static final String KEY_LAST_TYPE = "sport_last_type";
     private static final String KEY_LAST_VOICE = "sport_last_voice";
     private static final String KEY_IS_RUNNING = "sport_is_running";
+
+    private StepHillView mHillChart;
+    private ScrollView mInfoScroll;
 
     private TextView mTvSpeed;
     private TextView mTvInfo;
@@ -240,18 +249,43 @@ public class SportActivity extends AppCompatActivity {
         root.addView(slideWrap);
 
         // 信息面板
+        mInfoScroll = new ScrollView(this);
+        mInfoScroll.setVerticalScrollBarEnabled(true);
+        mInfoScroll.setFillViewport(true); // ★ 关键：内容不足时把子 View 拉伸到 ScrollView 高度
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            0,
+            1.0f
+        );
+        mInfoScroll.setLayoutParams(scrollLp);
+
         mTvInfo = new TextView(this);
         mTvInfo.setText(initInfoText);
         mTvInfo.setTextSize(18);
         mTvInfo.setPadding(dp2px(20), dp2px(24), dp2px(20), dp2px(24));
         mTvInfo.setGravity(Gravity.CENTER);
+
+        // 关键：让 TextView 在 ScrollView 里铺满高度
         LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            0,
-            1.0f
+            ViewGroup.LayoutParams.MATCH_PARENT
         );
         mTvInfo.setLayoutParams(infoLp);
-        root.addView(mTvInfo);
+        mInfoScroll.addView(mTvInfo);
+
+        root.addView(mInfoScroll);
+
+        // ========== 山丘图 ==========
+        // 放在 info 面板之后、底部按钮之前
+        mHillChart = new StepHillView(this, mIsDark);
+        LinearLayout.LayoutParams hillLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp2px(72) // 不算高，可以改成 64 / 80 微调
+        );
+        hillLp.setMargins(0, dp2px(8), 0, dp2px(8));
+        mHillChart.setLayoutParams(hillLp);
+        root.addView(mHillChart);
+        // ======================================
 
         // 底部按钮行
         LinearLayout bottomBtnRow = new LinearLayout(this);
@@ -313,6 +347,8 @@ public class SportActivity extends AppCompatActivity {
                 }
             }
         );
+
+        MyActivity.PublicJavaCallCpp("draw_steps_chart");
     }
 
     /**
@@ -347,6 +383,12 @@ public class SportActivity extends AppCompatActivity {
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
         // 配置变更时再次强制刷一遍运行状态，防止主题样式覆盖
         applyRunningState(mIsRunning);
+
+        if (mHillChart != null) {
+            mHillChart.linePaint.setColor(mIsDark ? 0xFF66CCFF : 0xFF2266AA);
+            mHillChart.fillPaint.setColor(mIsDark ? 0x4466CCFF : 0x442266AA);
+            mHillChart.invalidate();
+        }
     }
 
     private boolean handleSlideTouch(MotionEvent event) {
@@ -454,4 +496,88 @@ public class SportActivity extends AppCompatActivity {
         super.onDestroy();
         mInstance = null;
     }
+
+    /////////////////////////////////////////////////////////////////////////////
+    class StepHillView extends View {
+
+        private int[] mSteps = new int[90];
+        private int mMaxStep = 1;
+        private boolean mDark;
+
+        private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        public StepHillView(Context context, boolean dark) {
+            super(context);
+            mDark = dark;
+            linePaint.setColor(mDark ? 0xFF66CCFF : 0xFF2266AA);
+            fillPaint.setColor(mDark ? 0x4466CCFF : 0x442266AA);
+            fillPaint.setStyle(Paint.Style.FILL);
+        }
+
+        // 对应 C++ 的数据：固定 90 个
+        public void setStepData(ArrayList<Integer> data) {
+            Arrays.fill(mSteps, 0);
+            int maxv = 1;
+            for (int i = 0; i < data.size() && i < 90; i++) {
+                mSteps[i] = data.get(i);
+                if (mSteps[i] > maxv) maxv = mSteps[i];
+            }
+            mMaxStep = maxv;
+            postInvalidate();
+        }
+
+        public void setStepData(int[] data) {
+            Arrays.fill(mSteps, 0);
+            int maxv = 1;
+            int len = Math.min(data.length, 90);
+            for (int i = 0; i < len; i++) {
+                mSteps[i] = data[i];
+                if (mSteps[i] > maxv) maxv = mSteps[i];
+            }
+            mMaxStep = maxv;
+            postInvalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 0 || h <= 0) return;
+
+            Path path = new Path();
+            float stepW = w / 89f;
+            path.moveTo(0, h);
+            for (int i = 0; i < 90; i++) {
+                float x = i * stepW;
+                float ratio = (float) mSteps[i] / mMaxStep;
+                float y = h - ratio * h;
+                path.lineTo(x, y);
+            }
+            path.lineTo(w, h);
+            path.close();
+            canvas.drawPath(path, fillPaint);
+
+            // 再描上边线
+            path.reset();
+            path.moveTo(0, h - ((float) mSteps[0] / mMaxStep) * h);
+            for (int i = 1; i < 90; i++) {
+                float x = i * stepW;
+                float y = h - ((float) mSteps[i] / mMaxStep) * h;
+                path.lineTo(x, y);
+            }
+            canvas.drawPath(path, linePaint);
+        }
+    }
+
+    public void setStepHillData(int[] stepList) {
+        runOnUiThread(() -> {
+            if (mHillChart != null) {
+                mHillChart.setStepData(stepList);
+            }
+        });
+    }
+
+    ///////////////////////////////////////////////////////////////////
 }

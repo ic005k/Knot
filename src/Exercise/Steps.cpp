@@ -71,9 +71,6 @@ Steps::Steps(QWidget *parent) : QDialog(parent), ui(new Ui::Steps) {
   }
   ui->lblGpsInfo->setStyleSheet(lblStyle);
 
-  tmeRefreshSteps = new QTimer(this);
-  connect(tmeRefreshSteps, &QTimer::timeout, this, &Steps::refreshSteps);
-
   QDir gpsdir;
   QString gpspath = iniDir + "/memo/gps/";
   if (!gpsdir.exists(gpspath))
@@ -306,7 +303,7 @@ bool Steps::eventFilter(QObject *obj, QEvent *event) {
 }
 
 void Steps::closeSteps() {
-  tmeRefreshSteps->stop();
+
   saveMovementType();
 
   if (!isAndroid) {
@@ -353,8 +350,6 @@ void Steps::saveSteps() {
 }
 
 void Steps::loadStepsToTable() {
-  if (tmeRefreshSteps->isActive())
-    return;
 
   clearAll();
   m_stepData.clear();
@@ -403,7 +398,12 @@ void Steps::loadStepsToTable() {
     }
   }
 
-  m_stepChart->setStepData(m_stepData);
+  if (isAndroid) {
+    m_Method->execJavaFunc("mInstance", "setStepHillData", "SportActivity",
+                           m_stepData);
+  } else {
+    m_stepChart->setStepData(m_stepData);
+  }
 }
 
 void Steps::openStepsUI() {
@@ -440,18 +440,6 @@ void Steps::openStepsUI() {
 
   m_Reader->initTTS();
 
-  /*
-  // 主动刷新一次天气（用已知位置 or 上次位置）
-  auto *wf = WeatherFetcher::instance();
-  // 1) 先立即把上次结果刷出来（无缓存则自动跳过）
-  wf->replayLastKnown();
-  // 2) 再尝试一次新请求（内部 60s 节流 + inFlight 保护）
-  if (latitude >= -90 && latitude <= 90 && longitude >= -180 &&
-      longitude <= 180) {
-    wf->fetchWeather(latitude, longitude);
-  }
-*/
-
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "openSportActivity", "MyActivity",
                            strGpsInfoShow);
@@ -460,6 +448,8 @@ void Steps::openStepsUI() {
                       mw_one->geometry().width(), mw_one->geometry().height());
     show();
   }
+
+  updateHardSensorSteps();
 }
 
 void Steps::addRecord(QString date, qlonglong steps, QString km) {
@@ -3180,16 +3170,8 @@ void Steps::getRemarks(const QString &strGpsTime) {
   }
 }
 
-void Steps::refreshSteps() { updateHardSensorSteps(); }
-
 void Steps::prepareDestroy() {
   // 1. 定时器
-  if (tmeRefreshSteps) {
-    tmeRefreshSteps->stop();
-    tmeRefreshSteps->disconnect();
-    tmeRefreshSteps->deleteLater();
-    tmeRefreshSteps = nullptr;
-  }
 
   // 2. Geo 线程
   if (geoThread && geoThread->isRunning()) {

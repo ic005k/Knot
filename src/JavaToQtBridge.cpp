@@ -1440,6 +1440,10 @@ void sportBridge(const QString &strType) {
       });
     }
   }
+
+  if (strType == "draw_steps_chart") {
+    m_Steps->updateHardSensorSteps();
+  }
 }
 
 void sportoptionBridge(const QString &strType) {
