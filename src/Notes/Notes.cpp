@@ -1,6 +1,7 @@
 ﻿#include "Notes/Notes.h"
 
 #include "TextMatchDelegate.h"
+#include "UpdateJson.h"
 #include "cmark-gfm-core-extensions.h"
 #include "cmark_wrapper.h"
 #include "defines.h"
@@ -747,8 +748,14 @@ void Notes::processSingleRemoteFile(const QString &file) {
       QString tempFile = iniDir + "temp_notes_ini.tmp";
       if (QFile::exists(tempFile))
         QFile::remove(tempFile);
-      if (QFile::copy(pFile, tempFile)) {
+
+      /*if (QFile::copy(pFile, tempFile)) {
         m_Method->upIniFile(tempFile, kFile);
+        m_Method->delayDelFile(pFile);
+        m_Method->delayDelFile(zFile);
+      }*/
+
+      if (mergeJsonFile(pFile, kFile, QString())) {
         m_Method->delayDelFile(pFile);
         m_Method->delayDelFile(zFile);
       }
