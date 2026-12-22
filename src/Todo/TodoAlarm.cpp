@@ -37,7 +37,6 @@ TodoAlarm::TodoAlarm(QWidget *parent) : QDialog(parent), ui(new Ui::TodoAlarm) {
   ui->lblTodoText->hide();
 
   ui->frameDaily->setContentsMargins(10, 1, 10, 1);
-  ui->lblSelByWeek->setStyleSheet(ui->lblTodoText->styleSheet());
 
   m_Method->set_ToolButtonStyle(this);
 

@@ -426,7 +426,4 @@ public class TodoAlarmActivity extends AppCompatActivity {
         swWeek6.setOnCheckedChangeListener(weekItemListener);
         swWeek7.setOnCheckedChangeListener(weekItemListener);
     }
-
-    @Override
-    public void onBackPressed() {}
 }
