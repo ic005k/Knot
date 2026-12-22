@@ -401,6 +401,7 @@ void Steps::loadStepsToTable() {
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "setStepHillData", "SportActivity",
                            m_stepData);
+    // qInfo() << "m_stepData=" << m_stepData;
   } else {
     m_stepChart->setStepData(m_stepData);
   }

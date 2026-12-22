@@ -38,6 +38,7 @@ public class SportActivity extends AppCompatActivity {
 
     private StepHillView mHillChart;
     private ScrollView mInfoScroll;
+    private TextView mTvHillLabel;
 
     private TextView mTvSpeed;
     private TextView mTvInfo;
@@ -275,14 +276,28 @@ public class SportActivity extends AppCompatActivity {
 
         root.addView(mInfoScroll);
 
+        // 图表标题标签
+        mTvHillLabel = new TextView(this);
+        mTvHillLabel.setText(isZh() ? "步数" : "Steps");
+        mTvHillLabel.setTextSize(12);
+        mTvHillLabel.setGravity(Gravity.CENTER);
+        mTvHillLabel.setTextColor(mIsDark ? 0xFFAAAAAA : 0xFF666666);
+        LinearLayout.LayoutParams hillLabelLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        hillLabelLp.setMargins(0, dp2px(12), 0, 0);
+        mTvHillLabel.setLayoutParams(hillLabelLp);
+        root.addView(mTvHillLabel);
+
         // ========== 山丘图 ==========
-        // 放在 info 面板之后、底部按钮之前
         mHillChart = new StepHillView(this, mIsDark);
         LinearLayout.LayoutParams hillLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            dp2px(72) // 不算高，可以改成 64 / 80 微调
+            dp2px(72)
         );
-        hillLp.setMargins(0, dp2px(8), 0, dp2px(8));
+        // 上面已经有 label 的 12dp margin，这里 top margin 减到 4dp 即可
+        hillLp.setMargins(0, dp2px(4), 0, dp2px(8));
         mHillChart.setLayoutParams(hillLp);
         root.addView(mHillChart);
         // ======================================
@@ -381,13 +396,15 @@ public class SportActivity extends AppCompatActivity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         mIsDark = ImmersiveUtil.applyRealImmersive(this);
-        // 配置变更时再次强制刷一遍运行状态，防止主题样式覆盖
         applyRunningState(mIsRunning);
 
+        if (mTvHillLabel != null) {
+            mTvHillLabel.setText(isZh() ? "步数" : "Steps");
+            mTvHillLabel.setTextColor(mIsDark ? 0xFFAAAAAA : 0xFF666666);
+        }
+
         if (mHillChart != null) {
-            mHillChart.linePaint.setColor(mIsDark ? 0xFF66CCFF : 0xFF2266AA);
-            mHillChart.fillPaint.setColor(mIsDark ? 0x4466CCFF : 0x442266AA);
-            mHillChart.invalidate();
+            mHillChart.updateTheme(mIsDark);
         }
     }
 
@@ -500,37 +517,34 @@ public class SportActivity extends AppCompatActivity {
     /////////////////////////////////////////////////////////////////////////////
     class StepHillView extends View {
 
-        private int[] mSteps = new int[90];
+        private static final int N = 90;
+        private final int[] mSteps = new int[N];
         private int mMaxStep = 1;
-        private boolean mDark;
 
         private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public StepHillView(Context context, boolean dark) {
             super(context);
-            mDark = dark;
-            linePaint.setColor(mDark ? 0xFF66CCFF : 0xFF2266AA);
-            fillPaint.setColor(mDark ? 0x4466CCFF : 0x442266AA);
+            linePaint.setStyle(Paint.Style.STROKE);
             fillPaint.setStyle(Paint.Style.FILL);
+            updateTheme(dark);
         }
 
-        // 对应 C++ 的数据：固定 90 个
-        public void setStepData(ArrayList<Integer> data) {
-            Arrays.fill(mSteps, 0);
-            int maxv = 1;
-            for (int i = 0; i < data.size() && i < 90; i++) {
-                mSteps[i] = data.get(i);
-                if (mSteps[i] > maxv) maxv = mSteps[i];
-            }
-            mMaxStep = maxv;
-            postInvalidate();
+        public void updateTheme(boolean dark) {
+            linePaint.setColor(dark ? 0xFF66CCFF : 0xFF2266AA);
+            linePaint.setStrokeWidth(dp(2));
+            fillPaint.setColor(dark ? 0x3366CCFF : 0x332266AA);
+            axisPaint.setColor(dark ? 0xFF444C55 : 0xFFCCCCCC);
+            axisPaint.setStrokeWidth(dp(1));
+            invalidate();
         }
 
         public void setStepData(int[] data) {
             Arrays.fill(mSteps, 0);
             int maxv = 1;
-            int len = Math.min(data.length, 90);
+            int len = Math.min(data.length, N);
             for (int i = 0; i < len; i++) {
                 mSteps[i] = data[i];
                 if (mSteps[i] > maxv) maxv = mSteps[i];
@@ -542,32 +556,50 @@ public class SportActivity extends AppCompatActivity {
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            int w = getWidth();
-            int h = getHeight();
+            int w = getWidth(),
+                h = getHeight();
             if (w <= 0 || h <= 0) return;
 
-            Path path = new Path();
-            float stepW = w / 89f;
-            path.moveTo(0, h);
-            for (int i = 0; i < 90; i++) {
-                float x = i * stepW;
-                float ratio = (float) mSteps[i] / mMaxStep;
-                float y = h - ratio * h;
-                path.lineTo(x, y);
-            }
-            path.lineTo(w, h);
-            path.close();
-            canvas.drawPath(path, fillPaint);
+            int topPad = dp(4); // 顶部留白，防止峰值贴边
+            int baseY = h - dp(1); // x 轴的位置
+            float dataH = baseY - topPad;
 
-            // 再描上边线
-            path.reset();
-            path.moveTo(0, h - ((float) mSteps[0] / mMaxStep) * h);
-            for (int i = 1; i < 90; i++) {
-                float x = i * stepW;
-                float y = h - ((float) mSteps[i] / mMaxStep) * h;
-                path.lineTo(x, y);
+            // 1) x 轴：水平线，独立绘制
+            canvas.drawLine(0, baseY, w, baseY, axisPaint);
+
+            // 2) 每点占一个槽，居中放置 → 左右各留 half 格做过渡
+            float stepW = (float) w / N;
+            float half = stepW / 2f;
+
+            // 3) 计算每个点的 y（首尾保持真实值）
+            float[] ys = new float[N];
+            for (int i = 0; i < N; i++) {
+                ys[i] = baseY - (mSteps[i] / (float) mMaxStep) * dataH;
             }
-            canvas.drawPath(path, linePaint);
+
+            // 4) 面积填充：左斜线过渡 → 折线 → 右斜线过渡，无竖墙
+            Path fill = new Path();
+            fill.moveTo(0, baseY);
+            fill.lineTo(half, ys[0]); // 左斜线
+            for (int i = 1; i < N; i++) {
+                fill.lineTo(half + i * stepW, ys[i]);
+            }
+            fill.lineTo(w, baseY); // 右斜线
+            fill.close();
+            canvas.drawPath(fill, fillPaint);
+
+            // 5) 折线（不填充也画，保证描边清晰）
+            Path line = new Path();
+            line.moveTo(half, ys[0]);
+            for (int i = 1; i < N; i++) {
+                line.lineTo(half + i * stepW, ys[i]);
+            }
+            canvas.drawPath(line, linePaint);
+        }
+
+        private int dp(int v) {
+            return (int) (v * getResources().getDisplayMetrics().density +
+                0.5f);
         }
     }
 
