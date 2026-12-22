@@ -18,7 +18,7 @@ class TodoAlarm;
 class TodoAlarm : public QDialog {
   Q_OBJECT
 
- public:
+public:
   explicit TodoAlarm(QWidget *parent = nullptr);
   ~TodoAlarm();
   Ui::TodoAlarm *ui;
@@ -34,36 +34,19 @@ class TodoAlarm : public QDialog {
       "border:1px solid gray; } QToolButton:pressed { background-color: "
       "rgb(220,220,230);color:black;}";
 
-  void addBtn(int start, int total, int col, QString flag, bool week);
-
   void setDateTime();
 
   void showAlarmWin(QStringList list);
-  protected:
+
+protected:
   bool eventFilter(QObject *obj, QEvent *evn) override;
- public slots:
+public slots:
   void on_btnBack_clicked();
- private slots:
-
-  void on_btnMinute_clicked();
-
-  void on_btnHour_clicked();
-
-  void on_btnDay_clicked();
-
-  void on_btnMonth_clicked();
-
-  void on_btnYear_clicked();
+private slots:
 
   void on_btnDelDT_clicked();
 
   void on_btnSetDT_clicked();
-
-  void on_btnToday_clicked();
-
-  void on_btnTomorrow_clicked();
-
-  void on_btnNextWeek_clicked();
 
   void on_chkDaily_clicked();
 
@@ -71,9 +54,9 @@ class TodoAlarm : public QDialog {
 
   void on_chkSpeech_clicked();
 
- private:
+private:
   QFont font0;
-  void onBtnClick(QToolButton *btn, QString flag);
+
   QString y, m, d, h, mm;
   void setBtnTitle();
   void onDial(QDial *btn, QString flag);
@@ -87,4 +70,4 @@ class TodoAlarm : public QDialog {
   void showDatePicker();
 };
 
-#endif  // TODOALARM_H
+#endif // TODOALARM_H

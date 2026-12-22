@@ -4,7 +4,7 @@
 #include "defines.h"
 #include "ui_TodoAlarm.h"
 
-TodoAlarm::TodoAlarm(QWidget* parent) : QDialog(parent), ui(new Ui::TodoAlarm) {
+TodoAlarm::TodoAlarm(QWidget *parent) : QDialog(parent), ui(new Ui::TodoAlarm) {
   ui->setupUi(this);
 
   QFont font1 = m_Method->getNewFont(19);
@@ -12,9 +12,7 @@ TodoAlarm::TodoAlarm(QWidget* parent) : QDialog(parent), ui(new Ui::TodoAlarm) {
   ui->btnBack->setFont(font1);
   ui->btnDelDT->setFont(font1);
   ui->btnSetDT->setFont(font1);
-  ui->btnToday->setFont(font1);
-  ui->btnTomorrow->setFont(font1);
-  ui->btnNextWeek->setFont(font1);
+
   ui->btnTestSpeech->setFont(font1);
 
   font0 = m_Method->getNewFont(16);
@@ -35,16 +33,7 @@ TodoAlarm::TodoAlarm(QWidget* parent) : QDialog(parent), ui(new Ui::TodoAlarm) {
   ui->lblTodoText->setStyleSheet(mw_one->labelNormalStyleSheet);
   QFont font = this->font();
   font.setBold(true);
-  ui->btnYear->setFont(font);
-  ui->btnMonth->setFont(font);
-  ui->btnDay->setFont(font);
-  ui->btnHour->setFont(font);
-  ui->btnMinute->setFont(font);
 
-  ui->frameDT->hide();
-  ui->btnToday->hide();
-  ui->btnTomorrow->hide();
-  ui->btnNextWeek->hide();
   ui->lblTodoText->hide();
 
   ui->frameDaily->setContentsMargins(10, 1, 10, 1);
@@ -83,7 +72,7 @@ void TodoAlarm::initDlg() {
 
   this->setModal(true);
   this->installEventFilter(this);
-  if (!isAndroid) on_btnYear_clicked();
+
   ui->btnSetDT->setFocus();
 }
 
@@ -91,17 +80,11 @@ void TodoAlarm::setBtnTitle() {
   QString strDT;
   strDT = y + "-" + m + "-" + d + " " + h + ":" + mm;
   ui->dateTimeEdit->setDateTime(QDateTime::fromString(strDT, "yyyy-M-d HH:mm"));
-
-  ui->btnYear->setText(y + "\n" + tr("Year"));
-  ui->btnMonth->setText(m + "\n" + tr("Month"));
-  ui->btnDay->setText(d + "\n" + tr("Day"));
-  ui->btnHour->setText(h + "\n" + tr("Hour"));
-  ui->btnMinute->setText(mm + "\n" + tr("Minute"));
 }
 
-bool TodoAlarm::eventFilter(QObject* obj, QEvent* evn) {
+bool TodoAlarm::eventFilter(QObject *obj, QEvent *evn) {
   if (evn->type() == QEvent::KeyRelease) {
-    QKeyEvent* keyEvent = static_cast<QKeyEvent*>(evn);
+    QKeyEvent *keyEvent = static_cast<QKeyEvent *>(evn);
     if (keyEvent->key() == Qt::Key_Back) {
       on_btnBack_clicked();
       return true;
@@ -116,43 +99,6 @@ void TodoAlarm::on_btnBack_clicked() {
   m_Method->stopPlayRecord();
   close();
 }
-
-void TodoAlarm::on_btnYear_clicked() {
-  showDatePicker();
-  addBtn(QDate::currentDate().year(), 9, 3, tr("Year"), false);
-}
-
-void TodoAlarm::on_btnMonth_clicked() {
-  showDatePicker();
-  addBtn(1, 12, 3, tr("Month"), false);
-}
-
-void TodoAlarm::on_btnDay_clicked() {
-  showDatePicker();
-
-  int maxDay = 0;
-  QString sy = ui->btnYear->text().split("\n").at(0);
-  QString sm = ui->btnMonth->text().split("\n").at(0);
-  maxDay = mw_one->getMaxDay(sy, sm);
-
-  addBtn(1, maxDay, 6, tr("Day"), true);
-}
-
-void TodoAlarm::on_btnHour_clicked() {
-  showTimePicker();
-  addDial(0, 23, tr("Hour"));
-}
-
-void TodoAlarm::on_btnMinute_clicked() {
-  showTimePicker();
-  addDial(0, 59, tr("Minute"));
-}
-
-void TodoAlarm::addBtn(int start, int total, int col, QString flag, bool week) {
-
-}
-
-void TodoAlarm::onBtnClick(QToolButton* btn, QString flag) {}
 
 void TodoAlarm::on_btnDelDT_clicked() {
   mw_one->m_Todo->on_DelAlarm();
@@ -179,53 +125,19 @@ void TodoAlarm::on_btnSetDT_clicked() {
 
 void TodoAlarm::addDial(int min, int max, QString flag) {}
 
-void TodoAlarm::onDial(QDial* btn, QString flag) {
+void TodoAlarm::onDial(QDial *btn, QString flag) {
   if (flag == tr("Hour")) {
     h = QString::number(btn->sliderPosition());
-    if (h.length() == 1) h = "0" + h;
+    if (h.length() == 1)
+      h = "0" + h;
   }
 
   if (flag == tr("Minute")) {
     mm = QString::number(btn->sliderPosition());
-    if (mm.length() == 1) mm = "0" + mm;
+    if (mm.length() == 1)
+      mm = "0" + mm;
   }
   setBtnTitle();
-}
-
-void TodoAlarm::on_btnToday_clicked() {
-  int day = QDate::currentDate().day();
-  y = QString::number(QDate::currentDate().year());
-  m = QString::number(QDate::currentDate().month());
-  d = QString::number(day);
-
-  setBtnTitle();
-  if (!isAndroid) on_btnDay_clicked();
-}
-
-void TodoAlarm::on_btnTomorrow_clicked() {
-  QDateTime time = QDateTime::currentDateTime();
-  QString str = time.addDays(+1).toString("yyyy-M-d");
-  y = str.split("-").at(0);
-  m = str.split("-").at(1);
-  d = str.split("-").at(2);
-
-  setBtnTitle();
-  if (!isAndroid) on_btnDay_clicked();
-}
-
-void TodoAlarm::on_btnNextWeek_clicked() {
-  int week = QDate::currentDate().dayOfWeek();
-  int x = 8 - week;
-
-  QDateTime time = QDateTime::currentDateTime();
-  QString str = time.addDays(+x).toString("yyyy-M-d");
-
-  y = str.split("-").at(0);
-  m = str.split("-").at(1);
-  d = str.split("-").at(2);
-
-  setBtnTitle();
-  if (!isAndroid) on_btnDay_clicked();
 }
 
 void TodoAlarm::on_chkDaily_clicked() {
@@ -241,9 +153,11 @@ void TodoAlarm::on_chkDaily_clicked() {
 
 void TodoAlarm::on_btnTestSpeech_clicked() {
   int count = mw_one->m_Todo->getCount();
-  if (count == 0) return;
+  if (count == 0)
+    return;
   int row = mw_one->m_Todo->getCurrentIndex();
-  if (row < 0) return;
+  if (row < 0)
+    return;
 
   bool isVoice = mw_one->m_Todo->isVoice(row);
 
@@ -288,9 +202,11 @@ void TodoAlarm::setDateTime() {
   h = list.at(3);
   mm = list.at(4);
 
-  if (h.length() == 1) h = "0" + h;
+  if (h.length() == 1)
+    h = "0" + h;
   int n_mm = mm.toInt();
-  if (n_mm < 10) mm = "0" + QString::number(n_mm);
+  if (n_mm < 10)
+    mm = "0" + QString::number(n_mm);
   setBtnTitle();
 }
 
