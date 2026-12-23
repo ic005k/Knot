@@ -595,7 +595,7 @@ void notesBridge(const QString &strType) {
   }
 }
 
-void mainuiBridge(const QString &strType) {
+void mainmenuBridge(const QString &strType) {
   // MainMenu==========================================================
 
   if (strType.startsWith("add_tab_confirm|==|")) {
@@ -1548,7 +1548,9 @@ void preferenceBridge(const QString &strType) {
     QStringList list = strType.split("|==|");
     if (list.size() == 6) {
       QTimer::singleShot(100, mw_one, [list]() {
-        iniPreferences->setValue("/Options/maxcon", list.at(1));
+        QString maxcon = list.at(1);
+        iniPreferences->setValue("/Options/maxcon", maxcon);
+        mw_one->m_Preferences->ui->editConcurrency->setText(maxcon);
         iniPreferences->setValue(
             "/Options/aiindex",
             mw_one->m_Preferences->ui->cboxEndpoint->currentIndex());
@@ -1748,7 +1750,7 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
 
           maintoolbarBridge(strType);
 
-          mainuiBridge(strType);
+          mainmenuBridge(strType);
 
           todoBridge(strType);
 
