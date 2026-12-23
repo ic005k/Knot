@@ -1727,20 +1727,32 @@ void Todo::on_btnEdit_clicked() {
     return;
   QString strText = getItemTodoText(idx);
 
-  bool ok = false;
-  QString newName = QInputDialog::getText(
-      this, tr("Edit"), tr("Enter new content:"), QLineEdit::Normal,
-      strText, // 默认填入旧内容，方便用户修改
-      &ok);
+  // 1. 创建 QInputDialog 实例，而非使用静态函数
+  QInputDialog dialog(this);
+  dialog.setWindowTitle(tr("Edit"));
+  dialog.setLabelText(tr("Enter new content:"));
+  dialog.setTextValue(strText);
 
-  // 用户点击了【确定】且输入内容非空
-  if (ok && !newName.trimmed().isEmpty()) {
-    newName = newName.trimmed();
-    modifyTodoText(idx, newName);
-  } else if (ok) {
-    // 用户点了确定但输入为空，给出提示
-    QMessageBox::warning(this, tr("Edit Failed"),
-                         tr("Content cannot be empty!"));
+  // 2. 关键：告知对话框使用 QPlainTextEdit 进行输入
+  dialog.setOption(QInputDialog::UsePlainTextEditForTextInput);
+
+  // 3. 找到内部的 QPlainTextEdit 并开启自动换行
+  if (QPlainTextEdit *textEdit = dialog.findChild<QPlainTextEdit *>()) {
+    // 设置为在控件宽度处换行，这是实现“自动换行”的关键
+    textEdit->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    // 可选：确保单词边界换行，这是默认的 wordWrapMode，通常无需额外设置
+    // textEdit->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+  }
+
+  // 4. 执行对话框
+  if (dialog.exec() == QDialog::Accepted) {
+    QString newName = dialog.textValue().trimmed();
+    if (!newName.isEmpty()) {
+      modifyTodoText(idx, newName);
+    } else {
+      QMessageBox::warning(this, tr("Edit Failed"),
+                           tr("Content cannot be empty!"));
+    }
   }
 }
 
