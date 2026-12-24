@@ -408,9 +408,6 @@ void Steps::loadStepsToTable() {
 }
 
 void Steps::openStepsUI() {
-  // 延迟一小段时间再触发，避免模块快速切换时反复启停
-  QTimer::singleShot(500, m_NotesList, &NotesList::rebuilderNotesVector);
-
   int btnh = ui->rbCycling->height();
   auto btn0 = ui->btnAIExerciseSuggestions;
   btn0->setIconSize(QSize(btnh - 3, btnh - 3));
