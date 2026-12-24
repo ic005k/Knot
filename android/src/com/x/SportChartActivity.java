@@ -160,6 +160,20 @@ public class SportChartActivity extends AppCompatActivity {
                 }
                 itemRoot.addView(statContainer);
 
+                // ========== 新增坡度棒，放在海拔图上方 ==========
+                GradientBarView gradientBar = new GradientBarView(
+                    this,
+                    mIsDark
+                );
+                LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                barLp.setMargins(0, dp(4), 0, dp(4));
+                gradientBar.setLayoutParams(barLp);
+                gradientBar.setTag("gradBar_" + idx); // 用 tag 方便后面查找
+                itemRoot.addView(gradientBar);
+
                 SportChartView chartView = new SportChartView(
                     this,
                     mIsDark,
@@ -226,7 +240,7 @@ public class SportChartActivity extends AppCompatActivity {
             View itemView = mScrollContentContainer.getChildAt(recordIndex);
             if (!(itemView instanceof LinearLayout)) return;
             LinearLayout itemLl = (LinearLayout) itemView;
-            SportChartView chart = (SportChartView) itemLl.getChildAt(1);
+            SportChartView chart = (SportChartView) itemLl.getChildAt(2);
             if (chart != null) chart.setSpeedData(speedArr);
         });
     }
@@ -236,7 +250,7 @@ public class SportChartActivity extends AppCompatActivity {
             View itemView = mScrollContentContainer.getChildAt(recordIndex);
             if (!(itemView instanceof LinearLayout)) return;
             LinearLayout itemLl = (LinearLayout) itemView;
-            SportChartView chart = (SportChartView) itemLl.getChildAt(1);
+            SportChartView chart = (SportChartView) itemLl.getChildAt(2);
             if (chart != null) chart.setAltitudeData(altArr);
         });
     }
@@ -249,7 +263,7 @@ public class SportChartActivity extends AppCompatActivity {
                 if (!(itemView instanceof LinearLayout)) continue;
                 SportChartView chart = (SportChartView) (
                     (LinearLayout) itemView
-                ).getChildAt(1);
+                ).getChildAt(2);
                 if (chart != null) chart.setSpeedData(speedList.get(i));
             }
         });
@@ -263,7 +277,7 @@ public class SportChartActivity extends AppCompatActivity {
                 if (!(itemView instanceof LinearLayout)) continue;
                 SportChartView chart = (SportChartView) (
                     (LinearLayout) itemView
-                ).getChildAt(1);
+                ).getChildAt(2);
                 if (chart != null) chart.setAltitudeData(altList.get(i));
             }
         });
@@ -757,6 +771,118 @@ public class SportChartActivity extends AppCompatActivity {
     public void dismissAiLoadingDialog() {
         runOnUiThread(() -> {
             MyActivity.dismissAiLoadingDialog(mAiLoadingDialog);
+        });
+    }
+
+    public static class GradientBarView extends View {
+
+        private final boolean mDarkMode;
+        private final float mDensity;
+        // 顺序：上坡、平路、下坡
+        private double[] mRatio = { 0, 0, 0 };
+        private final Paint mPaintUp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mPaintFlat = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mPaintDown = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int mBarHeightDp = 12;
+        private int mRadiusDp = 4;
+
+        public GradientBarView(Context context, boolean isDark) {
+            super(context);
+            mDarkMode = isDark;
+            mDensity = context.getResources().getDisplayMetrics().density;
+            // 颜色，你可以微调
+            mPaintUp.setColor(0xFFFF9800); // 橙色 上坡
+            mPaintFlat.setColor(0xFFB3E5FC); // 淡蓝 平路
+            mPaintDown.setColor(0xFFC8E6C9); // 淡绿 下坡
+        }
+
+        public void setRatio(double[] ratio) {
+            if (ratio == null || ratio.length < 3) {
+                mRatio = new double[] { 0, 0, 0 };
+            } else {
+                mRatio = ratio.clone();
+            }
+            invalidate();
+        }
+
+        private int dpInner(int dpVal) {
+            return (int) (dpVal * mDensity + 0.5f);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int h = dpInner(mBarHeightDp);
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), h);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 0 || h <= 0) return;
+
+            // 归一化，防止总和不是 1
+            double sum = mRatio[0] + mRatio[1] + mRatio[2];
+            if (sum <= 0) return;
+            double up = mRatio[0] / sum;
+            double flat = mRatio[1] / sum;
+            double down = mRatio[2] / sum;
+
+            float x0 = 0f;
+            float r = dpInner(mRadiusDp);
+            RectF rect = new RectF();
+
+            // 上坡段
+            float wUp = (float) (w * up);
+            rect.set(x0, 0, x0 + wUp, h);
+            canvas.drawRoundRect(rect, r, r, mPaintUp);
+            x0 += wUp;
+
+            // 平路段
+            float wFlat = (float) (w * flat);
+            rect.set(x0, 0, x0 + wFlat, h);
+            canvas.drawRoundRect(rect, r, r, mPaintFlat);
+            x0 += wFlat;
+
+            // 下坡段
+            float wDown = (float) (w * down);
+            rect.set(x0, 0, x0 + wDown, h);
+            canvas.drawRoundRect(rect, r, r, mPaintDown);
+        }
+    }
+
+    /**
+     * C++ 调用：更新单条记录的坡度分段比例
+     * @param recordIndex 记录下标
+     * @param ratioArr [上坡,平路,下坡]
+     */
+    public void setRecordGradientData(int recordIndex, double[] ratioArr) {
+        runOnUiThread(() -> {
+            View itemView = mScrollContentContainer.getChildAt(recordIndex);
+            if (!(itemView instanceof LinearLayout)) return;
+            LinearLayout itemLl = (LinearLayout) itemView;
+            // 顺序：statContainer(0) -> gradientBar(1) -> chartView(2)
+            View barView = itemLl.getChildAt(1);
+            if (barView instanceof GradientBarView) {
+                ((GradientBarView) barView).setRatio(ratioArr);
+            }
+        });
+    }
+
+    // 批量刷新，和 refreshAllAltData 配套
+    public void refreshAllGradientData(ArrayList<double[]> gradList) {
+        runOnUiThread(() -> {
+            for (int i = 0; i < gradList.size(); i++) {
+                if (i >= mScrollContentContainer.getChildCount()) break;
+                View itemView = mScrollContentContainer.getChildAt(i);
+                if (!(itemView instanceof LinearLayout)) continue;
+                LinearLayout itemLl = (LinearLayout) itemView;
+                View barView = itemLl.getChildAt(1);
+                if (barView instanceof GradientBarView) {
+                    ((GradientBarView) barView).setRatio(gradList.get(i));
+                }
+            }
         });
     }
 }

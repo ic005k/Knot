@@ -1511,10 +1511,35 @@ void Steps::refreshSportChart(QStringList listText, QList<QVariantList> m_Speed,
   // 1. 构建与打开时相同格式的数据列表
 
   // 2. 构造 Java ArrayList<String>
+  QList<QVariantList> m_GradientData;
+  // 匹配浮点数（也支持整数），例如 2.32 / 8.90 / 100
+  static const QRegularExpression re(QStringLiteral(R"(\d+(?:\.\d+)?)"));
   QJniObject jArrayList("java/util/ArrayList", "()V");
   for (const QString &item : listText) {
     QJniObject jItem = QJniObject::fromString(item);
     jArrayList.callMethod<void>("add", "(Ljava/lang/Object;)Z", jItem.object());
+    ///////////////////////////////////
+    QStringList l1 = item.split("===");
+    QString text = l1.at(l1.count() - 1);
+    // qInfo() << "text=" << text;
+
+    QVector<double> numbers;
+    auto it = re.globalMatch(text);
+    while (it.hasNext()) {
+      QRegularExpressionMatch match = it.next();
+      bool ok = false;
+      double v = match.captured(0).toDouble(&ok);
+      if (ok)
+        numbers.append(v);
+    }
+    // qInfo() << "numbers=" << numbers;
+    //  转成 QVariantList 再 append
+    QVariantList vl;
+    vl.reserve(numbers.size());
+    for (double v : numbers) {
+      vl.append(v); // QVariant 可从 double 隐式构造
+    }
+    m_GradientData.append(vl);
   }
 
   QJniEnvironment env;
@@ -1547,6 +1572,20 @@ void Steps::refreshSportChart(QStringList listText, QList<QVariantList> m_Speed,
                                    jItem.object());
   }
 
+  QJniObject jArrayListGrad("java/util/ArrayList", "()V");
+  for (const QVariantList &item : m_GradientData) {
+    jdoubleArray jArr = env->NewDoubleArray(item.size());
+    QVector<double> buffer;
+    buffer.reserve(item.size());
+    for (const QVariant &v : item) {
+      buffer.append(v.toDouble());
+    }
+    env->SetDoubleArrayRegion(jArr, 0, item.size(), buffer.constData());
+    QJniObject jItem = QJniObject::fromLocalRef(jArr);
+    jArrayListGrad.callMethod<void>("add", "(Ljava/lang/Object;)Z",
+                                    jItem.object());
+  }
+
   // 3. 通过静态实例调用 refreshCardList
   QJniObject instance = QJniObject::getStaticObjectField(
       "com/x/SportChartActivity", "mInstance", "Lcom/x/SportChartActivity;");
@@ -1566,6 +1605,9 @@ void Steps::refreshSportChart(QStringList listText, QList<QVariantList> m_Speed,
                               jArrayListSpeed.object());
     instance.callMethod<void>("refreshAllAltData", "(Ljava/util/ArrayList;)V",
                               jArrayListAlt.object());
+    instance.callMethod<void>("refreshAllGradientData",
+                              "(Ljava/util/ArrayList;)V",
+                              jArrayListGrad.object());
   }
 
   qInfo() << "Sport List=" << listText;
