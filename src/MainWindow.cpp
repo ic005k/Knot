@@ -404,14 +404,6 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     return;
   }
 
-#ifdef Q_OS_ANDROID
-  if (m_Preferences->isFontChange) {
-    stopJavaTimer();
-    event->accept();
-    return;
-  }
-#endif
-
   m_NotesList->safeExitLlama();
 
   saveNeedSyncNotes();
@@ -522,27 +514,7 @@ void MainWindow::on_twItemClicked() {
     max_day = getMaxDay(sy, sm);
   }
 
-  if (nMainChartType == 0) {
-    QString str = stra + " " + CurrentYear;
-    QString strYearMonth = get_Year(str) + get_Month(str);
-    if (!isTabChanged) {
-      if (strYearMonth == CurrentYearMonth)
-        return;
-    } else
-      isTabChanged = false;
-    startRead(strDate);
-  }
-
-  if (nMainChartType == 1) {
-    if (!isTabChanged) {
-      if (parentItem != pItem) {
-        startRead(strDate);
-      }
-    } else {
-      startRead(strDate);
-      isTabChanged = false;
-    }
-  }
+  startRead(strDate);
 }
 
 void MainWindow::on_twItemDoubleClicked() {
@@ -852,15 +824,6 @@ void MainWindow::changeEvent(QEvent *event) {
   }
 }
 
-void MainWindow::stopJavaTimer() {
-#ifdef Q_OS_ANDROID
-
-  QJniObject jo = QNativeInterface::QAndroidApplication::context();
-  jo.callStaticMethod<int>("com.x/MyService", "stopTimer", "()I");
-
-#endif
-}
-
 QString MainWindow::getYMD(QString date) {
   QStringList list = date.split(" ");
   QString str;
@@ -908,13 +871,6 @@ void MainWindow::ReadChartData() {
 
   strY = get_Year(readDate);
   strM = get_Month(readDate);
-
-  if (nMainChartType == 0) {
-    drawMonthChart();
-  }
-  if (nMainChartType == 1) {
-    drawDayChart();
-  }
 
   get_Today(tw);
   init_Stats(tw);

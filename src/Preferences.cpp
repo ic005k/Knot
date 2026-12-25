@@ -48,8 +48,6 @@ Preferences::Preferences(QWidget *parent)
   ui->lblModel->setText(tr("Local Model List:") + "\n"
                                                   R"((~\.Knot\model))");
 
-  isFontChange = false;
-
   // 只能输入 1~50 的整数，彻底禁止输入超过 50 的数字
   QRegularExpression rx("^(?:[1-9]|[1-4][0-9]|50)$");
   QRegularExpressionValidator *validator =

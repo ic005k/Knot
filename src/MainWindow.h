@@ -212,8 +212,6 @@ public:
   void init_Options();
 
   QStringList chartCategories;
-  QList<QVariant> qmlFreqValues;
-  QList<QVariant> qmlAmountValues;
 
   AboutThis *m_AboutThis;
   EditRecord *m_EditRecord;
@@ -241,7 +239,6 @@ public:
   static QTreeWidget *get_tw(int tabIndex);
 
   static QStringList get_MonthList(QString strY, QString strM);
-  static void drawMonthChart();
 
   static void SaveFile(QString);
 
@@ -249,10 +246,8 @@ public:
 
   void startSave(QString);
   void startRead(QString);
-  static void drawDayChart();
-  static void readDataInThread(int ExceptIndex);
 
-  void stopJavaTimer();
+  static void readDataInThread(int ExceptIndex);
 
   QString getYMD(QString date);
   bool bakData();

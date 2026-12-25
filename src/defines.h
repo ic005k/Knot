@@ -198,8 +198,6 @@ inline int fontSize, defaultFontSize, red, iPage, sPos, totallines, s_y1, s_m1,
 inline double totalAmount = 0;
 inline int totalFreq = 0;
 
-inline int nMainChartType = 0;
-
 inline int chartMax = 5;
 inline int baseLines = 50;
 inline int htmlIndex = 0;

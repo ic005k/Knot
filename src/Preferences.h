@@ -55,7 +55,6 @@ public:
   void saveAIConfig();
   bool devMode = false;
 
-  bool isFontChange = false;
   void saveOptions();
 
   void initOptions();
