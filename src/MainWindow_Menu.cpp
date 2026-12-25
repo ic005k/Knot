@@ -32,7 +32,6 @@ void MainWindow::addMyTab(const QString &customTabText) {
   mw_one->ui->tabWidget->setCurrentIndex(count);
 
   saveTab();
-  strLatestModify = tr("Add Tab") + " ( " + customTabText + " ) ";
 }
 
 void MainWindow::delTab() {
@@ -41,8 +40,6 @@ void MainWindow::delTab() {
     return;
 
   QString tab_name = mw_one->ui->tabWidget->tabText(index);
-
-  strLatestModify = tr("Del Tab") + " ( " + tab_name + " ) ";
 
   QString date_time = m_Notes->getDateTimeStr();
   m_Method->saveRecycleTabName(date_time, tab_name);
@@ -175,7 +172,6 @@ void MainWindow::renameTab(const QString &newName) {
 
   ui->tabWidget->setTabText(index, newName);
   saveTab();
-  strLatestModify = tr("Rename Tab");
 }
 
 void MainWindow::init_Menu(QMenu *mainMenu) {

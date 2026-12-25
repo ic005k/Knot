@@ -282,11 +282,6 @@ void MainWindow::bakDataDone() {
     if (zipFile.exists()) {
       QString fileSize = m_Method->getFileSize(zipFile.size(), 2);
 
-      QString bakInfo =
-          QString("%1\n%2\n%3")
-              .arg(QDateTime::currentDateTime().toString("yyyy-M-d HH:mm:ss"),
-                   strLatestModify, fileSize);
-
       QString msgContent = tr("The data was exported successfully.") + "\n\n" +
                            zipfile + "\n\n" + fileSize;
 

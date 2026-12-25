@@ -8,7 +8,7 @@
 
 void Notes::saveMDFile() {
 #ifndef Q_OS_ANDROID
-  mw_one->strLatestModify = tr("Modi Notes");
+
   if (isTextChange) {
     newText = getFullText();
     newText = formatMDText(newText);

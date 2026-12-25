@@ -90,8 +90,6 @@ Todo::~Todo() { delete ui; }
 void Todo::keyReleaseEvent(QKeyEvent *event) { Q_UNUSED(event); }
 
 void Todo::saveTodo() {
-  mw_one->strLatestModify = tr("Modi Todo");
-
   highCount = 0;
 
   // 获取数据

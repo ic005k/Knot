@@ -152,8 +152,6 @@ public:
 
   bool isOpenSearchResult = false;
 
-  QString strLatestModify = tr("None");
-
   QDialog *dlgProg = nullptr;
 
   void setMini();

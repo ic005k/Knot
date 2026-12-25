@@ -313,8 +313,6 @@ bool MainWindow::del_Data(QTreeWidget *tw) {
 
       // if (!showConfirm(str, strTip + "\n\n" + str1)) return false;
 
-      strLatestModify = tr("Del Item") + " ( " + getTabText() + " ) ";
-
       topItem->removeChild(topItem->child(childCount - 1));
       topItem->setTextAlignment(1, Qt::AlignHCenter | Qt::AlignVCenter);
 

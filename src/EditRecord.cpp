@@ -32,15 +32,9 @@ void EditRecord::on_btnOk_clicked() {
   if (!isAdd) {
     modify_Data(timeLabel, strAmount, strCate, strDeta);
 
-    mw_one->strLatestModify =
-        QObject::tr("Modify Item") + " ( " + mw_one->getTabText() + " ) ";
-
   } else {
     add_Data(mw_one->get_tw(mw_one->ui->tabWidget->currentIndex()), timeLabel,
              strAmount, strCate, strDeta);
-
-    mw_one->strLatestModify =
-        QObject::tr("Add Item") + " ( " + mw_one->getTabText() + " ) ";
   }
 
   // Save Category Text
@@ -66,32 +60,6 @@ void EditRecord::on_btnOk_clicked() {
 
   mw_one->startSave("tab");
 }
-
-void EditRecord::on_btn7_clicked() { set_Amount("7"); }
-
-void EditRecord::on_btn8_clicked() { set_Amount("8"); }
-
-void EditRecord::on_btn9_clicked() { set_Amount("9"); }
-
-void EditRecord::on_btn4_clicked() { set_Amount("4"); }
-
-void EditRecord::on_btn5_clicked() { set_Amount("5"); }
-
-void EditRecord::on_btn6_clicked() { set_Amount("6"); }
-
-void EditRecord::on_btn1_clicked() { set_Amount("1"); }
-
-void EditRecord::on_btn2_clicked() { set_Amount("2"); }
-
-void EditRecord::on_btn3_clicked() { set_Amount("3"); }
-
-void EditRecord::on_btn0_clicked() { set_Amount("0"); }
-
-void EditRecord::on_btnDot_clicked() { set_Amount("."); }
-
-void EditRecord::on_btnDel_clicked() {}
-
-void EditRecord::set_Amount(QString Number) {}
 
 void EditRecord::on_btnType_clicked() {
   if (!isAndroid) {

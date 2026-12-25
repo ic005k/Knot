@@ -206,8 +206,7 @@ void NotesList::saveNotesList() {
   }).then([this, version]() {
     // ✅ 只有最新版本的回调才更新 UI 状态
     if (version == m_saveVersion.load(std::memory_order_relaxed)) {
-      if (mw_one)
-        mw_one->strLatestModify = tr("Modi Notes List");
+
       m_Notes->isSaveNotesConfig = true;
     }
   });
