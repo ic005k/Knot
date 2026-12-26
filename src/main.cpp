@@ -34,9 +34,6 @@
 #include "src/AI/GlobalAI.h"
 #include "src/Comm/AppLogger.h"
 
-extern void RegJni16(const char *myClassName);
-extern void RegJni18(const char *myClassName);
-extern void RegJni19(const char *myClassName);
 extern void RegJni20(const char *myClassName);
 extern void RegJniAiLink(const char *myClassName);
 extern void RegJniParsePreview(const char *myClassName);
@@ -247,13 +244,10 @@ int main(int argc, char *argv[]) {
 
   RegJniPublicJavaCallCpp("com/x/MyService");
   RegJni20("com/x/MyService");
-  RegJni18(ANDROID_MAIN_ACTIVITY);
-  RegJni19(ANDROID_MAIN_ACTIVITY);
   RegJniPublicJavaCallCpp("com/x/MyService");
   RegJniPublicJavaCallCpp("com/x/ClockActivity");
   RegJniPublicJavaCallCpp("com/x/ShareReceiveActivity");
   RegJniPublicJavaCallCpp("com/x/NoteEditor");
-  RegJni16("com/x/NoteEditor");
   RegJniAiLink("com/x/NoteEditor");
   RegJniParsePreview("com/x/NoteEditor");
   RegJniSendQuestion("com/x/NoteEditor");

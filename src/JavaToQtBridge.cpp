@@ -8,11 +8,6 @@
 
 #ifdef Q_OS_ANDROID
 
-static void JavaNotify_14();
-
-static void JavaNotify_16();
-static void JavaNotify_18();
-static void JavaNotify_19();
 static void JavaNotify_20(JNIEnv *env, jclass clazz, jstring sentence);
 
 // AI Link Native方法声明（标准JNI静态方法参数）
@@ -52,50 +47,6 @@ static void execDeskShortcut() {
         QTimer::singleShot(100, mw_one, []() { mw_one->execDeskShortcut(); });
       },
       Qt::QueuedConnection);
-}
-
-static void JavaNotify_14() {
-  QString flag = m_Method->getDateTimeFlag();
-  // UI逻辑通过invokeMethod抛到UI主线程执行
-  QMetaObject::invokeMethod(
-      qApp,
-      [=]() {
-        if (flag == "todo") {
-          mw_one->m_TodoAlarm->setDateTime();
-        } else if (flag == "gpslist") {
-          // m_Steps->ui->btnGetGpsListData->click();
-        } else {
-          mw_one->m_DateSelector->ui->btnOk->click();
-        }
-      },
-      Qt::QueuedConnection);
-
-  qDebug() << "C++ JavaNotify_14";
-}
-
-static void JavaNotify_16() {
-  QTimer::singleShot(100, mw_one, []() { m_Notes->refreshNote(); });
-
-  qDebug() << "C++ JavaNotify_16";
-}
-
-static void JavaNotify_18() {
-  // 屏幕熄了（锁屏）
-  QTimer::singleShot(100, mw_one, []() {
-
-  });
-
-  qDebug() << "C++ JavaNotify_18";
-}
-
-static void JavaNotify_19() {
-  // TTS播放长文本完成
-  QMetaObject::invokeMethod(
-      qApp,
-      []() { // mw_one->ui->btnStopSpeak->click();
-      },
-      Qt::QueuedConnection);
-  qDebug() << "C++ JavaNotify_19";
 }
 
 static void JavaNotify_20(JNIEnv *env, jclass clazz, jstring sentence) {
@@ -241,6 +192,10 @@ static void sendQuestionToCpp(JNIEnv *env, jclass clazz, jstring questionText) {
 void notesBridge(const QString &strType) {
   if (strType == "gen_cursor_text") {
     safeDelayedInvoke(100, []() { m_NotesList->genCursorText(); });
+  }
+
+  if (strType == "refresh_note_view") {
+    safeDelayedInvoke(100, []() { m_Notes->refreshNote(); });
   }
 
   if (strType == "exec_desktop_shortcut") {
@@ -1757,15 +1712,6 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
 
 //============== JNI 方法注册数组  ===========================
 
-static const JNINativeMethod gMethods16[] = {
-    {"CallJavaNotify_16", "()V", (void *)JavaNotify_16}};
-
-static const JNINativeMethod gMethods18[] = {
-    {"CallJavaNotify_18", "()V", (void *)JavaNotify_18}};
-
-static const JNINativeMethod gMethods19[] = {
-    {"CallJavaNotify_19", "()V", (void *)JavaNotify_19}};
-
 static const JNINativeMethod gMethods20[] = {
     {"CallJavaNotify_20", "(Ljava/lang/String;)V", (void *)JavaNotify_20}};
 
@@ -1784,72 +1730,6 @@ static const JNINativeMethod gMethodsPublicJavaCallCpp[] = {
     {"PublicJavaCallCpp", "(Ljava/lang/String;)V", (void *)PublicJavaCallCpp}};
 
 ///// 注册函数 //////////////////////////////////////////////////////////////
-
-void RegJni16(const char *myClassName) {
-  QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {
-    QJniEnvironment Environment;
-    const char *mClassName = myClassName;
-    jclass j_class;
-    j_class = Environment->FindClass(mClassName);
-    if (j_class == nullptr) {
-      qDebug() << "erro clazz";
-      return;
-    }
-    jint mj = Environment->RegisterNatives(
-        j_class, gMethods16, sizeof(gMethods16) / sizeof(gMethods16[0]));
-    if (mj != JNI_OK) {
-      qDebug() << "register native method failed!";
-      return;
-    } else {
-      qDebug() << "RegisterNatives16 success!";
-    }
-  });
-  qDebug() << "++++++++++++++++++++++++";
-}
-
-void RegJni18(const char *myClassName) {
-  QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {
-    QJniEnvironment Environment;
-    const char *mClassName = myClassName;
-    jclass j_class;
-    j_class = Environment->FindClass(mClassName);
-    if (j_class == nullptr) {
-      qDebug() << "erro clazz";
-      return;
-    }
-    jint mj = Environment->RegisterNatives(
-        j_class, gMethods18, sizeof(gMethods18) / sizeof(gMethods18[0]));
-    if (mj != JNI_OK) {
-      qDebug() << "register native method failed!";
-      return;
-    } else {
-      qDebug() << "RegisterNatives18 success!";
-    }
-  });
-  qDebug() << "++++++++++++++++++++++++";
-}
-
-void RegJni19(const char *myClassName) {
-  QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {
-    QJniEnvironment Environment;
-    const char *mClassName = myClassName;
-    jclass j_class;
-    j_class = Environment->FindClass(mClassName);
-    if (j_class == nullptr) {
-      qDebug() << "erro clazz";
-      return;
-    }
-    jint mj = Environment->RegisterNatives(
-        j_class, gMethods19, sizeof(gMethods19) / sizeof(gMethods19[0]));
-    if (mj != JNI_OK) {
-      qDebug() << "register native method failed!";
-      return;
-    } else {
-      qDebug() << "RegisterNatives19 success!";
-    }
-  });
-  qDebug() << "++++++++++++++++++++++++";
-}
 
 void RegJni20(const char *myClassName) {
   QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {

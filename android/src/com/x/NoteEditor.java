@@ -355,8 +355,9 @@ public class NoteEditor
         }
 
         // 反序列化
-        public static AiChatRecord fromJson(JSONObject obj)
-            throws org.json.JSONException {
+        public static AiChatRecord fromJson(
+            JSONObject obj
+        ) throws org.json.JSONException {
             String q = obj.optString("q", "");
             String a = obj.optString("a", "");
             long t = obj.optLong("t", System.currentTimeMillis());
@@ -504,8 +505,6 @@ public class NoteEditor
     );
 
     //======================================
-
-    public static native void CallJavaNotify_16();
 
     public static native void PublicJavaCallCpp(String msg);
 
@@ -1128,7 +1127,7 @@ public class NoteEditor
         if (MyActivity.isEdit && isSaved) {
             MyActivity.isEdit = false;
             if (WebViewActivity.getInstance() != null) {
-                CallJavaNotify_16();
+                MyActivity.PublicJavaCallCpp("refresh_note_view");
             }
         }
 

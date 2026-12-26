@@ -163,10 +163,6 @@ public class MyActivity
     private MediaRecorder recorder;
     private MediaPlayer player;
 
-    public static native void CallJavaNotify_18();
-
-    public static native void CallJavaNotify_19();
-
     public static native void PublicJavaCallCpp(String msg);
 
     public static boolean isReadShareData = false;
@@ -245,7 +241,6 @@ public class MyActivity
                 Log.w("Knot", "屏幕亮了");
             } else if (SCREEN_OFF.equals(intent.getAction())) {
                 isScreenOff = true;
-                CallJavaNotify_18();
 
                 Log.w("Knot", "屏幕熄了");
             }
