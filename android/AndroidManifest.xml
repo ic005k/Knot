@@ -657,8 +657,7 @@
             android:exported="true"
             android:label="FilePicker"
             android:launchMode="standard"
-            android:screenOrientation="portrait"
-        >
+            android:screenOrientation="portrait">
         </activity>
 
         <activity

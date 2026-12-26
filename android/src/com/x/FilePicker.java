@@ -2,154 +2,229 @@ package com.x;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.Activity;
-import android.app.Application;
-import android.app.Application;
-import android.app.PendingIntent;
-import android.app.Service;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
 import android.content.BroadcastReceiver;
-import android.content.ContentResolver;
-import android.content.ContentUris;
-import android.content.ContentUris;
 import android.content.Context;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.DialogInterface;
-import android.content.Intent;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ActivityInfo;
 import android.database.Cursor;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.media.MediaScannerConnection;
-import android.net.Uri;
-import android.net.Uri;
-import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Bundle;
 import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Message;
-import android.provider.DocumentsContract;
-import android.provider.MediaStore;
 import android.text.Editable;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.text.method.ScrollingMovementMethod;
-import android.text.style.BackgroundColorSpan;
-import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.KeyEvent;
-import android.view.LayoutInflater;
-import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
-import android.widget.Button;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.TextView;
-import android.widget.TextView.OnEditorActionListener;
-import android.widget.Toast;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.core.content.ContextCompat;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.File;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.RandomAccessFile;
-import java.lang.CharSequence;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URISyntaxException;
-import java.sql.Time;
-import java.text.SimpleDateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Properties;
-import java.util.regex.*;
-import org.apache.http.entity.FileEntity;
 import org.ini4j.Wini;
 
 public class FilePicker
     extends AppCompatActivity
-    implements View.OnClickListener, Application.ActivityLifecycleCallbacks
+    implements View.OnClickListener
 {
 
-    private OnBackPressedCallback mBackCallback;
+    private boolean isZh;
 
     public static native void PublicJavaCallCpp(String type);
 
+    public static FilePicker MyFilepicker;
     public static Context MyContex;
-    private ContentResolver mContentResolver;
+
+    private OnBackPressedCallback mBackCallback;
     private List<String> files;
     private List<String> filesInfo;
-    private List<Fruit> fruitlist;
     private ListView m_ListView;
     private TextView lblResult;
-    private Button btnFind;
-    private ImageButton btn_clear;
     private EditText editFind;
-    public ProgressBar mProgressBar;
-    private String filePath;
-    public static FilePicker MyFilepicker;
-    private boolean isDark = false;
+    private ImageButton btn_clear;
+    private ProgressBar mProgressBar;
+    private boolean isDark;
+
+    private BroadcastReceiver mHomeKeyEvent = new BroadcastReceiver() {
+        final String SYSTEM_REASON = "reason";
+        final String SYSTEM_HOME_KEY = "homekey";
+        final String SYSTEM_HOME_KEY_LONG = "recentapps";
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(action)) {
+                String reason = intent.getStringExtra(SYSTEM_REASON);
+                if (TextUtils.equals(reason, SYSTEM_HOME_KEY)) {
+                    System.out.println("NoteEditor HOME键被按下...");
+                } else if (TextUtils.equals(reason, SYSTEM_HOME_KEY_LONG)) {
+                    System.out.println("NoteEditor 长按HOME键...");
+                }
+            }
+        }
+    };
+
+    // 数据实体
+    static class Fruit {
+
+        int iconRes;
+        String name;
+        String info;
+
+        Fruit(int iconRes, String name, String info) {
+            this.iconRes = iconRes;
+            this.name = name;
+            this.info = info;
+        }
+    }
+
+    // 纯代码 Adapter，绑定时强制设置颜色，不再两套布局文件
+    static class FruitAdapter extends ArrayAdapter<Fruit> {
+
+        private final boolean dark;
+
+        public FruitAdapter(Context ctx, List<Fruit> list, boolean dark) {
+            super(ctx, 0, list);
+            this.dark = dark;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            LinearLayout root = new LinearLayout(getContext());
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(24, 16, 24, 16);
+            if (dark) {
+                root.setBackgroundColor(Color.parseColor("#19232D"));
+            } else {
+                root.setBackgroundColor(Color.WHITE);
+            }
+
+            TextView tvName = new TextView(getContext());
+            tvName.setText(getItem(position).name);
+            tvName.setTextSize(16);
+            tvName.setTextColor(dark ? Color.WHITE : Color.BLACK);
+
+            TextView tvInfo = new TextView(getContext());
+            tvInfo.setText(getItem(position).info);
+            tvInfo.setTextSize(12);
+            tvInfo.setTextColor(dark ? 0xFFBBBBBB : 0xFF666666);
+
+            root.addView(tvName);
+            root.addView(tvInfo);
+            return root;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        MyContex = this;
+        MyFilepicker = this;
+        isDark = ImmersiveUtil.applyRealImmersive(this);
+        isZh = MyActivity.zh_cn;
 
-        // 注册返回拦截回调
-        mBackCallback = new OnBackPressedCallback(true /* enabled */) {
+        // 全局根布局
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutParams(
+            new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        );
+        if (isDark) {
+            root.setBackgroundColor(Color.parseColor("#19232D"));
+        } else {
+            root.setBackgroundColor(Color.WHITE);
+        }
+
+        // 顶部搜索栏
+        LinearLayout searchRow = new LinearLayout(this);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setPadding(16, 16, 16, 16);
+
+        editFind = new EditText(this);
+        editFind.setLayoutParams(
+            new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1
+            )
+        );
+        if (isDark) {
+            editFind.setTextColor(Color.WHITE);
+            editFind.setHintTextColor(0xFFAAAAAA);
+        } else {
+            editFind.setTextColor(Color.BLACK);
+            editFind.setHintTextColor(0xFF888888);
+        }
+        editFind.setHint(isZh ? "搜索…" : "Search…");
+
+        btn_clear = new ImageButton(this);
+        btn_clear.setImageResource(
+            android.R.drawable.ic_menu_close_clear_cancel
+        );
+        btn_clear.setOnClickListener(this);
+        btn_clear.setBackground(new ColorDrawable(Color.TRANSPARENT));
+
+        searchRow.addView(editFind);
+        searchRow.addView(btn_clear);
+        root.addView(searchRow);
+
+        // 计数标签
+        lblResult = new TextView(this);
+        lblResult.setPadding(16, 0, 16, 8);
+        lblResult.setTextColor(isDark ? Color.WHITE : Color.BLACK);
+        root.addView(lblResult);
+
+        // 进度条
+        mProgressBar = new ProgressBar(this);
+        mProgressBar.setVisibility(View.VISIBLE);
+        root.addView(mProgressBar);
+
+        // 列表
+        m_ListView = new ListView(this);
+        m_ListView.setLayoutParams(
+            new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1
+            )
+        );
+        if (isDark) {
+            m_ListView.setDivider(new ColorDrawable(0xFF333333));
+        } else {
+            m_ListView.setDivider(new ColorDrawable(0xFFDDDDDD));
+        }
+        m_ListView.setDividerHeight(1);
+        root.addView(m_ListView);
+
+        setContentView(root);
+        updateSystemBars(isDark);
+
+        // 返回回调
+        mBackCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 PublicJavaCallCpp("cancel_add_event_record");
@@ -158,34 +233,7 @@ public class FilePicker
         };
         getOnBackPressedDispatcher().addCallback(this, mBackCallback);
 
-        // ========== 隐藏标题栏 ==========
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().hide();
-        }
-
-        // 加载布局（必须先加载）
-        MyContex = FilePicker.this;
-        MyFilepicker = this;
-        mContentResolver = MyContex.getContentResolver();
-        isDark = ImmersiveUtil.applyRealImmersive(this);
-        if (isDark) {
-            setContentView(R.layout.myfilepicker_dark);
-        } else {
-            setContentView(R.layout.myfilepicker);
-        }
-
-        // ========================
-        btn_clear = findViewById(R.id.btn_clear);
-        btn_clear.setOnClickListener(this);
-        btnFind = findViewById(R.id.btnFind);
-        btnFind.setOnClickListener(this);
-        lblResult = findViewById(R.id.lblResult);
-        editFind = findViewById(R.id.editFind);
-        m_ListView = findViewById(R.id.listView);
-        mProgressBar = findViewById(R.id.progBar);
-        mProgressBar.setVisibility(View.VISIBLE);
-        btnFind.setVisibility(View.GONE);
-
+        // Home 广播
         IntentFilter filter = new IntentFilter(
             Intent.ACTION_CLOSE_SYSTEM_DIALOGS
         );
@@ -201,252 +249,12 @@ public class FilePicker
 
         initEditTextChangedListener();
         new MyAsyncTask().execute();
-        getApplication().registerActivityLifecycleCallbacks(this);
-    }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
     }
 
     @Override
     protected void onDestroy() {
-        System.out.println("FilePicker onDestroy...");
-
         unregisterReceiver(mHomeKeyEvent);
-        getApplication().unregisterActivityLifecycleCallbacks(this); // 注销回调
         super.onDestroy();
-    }
-
-    @Override
-    public void onActivityCreated(
-        Activity activity,
-        Bundle savedInstanceState
-    ) {}
-
-    @Override
-    public void onActivityStarted(Activity activity) {}
-
-    @Override
-    public void onActivityResumed(Activity activity) {}
-
-    @Override
-    public void onActivityPaused(Activity activity) {}
-
-    @Override
-    public void onActivityStopped(Activity activity) {
-        System.out.println("NoteEditor onActivityStopped...");
-    }
-
-    @Override
-    public void onActivitySaveInstanceState(
-        Activity activity,
-        Bundle outState
-    ) {}
-
-    @Override
-    public void onActivityDestroyed(Activity activity) {}
-
-    /**
-     * 获取所有文件
-     **/
-    public List<String> getFilesByType() {
-        files = new ArrayList<>();
-        filesInfo = new ArrayList<>();
-        // 扫描files文件库
-        Cursor c = null;
-        try {
-            String select =
-                "(" +
-                MediaStore.Files.FileColumns.DATA +
-                " LIKE '%.txt'" +
-                " or " +
-                MediaStore.Files.FileColumns.DATA +
-                " LIKE '%.epub'" +
-                " or " +
-                MediaStore.Files.FileColumns.DATA +
-                " LIKE '%.pdf'" +
-                " or " +
-                MediaStore.Files.FileColumns.DATA +
-                " LIKE '%.mobi'" +
-                ")";
-            c = mContentResolver.query(
-                MediaStore.Files.getContentUri("external"),
-                null,
-                select,
-                null,
-                null
-            );
-            int columnIndexOrThrow_ID = c.getColumnIndexOrThrow(
-                MediaStore.Files.FileColumns._ID
-            );
-            int columnIndexOrThrow_MIME_TYPE = c.getColumnIndexOrThrow(
-                MediaStore.Files.FileColumns.MIME_TYPE
-            );
-            int columnIndexOrThrow_DATA = c.getColumnIndexOrThrow(
-                MediaStore.Files.FileColumns.DATA
-            );
-            int columnIndexOrThrow_SIZE = c.getColumnIndexOrThrow(
-                MediaStore.Files.FileColumns.SIZE
-            );
-            // 更改时间
-            int columnIndexOrThrow_DATE_MODIFIED = c.getColumnIndexOrThrow(
-                MediaStore.Files.FileColumns.DATE_MODIFIED
-            );
-
-            int tempId = 0;
-            while (c.moveToNext()) {
-                String path = c.getString(columnIndexOrThrow_DATA);
-                String minType = c.getString(columnIndexOrThrow_MIME_TYPE);
-
-                int position_do = path.lastIndexOf(".");
-                if (position_do == -1) {
-                    continue;
-                }
-                int position_x = path.lastIndexOf(File.separator);
-                if (position_x == -1) {
-                    continue;
-                }
-                String displayName = path.substring(
-                    position_x + 1,
-                    path.length()
-                );
-                long size = c.getLong(columnIndexOrThrow_SIZE);
-                long modified_date = c.getLong(
-                    columnIndexOrThrow_DATE_MODIFIED
-                );
-                File file = new File(path);
-                String strFileSize = ShowLongFileSzie(size);
-                String time = new SimpleDateFormat(
-                    "yyyy-MM-dd HH:mm:ss"
-                ).format(new Date(file.lastModified()));
-                String fileInfo = time + "  " + strFileSize;
-
-                /*
-                 * FileEntity info = new FileEntity(file);
-                 * info.setName(displayName);
-                 * info.setPath(path);
-                 * info.setSize(ShowLongFileSzie(size));
-                 * info.setId((tempId++) + "");
-                 * info.setTime(time);
-                 * files.add(info);
-                 */
-
-                System.out.println(
-                    "FileManager" + " path:" + path + "  size:" + strFileSize
-                );
-
-                if (path.endsWith(".epub")) {
-                    files.add(path);
-                    filesInfo.add(fileInfo);
-                } else if (path.endsWith(".txt") && size > 0) {
-                    files.add(path);
-                    filesInfo.add(fileInfo);
-                } else if (path.endsWith(".pdf")) {
-                    files.add(path);
-                    filesInfo.add(fileInfo);
-                } else if (path.endsWith(".mobi")) {
-                    files.add(path);
-                    filesInfo.add(fileInfo);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (c != null) {
-                c.close();
-            }
-        }
-        System.out.println(files);
-        return files;
-    }
-
-    private BroadcastReceiver mHomeKeyEvent = new BroadcastReceiver() {
-        String SYSTEM_REASON = "reason";
-        String SYSTEM_HOME_KEY = "homekey";
-        String SYSTEM_HOME_KEY_LONG = "recentapps";
-
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            if (action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
-                String reason = intent.getStringExtra(SYSTEM_REASON);
-                if (TextUtils.equals(reason, SYSTEM_HOME_KEY)) {
-                    // 表示按了home键,程序直接进入到后台
-                    System.out.println("NoteEditor HOME键被按下...");
-                } else if (TextUtils.equals(reason, SYSTEM_HOME_KEY_LONG)) {
-                    // 表示长按home键,显示最近使用的程序
-                    System.out.println("NoteEditor 长按HOME键...");
-                }
-            }
-        }
-    };
-
-    public class MyAsyncTask extends AsyncTask<Void, Void, Void> {
-
-        @Override
-        protected Void doInBackground(Void... voids) {
-            // 在这里执行需要等待的操作
-            // 刷新媒体库
-            MediaScannerConnection.scanFile(
-                MyContex,
-                new String[] { "/storage/emulated/0/" },
-                new String[] {
-                    "text/plain",
-                    "application/epub+zip",
-                    "application/pdf",
-                    "application/mobi",
-                },
-                new MediaScannerConnection.OnScanCompletedListener() {
-                    public void onMediaScannerConnected() {}
-
-                    public void onScanCompleted(String path, Uri uri) {
-                        System.out.println("Scan done...");
-                    }
-                }
-            );
-            getFilesByType();
-
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(Void aVoid) {
-            // 在这里执行完成后的操作
-            addToListView(files, filesInfo);
-
-            editFind.requestFocus();
-            hideKeyBoard(MyFilepicker);
-        }
-    }
-
-    public String ShowLongFileSzie(Long length) {
-        if (length >= 1048576) {
-            return length / 1048576 + "MB";
-        } else if (length >= 1024) {
-            return length / 1024 + "KB";
-        } else if (length < 1024) {
-            return length + "B";
-        } else {
-            return "0KB";
-        }
-    }
-
-    public static void closeFilePickerView() {
-        if (MyFilepicker != null) MyFilepicker.finish();
-    }
-
-    @Override
-    public void onClick(View v) {
-        int id = v.getId();
-        if (id == R.id.btnFind) {
-            btnFind.setBackgroundColor(getResources().getColor(R.color.red));
-
-            btnFind.setBackgroundColor(getResources().getColor(R.color.normal));
-        } else if (id == R.id.btn_clear) {
-            editFind.setText("");
-            editFind.requestFocus();
-        }
     }
 
     private void initEditTextChangedListener() {
@@ -470,186 +278,200 @@ public class FilePicker
 
                 @Override
                 public void afterTextChanged(Editable editable) {
-                    if (files.size() == 0) return;
-
+                    if (files == null || files.isEmpty()) return;
+                    String keyword = editable.toString().toLowerCase();
                     List<String> findResult = new ArrayList<>();
-                    List<String> findResultInfo = new ArrayList<>();
-                    String strFind = editFind.getText().toString();
+                    List<String> findInfo = new ArrayList<>();
                     for (int i = 0; i < files.size(); i++) {
-                        String strItem = files.get(i);
-                        String strInfo = filesInfo.get(i);
-                        String a, b;
-                        a = strItem.toLowerCase();
-                        b = strFind.toLowerCase();
-                        if (a.contains(b)) {
-                            findResult.add(strItem);
-                            findResultInfo.add(strInfo);
+                        String path = files.get(i);
+                        String info = filesInfo.get(i);
+                        if (path.toLowerCase().contains(keyword)) {
+                            findResult.add(path);
+                            findInfo.add(info);
                         }
                     }
-
-                    addToListView(findResult, findResultInfo);
-
-                    if (strFind == "") {
-                        addToListView(files, filesInfo);
-                    }
+                    addToListView(findResult, findInfo);
                 }
             }
         );
     }
 
-    private void addToListView(List<String> files, List<String> filesInfo) {
-        fruitlist = new ArrayList<>();
-        for (int i = 0; i < files.size(); i++) {
-            String filePath = files.get(i);
-            String fileInfo = filesInfo.get(i);
-            String lowerPath = filePath.toLowerCase();
-            if (lowerPath.endsWith(".epub")) {
-                Fruit epubBook = new Fruit(R.drawable.epub, filePath, fileInfo);
-                fruitlist.add(epubBook);
-            }
+    private void getFilesByType() {
+        files = new ArrayList<>();
+        filesInfo = new ArrayList<>();
+        String[] exts = {
+            ".epub",
+            ".txt",
+            ".pdf",
+            ".mobi",
+            ".xps",
+            ".oxps",
+            ".fb2",
+            ".cbz",
+            ".cbt",
+        };
+        Cursor c = null;
+        try {
+            String sel =
+                "(" +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.epub') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.txt') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.pdf') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.mobi') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.xps') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.oxps') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.fb2') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.cbz') OR " +
+                "(" +
+                android.provider.MediaStore.Files.FileColumns.DATA +
+                " LIKE '%.cbt')" +
+                ")";
+            c = getContentResolver().query(
+                android.provider.MediaStore.Files.getContentUri("external"),
+                null,
+                sel,
+                null,
+                null
+            );
+            if (c == null) return;
 
-            if (lowerPath.endsWith(".txt")) {
-                Fruit txtBook = new Fruit(R.drawable.text, filePath, fileInfo);
-                fruitlist.add(txtBook);
-            }
+            int colData = c.getColumnIndexOrThrow(
+                android.provider.MediaStore.Files.FileColumns.DATA
+            );
+            int colSize = c.getColumnIndexOrThrow(
+                android.provider.MediaStore.Files.FileColumns.SIZE
+            );
+            int colMod = c.getColumnIndexOrThrow(
+                android.provider.MediaStore.Files.FileColumns.DATE_MODIFIED
+            );
 
-            if (lowerPath.endsWith(".pdf")) {
-                Fruit pdfBook = new Fruit(R.drawable.pdf, filePath, fileInfo);
-                fruitlist.add(pdfBook);
-            }
+            while (c.moveToNext()) {
+                String path = c.getString(colData);
+                long size = c.getLong(colSize);
+                long modTs = c.getLong(colMod);
+                if (path == null) continue;
+                if (path.endsWith(".txt") && size <= 0) continue;
 
-            if (lowerPath.endsWith(".mobi")) {
-                Fruit mobiBook = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(mobiBook);
+                String displayName = path.substring(
+                    path.lastIndexOf(File.separator) + 1
+                );
+                String sizeStr = ShowLongFileSzie(size);
+                String time = new SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm:ss"
+                ).format(new Date(modTs * 1000L));
+                String info = time + "  " + sizeStr;
+                files.add(path);
+                filesInfo.add(info);
             }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (c != null) c.close();
+        }
+    }
 
-            if (lowerPath.endsWith(".xps")) {
-                Fruit xpsBook = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(xpsBook);
-            }
+    public String ShowLongFileSzie(Long length) {
+        if (length >= 1048576) {
+            return length / 1048576 + "MB";
+        } else if (length >= 1024) {
+            return length / 1024 + "KB";
+        } else {
+            return length + "B";
+        }
+    }
 
-            if (lowerPath.endsWith(".oxps")) {
-                Fruit oxpsBook = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(oxpsBook);
-            }
-
-            if (lowerPath.endsWith(".fb2")) {
-                Fruit fb2Book = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(fb2Book);
-            }
-
-            if (lowerPath.endsWith(".cbz")) {
-                Fruit cbzBook = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(cbzBook);
-            }
-
-            if (lowerPath.endsWith(".cbt")) {
-                Fruit cbtBook = new Fruit(R.drawable.mobi, filePath, fileInfo);
-                fruitlist.add(cbtBook);
-            }
+    private void addToListView(List<String> fileList, List<String> infoList) {
+        List<Fruit> fruitList = new ArrayList<>();
+        for (int i = 0; i < fileList.size(); i++) {
+            String path = fileList.get(i);
+            String info = infoList.get(i);
+            int icon = R.drawable.text;
+            if (path.endsWith(".epub")) icon = R.drawable.epub;
+            else if (path.endsWith(".pdf")) icon = R.drawable.pdf;
+            else if (path.endsWith(".mobi")) icon = R.drawable.mobi;
+            else if (
+                path.endsWith(".xps") ||
+                path.endsWith(".oxps") ||
+                path.endsWith(".fb2") ||
+                path.endsWith(".cbz") ||
+                path.endsWith(".cbt")
+            ) icon = R.drawable.mobi;
+            fruitList.add(new Fruit(icon, path, info));
         }
 
-        FruitAdapter adapter;
-        if (isDark) adapter = new FruitAdapter(
-            MyContex,
-            R.layout.fruit_item_dark,
-            fruitlist
-        );
-        else adapter = new FruitAdapter(
-            MyContex,
-            R.layout.fruit_item,
-            fruitlist
-        );
+        FruitAdapter adapter = new FruitAdapter(this, fruitList, isDark);
         m_ListView.setAdapter(adapter);
+        m_ListView.setOnItemClickListener((parent, view, position, id) -> {
+            Fruit item = fruitList.get(position);
+            File f = new File(item.name);
+            if (f.exists()) {
+                File iniFile = new File(
+                    "/storage/emulated/0/.Knot/choice_book.ini"
+                );
+                try {
+                    if (!iniFile.exists()) iniFile.createNewFile();
+                    Wini ini = new Wini(iniFile);
+                    ini.put("book", "file", item.name);
+                    ini.put("book", "type", "filepicker");
+                    ini.store();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                Toast.makeText(
+                    this,
+                    item.name + "   Size:" + item.info,
+                    Toast.LENGTH_LONG
+                ).show();
+                MyActivity.mInstance.PublicJavaCallCpp("open_local_book_file");
+            }
+            finish();
+        });
+        if (isZh) {
+            lblResult.setText(String.format("共 %d 个", fileList.size()));
+        } else {
+            lblResult.setText(String.format("Total: %d", fileList.size()));
+        }
 
         mProgressBar.setVisibility(View.GONE);
-
-        // listview 的点击事件
-        m_ListView.setOnItemClickListener(
-            new AdapterView.OnItemClickListener() {
-                // @Override
-                public void onItemClick(
-                    AdapterView<?> adapterView,
-                    View view,
-                    int position,
-                    long id
-                ) {
-                    Fruit fruit = fruitlist.get(position);
-
-                    filePath = fruit.getName();
-                    String strFileSize = fruit.getPrice();
-
-                    File file_path = new File(filePath);
-                    if (file_path.exists()) {
-                        String filename =
-                            "/storage/emulated/0/.Knot/choice_book.ini";
-                        try {
-                            File file = new File(filename);
-                            if (!file.exists()) file.createNewFile();
-                            Wini ini = new Wini(file);
-                            ini.put("book", "file", filePath);
-                            ini.put("book", "type", "filepicker");
-                            ini.store();
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                        Toast.makeText(
-                            MyContex,
-                            filePath + "   Size:" + strFileSize,
-                            Toast.LENGTH_LONG
-                        ).show();
-
-                        MyActivity.mInstance.PublicJavaCallCpp(
-                            "open_local_book_file"
-                        );
-                    }
-
-                    FilePicker.this.finish();
-                }
-            }
-        );
-
-        lblResult.setText(String.valueOf(files.size()));
     }
 
-    /**
-     * 隐藏软键盘，要防止报空指针
-     */
-    public static void hideKeyBoard(Activity activity) {
-        // 拿到InputMethodManager
-        InputMethodManager imm = (InputMethodManager) activity.getSystemService(
-            Context.INPUT_METHOD_SERVICE
-        );
-        // 如果window上view获取焦点 && view不为空
-        if (imm.isActive() && activity.getCurrentFocus() != null) {
-            // 拿到view的token 不为空
-            if (activity.getCurrentFocus().getWindowToken() != null) {
-                // 表示软键盘窗口总是隐藏，除非开始时以SHOW_FORCED显示。
-                imm.hideSoftInputFromWindow(
-                    activity.getCurrentFocus().getWindowToken(),
-                    InputMethodManager.HIDE_NOT_ALWAYS
-                );
-            }
+    @Override
+    public void onClick(View v) {
+        if (v == btn_clear) {
+            editFind.setText("");
+            editFind.requestFocus();
         }
     }
 
-    // 统一状态栏 + 导航栏（和你所有界面完全一致）
-    private void updateSystemBars() {
+    private void updateSystemBars(boolean currentDark) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Window window = getWindow();
             window.addFlags(
                 WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
             );
-
-            if (MyActivity.isDark) {
-                // 暗黑模式
+            if (currentDark) {
                 window.setStatusBarColor(Color.parseColor("#19232D"));
                 window.setNavigationBarColor(Color.parseColor("#121212"));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     window.getDecorView().setSystemUiVisibility(0);
                 }
             } else {
-                // 浅色模式
                 window.setStatusBarColor(Color.parseColor("#F3F3F3"));
                 window.setNavigationBarColor(Color.parseColor("#FFFFFF"));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -660,6 +482,51 @@ public class FilePicker
                                 View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
                         );
                 }
+            }
+        }
+    }
+
+    class MyAsyncTask extends AsyncTask<Void, Void, Void> {
+
+        @Override
+        protected Void doInBackground(Void... voids) {
+            MediaScannerConnection.scanFile(
+                MyContex,
+                new String[] { "/storage/emulated/0/" },
+                new String[] {
+                    "text/plain",
+                    "application/epub+zip",
+                    "application/pdf",
+                    "application/mobi",
+                },
+                (path, uri) -> System.out.println("Scan done...")
+            );
+            getFilesByType();
+            return null;
+        }
+
+        @Override
+        protected void onPostExecute(Void aVoid) {
+            addToListView(files, filesInfo);
+            editFind.requestFocus();
+            hideKeyBoard(FilePicker.this);
+        }
+    }
+
+    public static void closeFilePickerView() {
+        if (MyFilepicker != null) MyFilepicker.finish();
+    }
+
+    public static void hideKeyBoard(Activity activity) {
+        InputMethodManager imm = (InputMethodManager) activity.getSystemService(
+            Context.INPUT_METHOD_SERVICE
+        );
+        if (imm.isActive() && activity.getCurrentFocus() != null) {
+            if (activity.getCurrentFocus().getWindowToken() != null) {
+                imm.hideSoftInputFromWindow(
+                    activity.getCurrentFocus().getWindowToken(),
+                    InputMethodManager.HIDE_NOT_ALWAYS
+                );
             }
         }
     }
