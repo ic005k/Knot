@@ -50,8 +50,6 @@ public class WebViewActivity extends AppCompatActivity {
     // 用于存储页面位置的SharedPreferences
     private SharedPreferences scrollPositionPrefs;
 
-    public static native void CallJavaNotify_17();
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -444,7 +442,6 @@ public class WebViewActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        CallJavaNotify_17();
 
         // 释放WebView，避免内存泄漏
         if (mWebView != null) {

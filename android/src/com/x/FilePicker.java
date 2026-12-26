@@ -167,14 +167,12 @@ public class FilePicker
         MyContex = FilePicker.this;
         MyFilepicker = this;
         mContentResolver = MyContex.getContentResolver();
-        isDark = MyActivity.isDark;
+        isDark = ImmersiveUtil.applyRealImmersive(this);
         if (isDark) {
             setContentView(R.layout.myfilepicker_dark);
         } else {
             setContentView(R.layout.myfilepicker);
         }
-
-        ImmersiveUtil.applyRealImmersive(this);
 
         // ========================
         btn_clear = findViewById(R.id.btn_clear);

@@ -163,8 +163,6 @@ public class MyActivity
     private MediaRecorder recorder;
     private MediaPlayer player;
 
-    public static native void CallJavaNotify_15();
-
     public static native void CallJavaNotify_18();
 
     public static native void CallJavaNotify_19();
@@ -468,7 +466,7 @@ public class MyActivity
             ) {
                 return super.onKeyDown(keyCode, event);
             } else {
-                CallJavaNotify_15();
+                PublicJavaCallCpp("android_back_key");
                 return true;
             }
         }
