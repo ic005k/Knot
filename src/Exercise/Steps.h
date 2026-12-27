@@ -21,7 +21,6 @@
 #include <iomanip>
 #include <iostream>
 
-#include "Speedometer.h"
 #include "src/Comm/GeoAddressResolver.h"
 #include "src/Exercise/CompassWidget.h"
 #include "src/Exercise/StepHillChart.h"
@@ -92,8 +91,6 @@ public:
   GeoAddressResolver *addressResolver = nullptr;
   QString m_lastAddress;
   bool isShowRoute = false;
-
-  Speedometer *m_speedometer;
 
   QString btnRoundStyle =
       "QToolButton {"
@@ -219,7 +216,6 @@ public:
   void initTodayInitSteps();
   void getHardStepSensor();
   void openStepsUI();
-  void setCurrentGpsSpeed(double speed, double maxSpeed);
 
   QString getFullDate();
 

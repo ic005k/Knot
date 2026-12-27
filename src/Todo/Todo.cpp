@@ -1398,7 +1398,8 @@ void Todo::openTodoUI() {
 
   init_Todo();
 
-  qInfo() << "listTodo=" << listTodo;
+  // qInfo() << "listTodo=" << listTodo;
+
   if (isAndroid) {
     m_Method->execJavaFunc("mInstance", "dismissAiLoadingDialog",
                            "MainEntrance");

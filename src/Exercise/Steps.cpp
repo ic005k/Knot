@@ -87,18 +87,6 @@ Steps::Steps(QWidget *parent) : QDialog(parent), ui(new Ui::Steps) {
     resetSteps = getAndroidSteps();
   }
 
-  // Speed
-  m_speedometer = new Speedometer(this);
-  ui->f_speed->setFixedHeight(120);
-  m_speedometer->setMaxSpeed(10.00); // 最高时速(km/h)
-  m_speedometer->setMinSpeed(0);     // 最低时速(km/h)
-  m_speedometer->setCurrentSpeed(0.0);
-  m_speedometer->setBackgroundColor(QColor(30, 30, 30)); // 背景色
-  ui->f_speed->layout()->setSpacing(0);
-  ui->f_speed->layout()->setContentsMargins(0, 0, 0, 0);
-  ui->f_speed->layout()->addWidget(m_speedometer);
-  ui->f_speed->hide();
-
   // Compass
   compass = new CompassWidget();
   ui->vboxCompass->addWidget(compass);
@@ -2175,11 +2163,6 @@ void Steps::sendMsg(int CurTableCount) {
       javaNotification.object<jstring>());
 
 #endif
-}
-
-void Steps::setCurrentGpsSpeed(double speed, double maxSpeed) {
-  m_speedometer->setCurrentSpeed(speed);
-  m_speedometer->setMaxSpeed(maxSpeed);
 }
 
 QString Steps::getCurrentYear() {

@@ -231,9 +231,6 @@ void MainWindow::init_Theme() {
 
     mw_one->ui->btnMenu->setIcon(QIcon(":/res/mainmenu.svg"));
 
-    m_Steps->m_speedometer->setBackgroundColor(QColor(0xF0, 0xF0, 0xF0));
-    m_Steps->m_speedometer->updateThemeColors();
-
   } else {
 
     mw_one->ui->btnReader->setIcon(QIcon(":/res/reader_l.svg"));
@@ -242,9 +239,6 @@ void MainWindow::init_Theme() {
     mw_one->ui->btnNotes->setIcon(QIcon(":/res/note_l.svg"));
 
     mw_one->ui->btnMenu->setIcon(QIcon(":/res/mainmenu_l.svg"));
-
-    m_Steps->m_speedometer->setBackgroundColor(QColor(0x32, 0x32, 0x32));
-    m_Steps->m_speedometer->updateThemeColors();
   }
 
   // Todo

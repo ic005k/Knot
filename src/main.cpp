@@ -118,12 +118,6 @@ int clearLockFiles(const QString &iniDir);
 // 【全平台统一兜底】永久持有CPU后端注册句柄，阻止所有编译器优化裁剪后端静态符号
 static ggml_backend_reg_t g_global_cpu_backend = nullptr;
 
-// 在全局作用域，强制让编译器认为这些符号被"使用"
-/*static volatile void* g_force_link_cpu_backend[] = {
-    (void*)&ggml_backend_cpu_reg,
-    (void*)&ggml_backend_cpu_init,
-};*/
-
 int init_main_ai();
 void setAppFont();
 void updateAllWidgets();
