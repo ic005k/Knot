@@ -338,6 +338,7 @@ void MainWindow::on_btnTestWebDav_clicked() {
 
 void MainWindow::btnHome_clicked() {
   if (isAndroid) {
+    m_Method->openMainEntranceWindow();
     m_Method->refreshMainEntranceCards();
   }
 
