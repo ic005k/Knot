@@ -123,7 +123,6 @@ public:
   void getReadList();
   void getBookList();
 
-  void backDir();
   static QString get_idref(QString str0);
   void setVPos(qreal pos);
 
@@ -137,7 +136,6 @@ public:
   void btnOpen_clicked();
 
   void setAni();
-  void loadQMLText(QString str);
 
   static bool copyDirectoryFiles(const QString &fromDir, const QString &toDir,
                                  bool coverFileIfExist);
@@ -158,7 +156,6 @@ public:
   void showBookmarkList();
 
   void ContinueReading();
-  QString getQMLText();
 
   void openMyPDF(QString uri);
   void closeMyPDF();
@@ -175,7 +172,6 @@ public:
 
   static QStringList readText(QByteArray data);
   QString getBookmarkTextFromQML();
-  void setQmlLandscape(bool isValue);
 
   void closeReader();
   void openReader();
@@ -196,11 +192,10 @@ public:
 
   void startSpeak();
   void stopSpeak();
-  void setTtsCurrentSentence(const QString &currentSentence);
+
   void setAutoStopPlayTime();
   void initTTS();
-  void showBookListWin();
-  void hideBookListWin();
+
   bool isBookListWinVisible();
   void openReadListWindow(QStringList list);
   void clearReaderRecords(const QString &c_name);
@@ -241,12 +236,8 @@ signals:
   void notesLoaded(const QVariantList &notes);
 
 public slots:
-  void openBookListItem();
 
   void showTextFun();
-
-  void goNextPage();
-  void goUpPage();
 
   void delReadNote(const QString &noteId);
 

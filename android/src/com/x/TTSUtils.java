@@ -541,9 +541,6 @@ public class TTSUtils implements AudioManager.OnAudioFocusChangeListener {
                     );
                 }
 
-                // ✅ 最后通知 C++ 层
-                MyService.CallJavaNotify_20("__TTS_PLAY_FINISHED__");
-
                 // ✅ 通知完成监听器（同步，不 post）
                 if (playCompleteListener != null) {
                     playCompleteListener.onPlayComplete();
@@ -564,9 +561,6 @@ public class TTSUtils implements AudioManager.OnAudioFocusChangeListener {
             if (sentenceProgressListener != null) {
                 sentenceProgressListener.onSentenceChanged(nextSegment);
             }
-
-            // 通知 C++ 层
-            MyService.CallJavaNotify_20(nextSegment);
 
             Log.d(
                 TAG,

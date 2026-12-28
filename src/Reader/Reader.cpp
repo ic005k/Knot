@@ -424,66 +424,6 @@ void Reader::setQMLText(QString txt1) {
   setAni();
 }
 
-void Reader::goUpPage() {
-  if (isSelText)
-    return;
-
-  isPageNext = false;
-
-  savePageVPos();
-
-  if (isText) {
-    QString txt1;
-    if (currentPage > 0) {
-      currentPage--;
-      txt1 = updateContent();
-    }
-
-    setQMLText(txt1);
-  }
-
-  if (isEpub) {
-    htmlIndex--;
-    if (htmlIndex < 0)
-      htmlIndex = 0;
-
-    currentHtmlFile = htmlFiles.at(htmlIndex);
-    setQMLHtml(currentHtmlFile, "", "");
-  }
-
-  setPageVPos();
-}
-
-void Reader::goNextPage() {
-  if (isSelText)
-    return;
-
-  isPageNext = true;
-
-  if (currentPage > 0 || htmlFiles.count() > 1)
-    savePageVPos();
-
-  if (isText) {
-    QString txt1;
-    if (currentPage < totalPages - 1) {
-      currentPage++;
-      txt1 = updateContent();
-    }
-
-    setQMLText(txt1);
-  }
-
-  if (isEpub) {
-    htmlIndex++;
-    if (htmlIndex == htmlFiles.count())
-      htmlIndex = htmlFiles.count() - 1;
-
-    currentHtmlFile = htmlFiles.at(htmlIndex);
-    setQMLHtml(currentHtmlFile, "", "");
-  }
-  setPageVPos();
-}
-
 QString Reader::updateContent() {
   int start = currentPage * baseLines;
   int end = qMin(start + baseLines, totallines);
@@ -1091,42 +1031,6 @@ void Reader::clearReaderRecords(const QString &c_name) {
 
   if (QFile::remove(file_ini))
     qInfo() << "阅读记录已清除：" << file_ini;
-}
-
-void Reader::openBookListItem() {
-  int index = 0; // m_Method->getCurrentIndexFromQV(qvBookList);
-
-  if (index < 0)
-    return;
-
-  QString str = bookList.at(index);
-  QStringList listBooks = str.split("|");
-  QString bookfile = listBooks.at(1);
-  QFileInfo fi(bookfile);
-
-  if (fi.suffix().contains("pdf") || fi.suffix().contains("mobi")) {
-    isPDF = true;
-  } else {
-    hideBookListWin();
-  }
-
-  startOpenFile(bookfile);
-}
-
-void Reader::backDir() {
-  if (!QFile(fileName).exists())
-    return;
-
-  setEpubPagePosition(mainDirIndex, "");
-  qDebug() << "mainDirIndex: " << mainDirIndex;
-  if (mainDirIndex == 0) {
-    goNextPage();
-    goUpPage();
-
-  } else {
-    goUpPage();
-    goNextPage();
-  }
 }
 
 QString Reader::getCoverPicFile(QString htmlFile) {
@@ -2036,7 +1940,7 @@ void Reader::closeReader() {
   if (isAndroid) {
     openReadListWindow(bookList);
   } else {
-    showBookListWin();
+
     getReadList();
   }
 }
@@ -2059,42 +1963,9 @@ void Reader::openReader() {
     openReadListWindow(bookList);
   } else {
     mw_one->ui->frameMain->hide();
-    showBookListWin();
-    getReadList();
-  }
-
-  return;
-
-  //////////////////////////////
-
-  if (!QFile::exists(fileName)) {
-    mw_one->ui->frameMain->hide();
-
-    showBookListWin();
 
     getReadList();
-    return;
   }
-
-  if (isPDF) {
-    if (isAndroid) {
-      mw_one->ui->frameMain->hide();
-
-      QTimer::singleShot(100, this, [this]() { openMyPDF(fileName); });
-
-      return;
-    }
-  }
-
-  if (!isOne) {
-    QTimer::singleShot(100, this, [this]() {
-      startOpenFile(fileName);
-      isOne = true;
-    });
-  }
-
-  mw_one->ui->frameMain->hide();
-  hideBookListWin();
 }
 
 double Reader::readTotalHours() {

@@ -8,8 +8,6 @@
 
 #ifdef Q_OS_ANDROID
 
-static void JavaNotify_20(JNIEnv *env, jclass clazz, jstring sentence);
-
 // AI Link Native方法声明（标准JNI静态方法参数）
 static void generateAiLinkMetadata(JNIEnv *env, jclass clazz,
                                    jstring noteFullText, jint cursorPos);
@@ -47,32 +45,6 @@ static void execDeskShortcut() {
         QTimer::singleShot(100, mw_one, []() { mw_one->execDeskShortcut(); });
       },
       Qt::QueuedConnection);
-}
-
-static void JavaNotify_20(JNIEnv *env, jclass clazz, jstring sentence) {
-  Q_UNUSED(clazz);
-
-  if (isPDF)
-    return;
-
-  // 👇 【安全第一步】先在当前JNI线程把字符串转好
-  if (!sentence) {
-    qDebug() << "JavaNotify_20: 空句子";
-    return;
-  }
-
-  const char *utf8 = env->GetStringUTFChars(sentence, nullptr);
-  QString currentSentence = QString::fromUtf8(utf8);
-  env->ReleaseStringUTFChars(sentence, utf8);
-
-  // 👇 【安全第二步】只把 QString 抛到主线程
-  QTimer::singleShot(100, mw_one, [=]() {
-    qDebug() << "TTS 朗读句子：" << currentSentence;
-
-    if (mw_one && m_Reader) {
-      m_Reader->setTtsCurrentSentence(currentSentence);
-    }
-  });
 }
 
 // ===================== AI Link 生成入口 =====================
@@ -1712,9 +1684,6 @@ static void PublicJavaCallCpp(JNIEnv *env, jclass clazz, jstring type) {
 
 //============== JNI 方法注册数组  ===========================
 
-static const JNINativeMethod gMethods20[] = {
-    {"CallJavaNotify_20", "(Ljava/lang/String;)V", (void *)JavaNotify_20}};
-
 static const JNINativeMethod gMethodsAiLink[] = {
     {"generateAiLinkMetadata", "(Ljava/lang/String;I)V",
      (void *)generateAiLinkMetadata}};
@@ -1730,14 +1699,6 @@ static const JNINativeMethod gMethodsPublicJavaCallCpp[] = {
     {"PublicJavaCallCpp", "(Ljava/lang/String;)V", (void *)PublicJavaCallCpp}};
 
 ///// 注册函数 //////////////////////////////////////////////////////////////
-
-void RegJni20(const char *myClassName) {
-  QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {
-    QJniEnvironment env;
-    jclass cls = env->FindClass(myClassName);
-    env->RegisterNatives(cls, gMethods20, 1);
-  });
-}
 
 void RegJniAiLink(const char *myClassName) {
   QNativeInterface::QAndroidApplication::runOnAndroidMainThread([=]() {
