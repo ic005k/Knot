@@ -118,8 +118,6 @@ void StepsOptions::init() {
 void StepsOptions::on_btnBack_clicked() {
   mw_one->clearWidgetFocus();
   if (isTextChange) {
-    m_Steps->saveSteps();
-    m_Steps->loadStepsToTable();
   }
 
   close();

@@ -702,7 +702,7 @@ public class MyService extends Service {
 
     private static Sensor countSensor;
     public static int isStepCounter = -1;
-    public static float stepCounts;
+    public static long stepCounts;
     private static SensorManager mSensorManager;
 
     // 仅新增context参数，其余逻辑不变
@@ -762,7 +762,7 @@ public class MyService extends Service {
         }
     }
 
-    public static float getSteps() {
+    public static long getSteps() {
         return stepCounts;
     }
 

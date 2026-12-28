@@ -28,6 +28,7 @@
 #include "src/Exercise/ui_StepsOptions.h"
 #include "src/MainWindow.h"
 
+class StepsTracker;
 class CustomChartView;
 
 #ifdef Q_OS_ANDROID
@@ -75,6 +76,8 @@ public:
   explicit Steps(QWidget *parent = nullptr);
   ~Steps();
   Ui::Steps *ui;
+
+  StepsTracker *m_stepsTracker = nullptr;
 
   QString strCurrentTemp, strCurrentWeatherIcon;
 
@@ -140,16 +143,11 @@ public:
 
   double dleInter = 5;
   double dleSlope = 5;
-  void saveSteps();
-  void loadStepsToTable();
+
   QJsonObject rootObj;
   QString lblStyleLight = "background-color: rgb(25, 239, 21);color:black";
 
   void addRecord(QString, qlonglong, QString);
-
-  qlonglong getCurrentSteps();
-
-  void setTableSteps(qlonglong steps);
 
   void setMaxMark();
 
@@ -213,7 +211,7 @@ public:
   void updateInfoText(QString strDistance, QString strSpeed);
   QString getCurrentDate();
   void updateHardSensorSteps();
-  void initTodayInitSteps();
+
   void getHardStepSensor();
   void openStepsUI();
 
@@ -266,6 +264,8 @@ public slots:
 
 private slots:
 
+  void onTodayStepsChanged(qint64 steps);
+
 private:
   int curCount;
   QStringList listSteps;
@@ -298,9 +298,7 @@ private:
 
   int isHardStepSensor = -1;
 
-  qlonglong initTodaySteps, resetSteps;
-
-  qlonglong CurrentSteps = 0;
+  qlonglong initTodaySteps;
 
   QDateTime startDT;
   QDateTime endDT;
@@ -370,8 +368,7 @@ private:
   qlonglong getAndroidSteps();
 
   void refreshTotalDistance();
-  qlonglong getTodaySteps();
-  qlonglong getOldSteps();
+
   QString getCurrentYear();
   QString getCurrentMonth();
 
@@ -419,6 +416,8 @@ private:
   bool startGPSFromService();
   void stopGPSFromService();
   void initUI();
+  void refreshStepTableForAndroid();
+  void refreshStepTableLocal();
 signals:
   void distanceChanged(double distance);
 

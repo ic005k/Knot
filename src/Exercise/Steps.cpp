@@ -1,6 +1,7 @@
 #include "Steps.h"
 #include "MainWindow.h"
 #include "StepsOptions.h"
+#include "StepsTracker.h"
 #include "defines.h"
 #include "ui_Steps.h"
 
@@ -76,6 +77,21 @@ Steps::Steps(QWidget *parent) : QDialog(parent), ui(new Ui::Steps) {
   if (!gpsdir.exists(gpspath))
     gpsdir.mkpath(gpspath);
 
+  // Steps Tracker
+  m_stepsTracker = new StepsTracker(this);
+  m_stepsTracker->init(iniDir);
+
+  connect(m_stepsTracker, &StepsTracker::todayStepsChanged, this,
+          &Steps::onTodayStepsChanged);
+  connect(m_stepsTracker, &StepsTracker::historyChanged, this, [this]() {
+    // 历史变化（跨天）时刷新列表
+    if (isAndroid) {
+      refreshStepTableForAndroid();
+    } else {
+      refreshStepTableLocal();
+    }
+  });
+
   // Steps Chart
   m_stepChart = new StepHillChart(this);
   m_stepChart->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
@@ -83,9 +99,6 @@ Steps::Steps(QWidget *parent) : QDialog(parent), ui(new Ui::Steps) {
   m_stepChart->setStepData(m_stepData);
 
   getHardStepSensor();
-  if (isHardStepSensor == 1) {
-    resetSteps = getAndroidSteps();
-  }
 
   // Compass
   compass = new CompassWidget();
@@ -300,101 +313,6 @@ void Steps::closeSteps() {
     m_Method->refreshMainEntranceCards();
 }
 
-void Steps::saveSteps() {
-  QString strLength = m_StepsOptions->ui->editStepLength->text().trimmed();
-  QString strThreshold =
-      m_StepsOptions->ui->editStepsThreshold->text().trimmed();
-
-  QJsonObject stepsObj = rootObj["Steps"].toObject();
-  stepsObj["Length"] = strLength;
-  stepsObj["Threshold"] = strThreshold;
-
-  // 将Steps节点加入根对象
-  rootObj["Steps"] = stepsObj;
-
-  QFuture<void> future = QtConcurrent::run([=]() {
-    // 写入JSON文件
-    QString jsonPath = iniDir + "steps.json";
-    // 读取现有JSON文件（如果存在）
-    QFile file(jsonPath);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-      QJsonDocument doc(rootObj);
-      file.write(doc.toJson(QJsonDocument::Indented)); // 格式化输出，便于阅读
-      file.close();
-      qDebug() << "JSON文件写入成功:" << jsonPath;
-    } else {
-      qDebug() << "JSON文件打开失败:" << file.errorString();
-    }
-  });
-
-  // 使用 QFutureWatcher 监控进度
-  QFutureWatcher<void> *watcher = new QFutureWatcher<void>(this);
-  connect(watcher, &QFutureWatcher<void>::finished, this, [=]() {
-    qDebug() << "Steps save completed.";
-
-    watcher->deleteLater();
-  });
-  watcher->setFuture(future);
-}
-
-void Steps::loadStepsToTable() {
-
-  clearAll();
-  m_stepData.clear();
-  ai_stepstext = "";
-
-  // 获取Steps对象（对应原INI的/Steps节点）
-  QJsonObject stepsObj = rootObj["Steps"].toObject();
-
-  // 读取记录总数（对应原/Steps/Count）
-  int count = stepsObj["Count"].toInt(0);
-  int start = 0;
-  if (count > maxCount)
-    start = 1;
-
-  // 获取Table数组（对应原/Steps/Table-i-*系列键）
-  QJsonArray tableArray = stepsObj["Table"].toArray();
-
-  // 循环加载记录
-  for (int i = start; i < count; i++) {
-    // 读取当前索引的记录（处理数组越界情况）
-    QString str0 = "";
-    qlonglong steps = 0;
-    QString str2 = "";
-
-    if (i >= 0 && i < tableArray.size()) {
-      QJsonArray rowArray = tableArray.at(i).toArray();
-      str0 = rowArray.size() > 0 ? rowArray[0].toString("") : "";
-      steps = rowArray.size() > 1 ? rowArray[1].toVariant().toLongLong(0) : 0;
-      str2 = rowArray.size() > 2 ? rowArray[2].toString("") : "";
-
-      m_stepData.push_back(steps);
-    }
-
-    // 处理公里数（若为空则计算）
-    if (str2.isEmpty()) {
-      double km =
-          m_StepsOptions->ui->editStepLength->text().trimmed().toDouble() *
-          steps / 100 / 1000;
-      str2 = QString("%1").arg(km, 0, 'f', 2);
-    }
-
-    // 添加记录（保持原过滤逻辑）
-    if (str0 != "" && steps >= 0 && !str2.isNull()) {
-      addRecord(str0, steps, str2);
-      ai_stepstext = ai_stepstext + "\n" + str0 + " " + QString::number(steps);
-    }
-  }
-
-  if (isAndroid) {
-    m_Method->execJavaFunc("mInstance", "setStepHillData", "SportActivity",
-                           m_stepData);
-    // qInfo() << "m_stepData=" << m_stepData;
-  } else {
-    m_stepChart->setStepData(m_stepData);
-  }
-}
-
 void Steps::openStepsUI() {
   int btnh = ui->rbCycling->height();
   auto btn0 = ui->btnAIExerciseSuggestions;
@@ -442,17 +360,6 @@ void Steps::addRecord(QString date, qlonglong steps, QString km) {
   appendSteps(date, steps, km);
 }
 
-qlonglong Steps::getCurrentSteps() {
-  int count = getCount();
-  if (count == 0)
-    return 0;
-
-  QString str = getDate(count - 1);
-  if (str == getCurrentDate())
-    return getSteps(count - 1);
-  return 0;
-}
-
 QString Steps::getCurrentDate() {
   QString c_date;
   c_date = QDate::currentDate().toString("yyyy-M-d");
@@ -469,168 +376,6 @@ QString Steps::getFullDate() {
     date = QDate::currentDate().toString("yyyy-M-d ddd");
 
   return date;
-}
-
-qlonglong Steps::getTodaySteps() {
-  QString jsonPath = iniDir + "steps.json";
-  QJsonObject rootObj;
-  QFile file(jsonPath);
-
-  // 读取JSON文件内容
-  if (file.exists() && file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    rootObj = QJsonDocument::fromJson(file.readAll()).object();
-    file.close();
-  }
-
-  // 获取Steps对象
-  QJsonObject stepsObj = rootObj["Steps"].toObject();
-
-  // 读取记录总数（对应原/Steps/Count）
-  int count = stepsObj["Count"].toInt(0);
-  QString date, c_date = getCurrentDate();
-
-  if (count > 0) {
-    // 获取Table数组
-    QJsonArray tableArray = stepsObj["Table"].toArray();
-    int lastIndex = count - 1;
-
-    // 检查索引有效性
-    if (lastIndex >= 0 && lastIndex < tableArray.size()) {
-      QJsonArray lastRow = tableArray.at(lastIndex).toArray();
-      // 读取最后一条记录的日期（对应原/Steps/Table-(count-1)-0）
-      date = lastRow.size() > 0 ? lastRow[0].toString("") : "";
-
-      // 处理日期（截取日期部分，去掉时间）
-      QString mdate = date.split(" ").at(0).trimmed();
-
-      if (mdate == c_date) {
-        // 返回最后一条记录的步数（对应原/Steps/Table-(count-1)-1）
-        return lastRow.size() > 1 ? lastRow[1].toVariant().toLongLong(0) : 0;
-      }
-    }
-  }
-
-  return 0;
-}
-
-void Steps::setTableSteps(qlonglong steps) {
-  QString jsonPath = iniDir + "steps.json";
-  QFile file(jsonPath);
-
-  // 读取JSON文件
-  if (file.exists() && file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    rootObj = QJsonDocument::fromJson(file.readAll()).object();
-    file.close();
-  }
-
-  // 读取Steps对象中的Count值（对应原INI的/Steps/Count），默认0
-  QJsonObject stepsObj = rootObj["Steps"].toObject(); // 获取Steps节点
-  int count = stepsObj["Count"].toInt(0);             // 读取Count，默认值0
-
-  // 读取步长和阈值（对应原/Steps/Length和/Steps/Threshold）
-  QString stepLength = stepsObj["Length"].toString("35");
-  stepsThreshold = stepsObj["Threshold"].toString("10000");
-
-  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
-  stepLength = Reg.value("GPS/StepsLength", 35).toString();
-  stepsThreshold = Reg.value("GPS/StepsThreshold", 10000).toString();
-
-  m_StepsOptions->ui->editStepLength->setText(stepLength);
-  m_StepsOptions->ui->editStepsThreshold->setText(stepsThreshold);
-
-  double km = m_StepsOptions->ui->editStepLength->text().trimmed().toDouble() *
-              steps / 100 / 1000;
-  QString strKM = QString("%1").arg(km, 0, 'f', 2);
-
-  QString date, c_date, full_date;
-  full_date = getFullDate();
-  c_date = getCurrentDate();
-  if (count > 0) {
-    // 从已获取的stepsObj中读取Table数组
-    QJsonArray tableArray = stepsObj["Table"].toArray();
-
-    // 读取倒数第一个Table元素的0索引值
-    int index = count - 1;
-    if (index >= 0 && index < tableArray.size()) {
-      QJsonValue tableItem = tableArray.at(index);
-      if (tableItem.isArray()) {
-        // 取数组第0个元素作为日期，默认空字符串
-        date = tableItem.toArray().at(0).toString("");
-      } else {
-        date = "";
-      }
-    } else {
-      date = "";
-    }
-
-    QString mdate = "";
-    if (!date.isEmpty()) { // 只有date非空时，才拆分日期
-      mdate = date.split(" ").at(0).trimmed();
-    }
-
-    // 表中已有今天的记录，则直接修改此记录
-    if (mdate == c_date) {
-      int index = count - 1;
-
-      if (index >= 0 && index < tableArray.size()) {
-        // 获取当前索引对应的数组项（[日期, 步数, 公里数]）
-        QJsonArray rowArray = tableArray.at(index).toArray();
-
-        // 更新数组中的三个值
-        rowArray[0] = date;          // 对应-0（日期）
-        rowArray[1] = (double)steps; // 对应-1（步数）
-        rowArray[2] = strKM;         // 对应-2（公里数）
-
-        // 将更新后的行放回数组
-        tableArray[index] = rowArray;
-
-        // 同步更新stepsObj中的Table数组
-        stepsObj["Table"] = tableArray;
-      }
-
-    } else { // 在当前表中增加新数据
-      count++;
-
-      if (count > maxCount) {
-        tableArray.removeAt(0);
-        count = maxCount;
-      }
-
-      // 新建一行数据
-      QJsonArray newRow;
-      newRow.append(full_date);
-      newRow.append(steps);
-      newRow.append(strKM);
-      tableArray.append(newRow); // 新增到数组
-
-      stepsObj["Table"] = tableArray;
-      stepsObj["Count"] = count;
-    }
-  } else {             // count==0
-    count = count + 1; // 从0变成1，代表要新增第一条记录
-    QJsonArray tableArray = stepsObj["Table"].toArray();
-
-    // 1. 创建第一条记录的数组（日期、步数、公里数）
-    QJsonArray newRow;
-    newRow.append(full_date);
-    newRow.append(steps);
-    newRow.append(strKM);
-
-    // 2. 用append新增到数组末尾（关键！空数组会变成size=1）
-    tableArray.append(newRow);
-
-    // 3. 同步更新stepsObj和count
-    stepsObj["Table"] = tableArray;
-    stepsObj["Count"] = count;
-  }
-
-  rootObj["Steps"] = stepsObj;
-
-  qDebug() << "Set steps table completed.";
-
-  saveSteps();
-
-  loadStepsToTable();
 }
 
 void Steps::setMaxMark() {
@@ -2038,103 +1783,65 @@ void Steps::appendToCSV(const QString &filePath, const QStringList &data) {
 }
 
 void Steps::updateHardSensorSteps() {
-  qDebug() << "Started updating the hardware sensor steps...";
-
-  strDate = m_Method->setCurrentDateValue();
-
-  initTodayInitSteps();
-
-  qlonglong steps = 0;
-  qlonglong ts = getAndroidSteps();
-  steps = ts - initTodaySteps;
-  if (steps < 0)
+  const qlonglong ts = getAndroidSteps();
+  if (ts <= 0)
     return;
-  if (steps > 100000000)
-    return;
-  CurrentSteps = ts - resetSteps;
 
-  setTableSteps(steps);
+  m_stepsTracker->onSensorSample(ts);
+
+  // 刷新展示（节流可由外部调用频率控制，或在这里加 QTimer::singleShot）
+  refreshStepTableForAndroid();
+}
+
+void Steps::refreshStepTableForAndroid() {
+  if (!isAndroid) {
+    refreshStepTableLocal();
+    return;
+  }
+
+  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+  double stepLen = Reg.value("GPS/StepsLength", 35).toDouble();
+  QString threshold = Reg.value("GPS/StepsThreshold", "10000").toString();
+  if (stepLen <= 0)
+    stepLen = 35;
+
+  // 填原有成员 m_stepData，类型和原 loadStepsToTable 一致
+  m_stepData.clear();
+  const auto all = m_stepsTracker->allRecords();
+  for (const auto &rec : all) {
+    m_stepData.push_back(rec.steps);
+  }
+
+  m_Method->execJavaFunc("mInstance", "setStepHillData", "SportActivity",
+                         m_stepData);
+
+  listSteps = m_stepsTracker->toAndroidList(stepLen, threshold, isZH_CN);
+}
+
+void Steps::refreshStepTableLocal() {
+  QSettings Reg(iniDir + "gpslist.ini", QSettings::IniFormat);
+  double stepLen = Reg.value("GPS/StepsLength", 35).toDouble();
+  QString threshold = Reg.value("GPS/StepsThreshold", "10000").toString();
+  if (stepLen <= 0)
+    stepLen = 35;
+
+  m_stepData.clear();
+  const auto all = m_stepsTracker->allRecords();
+  for (const auto &rec : all) {
+    m_stepData.push_back(rec.steps);
+  }
+
+  m_stepChart->setStepData(m_stepData);
+
+  listSteps = m_stepsTracker->toAndroidList(stepLen, threshold, isZH_CN);
 }
 
 qlonglong Steps::getAndroidSteps() {
   qlonglong a = 0;
 #ifdef Q_OS_ANDROID
-
-  a = QJniObject::callStaticMethod<float>("com.x/MyService", "getSteps", "()F");
-
+  a = QJniObject::callStaticMethod<jlong>("com.x/MyService", "getSteps", "()J");
 #endif
   return a;
-}
-
-void Steps::initTodayInitSteps() {
-  qlonglong a = getAndroidSteps();
-
-  QString jsonPath = iniDir + "initsteps.json";
-  QJsonObject jsonObj;
-  QFile file(jsonPath);
-  if (file.exists() && file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    QByteArray data = file.readAll();
-    file.close();
-
-    QJsonDocument doc = QJsonDocument::fromJson(data);
-    if (doc.isObject()) {
-      jsonObj = doc.object();
-    }
-  }
-
-  QString date = jsonObj["Date"].toString(""); // 第二个参数为默认值
-
-  // 获取当前日期（与原逻辑一致）
-  QString c_date = getCurrentDate();
-
-  if (date != c_date) {
-    // 更新JSON对象（基于已有的jsonObj）
-    jsonObj["Date"] = c_date;
-    jsonObj["InitValue"] = (double)a; // 处理长整数类型
-    jsonObj["oldSteps"] = 0;
-
-    // 写入文件（复用已定义的file对象）
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-      file.write(QJsonDocument(jsonObj).toJson(QJsonDocument::Indented));
-      file.close();
-    }
-
-    initTodaySteps = a;
-  } else {
-    //  从JSON中读取InitValue，默认值0，转换为qlonglong
-    initTodaySteps = jsonObj["InitValue"].toVariant().toLongLong(0);
-    if (initTodaySteps == 0)
-      initTodaySteps = a;
-
-    if (a - initTodaySteps <= 0) {
-      initTodaySteps = a - (double)getTodaySteps();
-
-      // 更新JSON键值
-      jsonObj["InitValue"] = (double)initTodaySteps; // 存储InitValue
-      jsonObj["oldSteps"] = (double)getTodaySteps(); // 存储oldSteps
-
-      // 写入文件（同步操作，对应Reg.sync()）
-      if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        file.write(QJsonDocument(jsonObj).toJson(QJsonDocument::Indented));
-        file.close();
-      }
-    }
-  }
-}
-
-qlonglong Steps::getOldSteps() {
-  QString jsonPath = iniDir + "initsteps.json";
-  QJsonObject rootObj;
-  QFile file(jsonPath);
-
-  // 读取JSON文件内容
-  if (file.exists() && file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    rootObj = QJsonDocument::fromJson(file.readAll()).object();
-    file.close();
-  }
-
-  // 读取"oldSteps"值（对应原INI的"oldSteps"键），默认0，转换为qlonglong
-  return rootObj["oldSteps"].toVariant().toLongLong(0);
 }
 
 void Steps::getHardStepSensor() {
@@ -3194,7 +2901,10 @@ void Steps::getRemarks(const QString &strGpsTime) {
 }
 
 void Steps::prepareDestroy() {
-  // 1. 定时器
+  // 1. Steps Tracker
+  if (m_stepsTracker) {
+    m_stepsTracker->flush(); // 强制落盘
+  }
 
   // 2. Geo 线程
   if (geoThread && geoThread->isRunning()) {
@@ -3258,15 +2968,13 @@ void Steps::on_btnList_clicked() {
 }
 
 void Steps::on_btnStepCount_clicked() {
-  if (isAndroid) {
-    getHardStepSensor();
-  }
-
-  listSteps.clear();
-
+  // 刷一次传感器数据
   updateHardSensorSteps();
 
-  m_Method->openActivity("openStepListActivity", listSteps);
+  if (isAndroid) {
+    // 直接传 listSteps
+    m_Method->openActivity("openStepListActivity", listSteps);
+  }
 }
 
 void Steps::on_chkPlayRunVoice_clicked(bool checked) {
@@ -3279,4 +2987,13 @@ void Steps::on_chkPlayRunVoice_clicked(bool checked) {
   }
 
   isChkPlayRunVoice = checked;
+}
+
+void Steps::onTodayStepsChanged(qint64 steps) {
+  Q_UNUSED(steps);
+  // 如果传感器回调频率很高，可在这里用 QTimer 做 1s 节流后再推 UI
+  // 简单做法：每次收到信号立即推送（通常 1~2Hz，够用）
+  // 注意：若 onSensorSample 由 JNI 线程触发，这里要用 QueuedConnection
+  //       Qt 默认信号槽跨线程就是 Queued，一般无需额外处理
+  refreshStepTableForAndroid();
 }
