@@ -1805,16 +1805,18 @@ void Steps::refreshStepTableForAndroid() {
   if (stepLen <= 0)
     stepLen = 35;
 
-  // 填原有成员 m_stepData，类型和原 loadStepsToTable 一致
+  // 山丘图：旧→新（反向遍历 allRecords）
   m_stepData.clear();
-  const auto all = m_stepsTracker->allRecords();
-  for (const auto &rec : all) {
-    m_stepData.push_back(rec.steps);
+  const auto all = m_stepsTracker->allRecords(); // 新→旧
+  m_stepData.reserve(all.size());
+  for (int i = all.size() - 1; i >= 0; --i) {
+    m_stepData.push_back(all.at(i).steps);
   }
 
   m_Method->execJavaFunc("mInstance", "setStepHillData", "SportActivity",
                          m_stepData);
 
+  // 列表：保持 新→旧（最新在最上面）
   listSteps = m_stepsTracker->toAndroidList(stepLen, threshold, isZH_CN);
 }
 
@@ -1827,12 +1829,12 @@ void Steps::refreshStepTableLocal() {
 
   m_stepData.clear();
   const auto all = m_stepsTracker->allRecords();
-  for (const auto &rec : all) {
-    m_stepData.push_back(rec.steps);
+  m_stepData.reserve(all.size());
+  for (int i = all.size() - 1; i >= 0; --i) {
+    m_stepData.push_back(all.at(i).steps);
   }
 
   m_stepChart->setStepData(m_stepData);
-
   listSteps = m_stepsTracker->toAndroidList(stepLen, threshold, isZH_CN);
 }
 
