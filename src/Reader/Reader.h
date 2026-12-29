@@ -107,14 +107,8 @@ public:
   qulonglong vpos;
 
   static QStringList readText(QString textFile);
-  void goBookReadPosition();
-  void setQMLText(QString);
 
-  void setQMLHtml(QString htmlFile, QString htmlBuffer, QString skipID);
-  void setFontSize(int fontSize);
   static void PlainTextEditToFile(QPlainTextEdit *txtEdit, QString fileName);
-  void savePageVPos();
-  void setPageVPos();
 
   void startOpenFile(QString openfile);
   static QString getUriRealPath(QString uripath);
@@ -124,54 +118,35 @@ public:
   void getBookList();
 
   static QString get_idref(QString str0);
-  void setVPos(qreal pos);
 
   static QString getCoverPicFile(QString htmlFile);
   qreal getVPos();
   void setReaderStyle();
   qreal getVHeight();
 
-  static QString processHtml(QString htmlFile, bool isWriteFile);
-
   void btnOpen_clicked();
-
-  void setAni();
 
   static bool copyDirectoryFiles(const QString &fromDir, const QString &toDir,
                                  bool coverFileIfExist);
 
   void clearAllReaderRecords();
-  void on_hSlider_sliderReleased(int position);
+
   void setHtmlSkip(QString htmlFile, QString skipID);
 
   void removeBookList(int idx);
   void readBookDone();
-  void setStatusBarHide();
-  void setStatusBarShow();
-  bool isStatusBarShow;
-
-  void closeSelText();
-
-  QStringList getCurrentBookmarkList();
-  void showBookmarkList();
 
   void ContinueReading();
 
   void openMyPDF(QString uri);
   void closeMyPDF();
-  void shareBook();
+
   bool eventFilterReader(QObject *watch, QEvent *evn);
   bool getDefaultOpen();
 
   void setDefaultOpen(QString value);
-  void setTextAreaCursorPos(int nCursorPos);
-
-  void showOrHideBookmark();
-
-  void initInfoShowFont();
 
   static QStringList readText(QByteArray data);
-  QString getBookmarkTextFromQML();
 
   void closeReader();
   void openReader();
@@ -187,8 +162,6 @@ public:
   void viewBookNote();
   void keepScreenOn();
   void cancelKeepScreenOn();
-  void resetTextSelection();
-  void setBookPagePressHold(bool value);
 
   void startSpeak();
   void stopSpeak();
@@ -196,7 +169,6 @@ public:
   void setAutoStopPlayTime();
   void initTTS();
 
-  bool isBookListWinVisible();
   void openReadListWindow(QStringList list);
   void clearReaderRecords(const QString &c_name);
 
@@ -213,18 +185,6 @@ public:
   void updateReadNote(const QString &noteId, const QString &searchContext,
                       const QString &keyword, const QString &noteContent);
 public slots:
-  void on_SetReaderFunVisible();
-
-  void setPageScroll0();
-  void setPageScroll1();
-  void setEpubPagePosition(int index, QString htmlFile);
-
-  void showCatalogue();
-  void initLink(QString htmlFile);
-  void selectText();
-  void openCataList(QString htmlFile);
-
-  void clickBookmarkList(int i);
 
 protected:
   bool eventFilter(QObject *obj, QEvent *evn) override;
@@ -244,10 +204,8 @@ public slots:
   void closeViewBookNote();
   void setShowNoteValue(bool value);
   void setNoteListCurrentIndexValue(int value);
-  void setEditText(const QString &txt, const QString &direction);
-  void setStartEnd(int start, int end);
+
 private slots:
-  void autoRun();
 
 private:
   int startNote, endNote;
@@ -263,18 +221,14 @@ private:
 
   static QString get_href(QString idref, QStringList opfList);
   static void proceImg();
-  void getLines();
+
   static QStringList ncx2html();
   QString getSkipText(QString htmlFile, QString skipID);
   QString strFind;
-  void gotoCataList(QString htmlFile);
+
   int currentCataIndex = 0;
 
   QString updateContent();
-
-  void handleDoubleClick(const QPointF &globalPos);
-
-  bool handleTouchPress(const QPointF &globalPos);
 
   static QString getNavFileInternalPath(const QByteArray &opfContent);
   static QList<TocItem> parseTocFromNavFile(const QByteArray &navContent);
@@ -286,8 +240,6 @@ private:
 
   bool isGetBookmarkText = false;
 
-  bool getLandscape();
-  bool getQmlReadyEnd();
   double readTotalHours();
   bool writeTotalHours(double value);
 

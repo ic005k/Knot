@@ -19,10 +19,5 @@ void Reader::closeMyPDF() {
   QJniObject activity = QNativeInterface::QAndroidApplication::context();
   activity.callMethod<void>("closeMyPDF", "()V");
 
-  return;
-
-  QJniObject::callStaticMethod<void>("com.xhh.pdfui/PDFActivity", "closeMyPDF",
-                                     "()V");
-
 #endif
 }

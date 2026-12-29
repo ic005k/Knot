@@ -109,8 +109,6 @@ void Reader::startOpenFile(QString openfile) {
     return;
 }
 
-void Reader::initInfoShowFont() {}
-
 void Reader::openFile(QString openfile) {
   qDebug() << "Starting to open files...";
 
@@ -406,24 +404,6 @@ void Reader::getBookList() {
   }
 }
 
-void Reader::setQMLText(QString txt1) {
-  QStringList list = txt1.split("\n");
-  QString str1 = "<html>\n<body>\n";
-  QString str2 = "</body>\n</html>";
-  QString qsShow;
-
-  for (int i = 0; i < list.count(); i++) {
-    qsShow = qsShow +
-             "<p style='line-height:35px; width:100% ; text-indent:40px; '>" +
-             list.at(i) + "</p>";
-  }
-
-  qsShow = str1 + qsShow + strEndFlag + str2;
-  currentTxt = qsShow;
-
-  setAni();
-}
-
 QString Reader::updateContent() {
   int start = currentPage * baseLines;
   int end = qMin(start + baseLines, totallines);
@@ -433,249 +413,6 @@ QString Reader::updateContent() {
   }
   return content;
 }
-
-void Reader::initLink(QString htmlFile) {
-  for (int i = 0; i < htmlFiles.count(); i++) {
-    QString str = htmlFiles.at(i);
-    QString str1 = htmlFile;
-    QStringList list = htmlFile.split("#");
-    if (list.count() == 2) {
-      str1 = list.at(0);
-      QStringList list2 = str1.split("/");
-      if (list2.count() > 0) {
-        str1 = list2.at(list2.count() - 1);
-      }
-    }
-
-    if (str.contains(str1)) {
-      setEpubPagePosition(i, str);
-      break;
-    }
-  }
-}
-
-void Reader::setEpubPagePosition(int index, QString htmlFile) {
-  savePageVPos();
-  htmlIndex = index;
-  currentHtmlFile = htmlFiles.at(index);
-
-  if (htmlFile.contains("#")) {
-    QStringList list = htmlFile.split("#");
-    QString html = list.at(0);
-    QString skipid = list.at(1);
-    QString strfile;
-    int count0 = 0;
-    for (int i = 0; i < htmlFiles.count(); i++) {
-      if (index + i < htmlFiles.count()) {
-        strfile = htmlFiles.at(index + i);
-        QString buffers = loadText(strfile);
-        if (buffers.contains(skipid)) {
-          html = strfile;
-          count0 = i;
-          qDebug() << "setEpubPagePosition: html=" << html
-                   << "count0=" << count0;
-          break;
-        }
-      }
-    }
-
-    htmlIndex = index + count0;
-
-    for (int i = 0; i < ncxList.count(); i++) {
-      QString str = ncxList.at(i);
-      QStringList l0 = str.split("===");
-      QString strfile = l0.at(1);
-      if (strfile.trimmed() == htmlFile) {
-        strFind = l0.at(0);
-        strFind = strFind.trimmed();
-        break;
-      }
-    }
-
-    setQMLHtml(html, "", skipid);
-
-  } else {
-    setQMLHtml(currentHtmlFile, "", "");
-    setPageVPos();
-  }
-}
-
-QString Reader::processHtml(QString htmlFile, bool isWriteFile) {
-  if (!isEpub || !reader->isOpen())
-    return "";
-
-  // 获取屏幕宽度（用于判断是否需要缩放）
-  int screenWidth = mw_one->width() - 60;
-  qDebug() << "屏幕宽度:" << screenWidth;
-
-  // 1. 读取原始HTML
-  QByteArray ba = reader->readFile(htmlFile);
-  QString strHtml = QString::fromUtf8(ba);
-
-  // 根目录处理
-  QString rootPath = strOpfPath;
-
-  // 2. 清理无效空格
-  strHtml.replace("　", " ");
-
-  // 3. 引入自定义CSS（仅保留必要样式，图片缩放已在内存中完成）
-  QString customCss = loadText(":/res/reader/main.css");
-  // 移除原有图片样式（已无需依赖）
-
-  static const QRegularExpression imgCssReg("img\\s*\\{[^}]*\\}");
-  customCss = customCss.replace(imgCssReg, "");
-
-  // 添加图片样式：确保缩放后图片左缩进为0
-  customCss +=
-      "img { margin-left: 0 !important; max-width: 100%; height: auto; }";
-  // 仅保留其他样式（段落、标题等）
-  strHtml.replace("</head>",
-                  QString("<style>%1</style></head>").arg(customCss));
-
-  // 4. 处理SVG中的image标签，替换为标准img标签
-  static const QRegularExpression svgImageReg(
-      "<image[^>]+>", QRegularExpression::DotMatchesEverythingOption);
-  int svgPos = 0;
-  QRegularExpressionMatch svgMatch;
-
-  // 先处理所有SVG中的image标签，替换为标准img标签
-  while ((svgPos = strHtml.indexOf(svgImageReg, svgPos, &svgMatch)) != -1) {
-    QString imageTag = svgMatch.captured(0);
-    QString imgTag = imageTag;
-
-    // 将SVG的image标签替换为标准img标签
-    imgTag.replace("<image", "<img");
-    // 处理xlink:href属性为src
-    imgTag.replace("xlink:href=", "src=");
-    // 移除SVG特定属性
-    static const QRegularExpression widthRegex("width=\"[^\"]+\"");
-    static const QRegularExpression heightRegex("height=\"[^\"]+\"");
-    static const QRegularExpression xRegex("x=\"[^\"]+\"");
-    static const QRegularExpression yRegex("y=\"[^\"]+\"");
-    imgTag.remove(widthRegex);
-    imgTag.remove(heightRegex);
-    imgTag.remove(xRegex);
-    imgTag.remove(yRegex);
-
-    // 替换原标签
-    strHtml.replace(svgPos, svgMatch.capturedLength(), imgTag);
-    svgPos += imgTag.length();
-  }
-
-  // 5. 处理所有img标签（包括刚从SVG转换过来的）
-  static const QRegularExpression imgReg(
-      "<img[^>]+>", QRegularExpression::DotMatchesEverythingOption);
-  int pos = 0;
-  QRegularExpressionMatch match;
-
-  while ((pos = strHtml.indexOf(imgReg, pos, &match)) != -1) {
-    QString imgTag = match.captured(0);
-    QString modifiedImg = imgTag;
-
-    // 提取图片路径
-    static const QRegularExpression srcReg("src=[\"']([^\"']+)[\"']");
-    QRegularExpressionMatch srcMatch = srcReg.match(modifiedImg);
-    if (srcMatch.hasMatch()) {
-      QString imgPathRel = srcMatch.captured(1);
-      QString cleanedPath = imgPathRel.replace("../", "");
-      QString imgPathAbs = rootPath + cleanedPath;
-      imgPathAbs = QDir::cleanPath(imgPathAbs);
-
-      // 读取图片原始数据
-      QByteArray imgData = reader->readFile(imgPathAbs);
-      if (imgData.isEmpty()) {
-        qWarning() << "图片数据为空:" << imgPathAbs;
-        pos += match.capturedLength();
-        continue;
-      }
-
-      // 6. 关键：内存中加载并缩放图片
-      QImage img;
-      bool isImgValid = img.loadFromData(imgData);
-      if (!isImgValid) {
-        qWarning() << "图片格式无效:" << imgPathAbs;
-        pos += match.capturedLength();
-        continue;
-      }
-
-      // 原始尺寸
-      int originalWidth = img.width();
-      int originalHeight = img.height();
-      qDebug() << "原始尺寸:" << originalWidth << "x" << originalHeight;
-
-      // 缩放逻辑：仅当图片宽 > 屏幕宽时缩放
-      QImage scaledImg = img;
-      bool isScaled = false;
-      if (originalWidth > screenWidth) {
-        // 按比例缩放到屏幕宽度
-        int scaledHeight = (originalHeight * screenWidth) / originalWidth;
-        scaledImg = img.scaled(screenWidth, scaledHeight, Qt::KeepAspectRatio,
-                               Qt::SmoothTransformation);
-        qDebug() << "缩放后尺寸:" << screenWidth << "x" << scaledHeight;
-        isScaled = true;
-      }
-
-      // 7. 缩放后的图片转换为字节数据（保持原格式）
-      QByteArray scaledData;
-      QBuffer buffer(&scaledData);
-      buffer.open(QIODevice::WriteOnly);
-      // 根据原图格式保存（JPEG/PNG等）
-      QString format = "PNG"; // 默认用PNG
-      if (imgPathAbs.endsWith(".jpg", Qt::CaseInsensitive) ||
-          imgPathAbs.endsWith(".jpeg", Qt::CaseInsensitive)) {
-        format = "JPEG";
-        // JPEG可设置质量（0-100）
-        scaledImg.save(&buffer, format.toUtf8().data(), 90); // 高质量
-      } else {
-        scaledImg.save(&buffer, format.toUtf8().data());
-      }
-      buffer.close();
-
-      // 8. 转换为Data URI
-      QString mimeType = format == "JPEG" ? "image/jpeg" : "image/png";
-      QString dataUri = QString("data:%1;base64,%2")
-                            .arg(mimeType, QString(scaledData.toBase64()));
-
-      // 9. 替换图片路径为缩放后的Data URI
-      modifiedImg.replace(srcReg, QString("src=\"%1\"").arg(dataUri));
-
-      // 确保图片没有左缩进，添加样式
-      if (isScaled) {
-        // 如果有style属性则添加，没有则创建
-        if (modifiedImg.contains("style=")) {
-          modifiedImg.replace("style=\"",
-                              "style=\"margin-left: 0 !important; ");
-        } else {
-          modifiedImg.insert(4, " style=\"margin-left: 0 !important;\"");
-        }
-      }
-
-      // 添加点击链接
-      modifiedImg = QString("<a href=\"%1\" class=\"custom-img-link\">%2</a>")
-                        .arg(dataUri, modifiedImg);
-    }
-
-    // 替换原标签
-    strHtml.replace(pos, match.capturedLength(), modifiedImg);
-    pos += modifiedImg.length();
-  }
-
-  // 10. 写入文件（如果需要）
-
-  if (isWriteFile) {
-    QFile file(privateDir + "ebook.html");
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-      file.write(strHtml.toUtf8());
-      file.close();
-    }
-  }
-
-  return strHtml;
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-void Reader::setAni() {}
 
 QStringList Reader::readText(QString textFile) {
   QStringList list, list1;
@@ -737,48 +474,6 @@ void Reader::closeEvent(QCloseEvent *event) { Q_UNUSED(event); }
 
 void Reader::paintEvent(QPaintEvent *event) { Q_UNUSED(event); }
 
-void Reader::goBookReadPosition() {
-  if (isOpen) {
-    QString file = iniDir + "bookini/" + currentBookName + ".ini";
-    if (!QFile::exists(file))
-      file = privateDir + "bookini/" + currentBookName + ".ini";
-
-    QSettings Reg(file, QSettings::IniFormat);
-
-    if (isText) {
-      currentPage = Reg.value("/Reader/currentPage", 0).toULongLong();
-      QString txt1 = updateContent();
-      setQMLText(txt1);
-    }
-
-    if (isEpub) {
-      htmlIndex = Reg.value("/Reader/htmlIndex", 0).toInt();
-
-      if (htmlIndex >= htmlFiles.count()) {
-        htmlIndex = 0;
-      }
-
-      currentHtmlFile = htmlFiles.at(htmlIndex);
-      setQMLHtml(currentHtmlFile, "", "");
-    }
-
-    setPageVPos();
-  }
-}
-
-void Reader::setFontSize(int fontSize) {
-  qreal pos1 = getVPos();
-  qreal h1 = getVHeight();
-
-  m_Method->Sleep(100);
-  qreal h2 = getVHeight();
-  qreal pos2 = pos1 * h2 / h1;
-  setVPos(pos2);
-  textPos = pos2;
-
-  readReadNote();
-}
-
 void Reader::PlainTextEditToFile(QPlainTextEdit *txtEdit, QString fileName) {
   QFile *file;
   file = new QFile;
@@ -792,64 +487,6 @@ void Reader::PlainTextEditToFile(QPlainTextEdit *txtEdit, QString fileName) {
   } else
     qDebug() << "Write failure!" << fileName;
 }
-
-bool Reader::getLandscape() {
-  QString file = iniDir + "bookini/" + currentBookName + ".ini";
-  if (!QFile::exists(file))
-    file = privateDir + "bookini/" + currentBookName + ".ini";
-
-  QSettings Reg(file, QSettings::IniFormat);
-
-  bool oldLandscape = isLandscape;
-  bool newLandscape = false;
-
-  QFileInfo fiHtml(currentHtmlFile);
-  if (isEpub) {
-    /*if (mw_one->ui->qwBookCata->isVisible()) {
-      textPos = Reg.value("/Reader/vpos  CataVPos", 0).toReal();
-      int index = Reg.value("/Reader/vpos  CataIndex", 0).toReal();
-      if (currentCataIndex > 0) index = currentCataIndex;
-      m_Method->setCurrentIndexFromQW(mw_one->ui->qwBookCata, index);
-    } else {
-      if (htmlIndex >= 0)
-        textPos = Reg.value("/Reader/vpos" + fiHtml.baseName(), 0).toReal();
-
-      QString key = "/Reader/vpos_" + fiHtml.baseName() + "_isLandscape";
-      bool exists = Reg.contains(key);
-      if (exists) {
-        newLandscape = Reg.value(key, false).toBool();
-      } else {
-        newLandscape = isLandscape;
-      }
-    }*/
-  }
-
-  if (isText) {
-    textPos = Reg.value("/Reader/vpos" + QString::number(currentPage), false)
-                  .toReal();
-
-    QString key =
-        "/Reader/vpos_" + QString::number(currentPage) + "_isLandscape";
-    bool exists = Reg.contains(key);
-    if (exists) {
-      newLandscape = Reg.value(key, false).toBool();
-    } else {
-      newLandscape = isLandscape;
-    }
-  }
-
-  if (oldLandscape != newLandscape) {
-    isLandscape = newLandscape;
-  }
-
-  return isLandscape;
-}
-
-void Reader::savePageVPos() {}
-
-void Reader::setPageVPos() {}
-
-void Reader::setVPos(qreal pos) {}
 
 qreal Reader::getVPos() { return 0; }
 
@@ -1096,42 +733,6 @@ bool Reader::copyDirectoryFiles(const QString &fromDir, const QString &toDir,
     }
   }
   return true;
-}
-
-void Reader::on_hSlider_sliderReleased(int position) {
-  int max = 0;
-  if (isText)
-    max = totalPages;
-  if (isEpub)
-    max = htmlFiles.count();
-  if (position >= max)
-    position = max;
-  sPos = position;
-  getLines();
-  setPageVPos();
-}
-
-void Reader::getLines() {
-  QString qsShow;
-
-  if (isText) {
-    QString txt1;
-    txt1 = updateContent();
-
-    qsShow = "<p style='line-height:32px; width:100% ; white-space: pre-wrap; "
-             "'>" +
-             txt1 + "</p>";
-    setQMLText(qsShow);
-  }
-
-  if (isEpub) {
-    htmlIndex = sPos - 1;
-    if (htmlIndex < 0)
-      htmlIndex = 0;
-
-    currentHtmlFile = htmlFiles.at(htmlIndex);
-    setQMLHtml(currentHtmlFile, "", "");
-  }
 }
 
 QString Reader::getNavFileInternalPath(const QByteArray &opfContent) {
@@ -1487,8 +1088,6 @@ void Reader::readBookDone() {
 #endif
   }
 
-  goBookReadPosition();
-
   saveReader("", false);
 
   mw_one->on_DelayCloseProgressBar();
@@ -1508,50 +1107,6 @@ void Reader::readBookDone() {
   qDebug() << "read book done...";
 }
 
-void Reader::setStatusBarHide() {
-#ifdef Q_OS_ANDROID
-
-  QJniObject m_activity = QNativeInterface::QAndroidApplication::context();
-  m_activity.callMethod<void>("setStatusBarHide", "()V");
-
-#endif
-  isStatusBarShow = false;
-}
-
-void Reader::setStatusBarShow() {
-#ifdef Q_OS_ANDROID
-
-  QJniObject m_activity = QNativeInterface::QAndroidApplication::context();
-  m_activity.callMethod<void>("setStatusBarShow", "()V");
-
-#endif
-  isStatusBarShow = true;
-}
-
-void Reader::selectText() {
-  if (!isSelText) {
-    isSelText = true;
-
-    if (isGetBookmarkText) {
-      closeSelText();
-      isGetBookmarkText = false;
-    }
-
-  } else {
-    closeSelText();
-  }
-}
-
-void Reader::closeSelText() {
-  if (isSelText) {
-    isSelText = false;
-  }
-}
-
-void Reader::setPageScroll0() {}
-
-void Reader::setPageScroll1() {}
-
 void Reader::ContinueReading() {
   while (!mw_one->ui->btnReader->isEnabled()) {
     QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
@@ -1561,27 +1116,9 @@ void Reader::ContinueReading() {
   m_Reader->openReader();
 }
 
-void Reader::shareBook() {
-  int index = 0; // m_Method->getCurrentIndexFromQV(qvBookList);
-
-  if (index < 0)
-    return;
-
-  QString str = bookList.at(index);
-  QStringList listBooks = str.split("|");
-  QString bookfile = listBooks.at(1);
-  if (QFile::exists(bookfile)) {
-    mw_one->m_ReceiveShare->shareImage(tr("Share to"), bookfile, "*/*");
-  }
-}
-
 bool Reader::eventFilterReader(QObject *watch, QEvent *evn) {
   return QWidget::eventFilter(watch, evn);
 }
-
-bool Reader::handleTouchPress(const QPointF &globalPos) { return true; }
-
-void Reader::handleDoubleClick(const QPointF &globalPos) {}
 
 bool Reader::getDefaultOpen() {
   QSettings Reg(privateDir + "choice_book.ini", QSettings::IniFormat);
@@ -1598,12 +1135,6 @@ void Reader::setDefaultOpen(QString value) {
 
   Reg.setValue("book/type", value);
 }
-
-void Reader::autoRun() {}
-
-void Reader::setTextAreaCursorPos(int nCursorPos) {}
-
-void Reader::on_SetReaderFunVisible() {}
 
 ///////////////////////////////////////////////////////////////////////////////////
 // TextChunkModel
@@ -1935,7 +1466,6 @@ void Reader::closeReader() {
   qDebug() << "getReadTotalTime=" << time;
 
   saveReader("", false);
-  savePageVPos();
 
   if (isAndroid) {
     openReadListWindow(bookList);
@@ -2043,17 +1573,6 @@ void Reader::cancelKeepScreenOn() {
   }
 
 #endif
-}
-
-void Reader::resetTextSelection() {}
-
-void Reader::setBookPagePressHold(bool value) {}
-
-void Reader::setEditText(const QString &txt, const QString &direction) {}
-
-void Reader::setStartEnd(int start, int end) {
-  startNote = start;
-  endNote = end;
 }
 
 QString Reader::sanitizeFileName(const QString &name) {
