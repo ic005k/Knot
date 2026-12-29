@@ -50,6 +50,8 @@ public:
   QStringList toAndroidList(double stepLengthCm, const QString &threshold,
                             bool chineseLocale) const;
 
+  QString toAiText(bool chineseLocale) const;
+
 signals:
   void todayStepsChanged(qint64 steps);
   void historyChanged();

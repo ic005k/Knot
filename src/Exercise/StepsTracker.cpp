@@ -325,3 +325,15 @@ QStringList StepsTracker::toAndroidList(double stepLengthCm,
   }
   return list;
 }
+
+QString StepsTracker::toAiText(bool chineseLocale) const {
+  QString text;
+  const auto all = allRecords(); // 新→旧
+  // 反向遍历 → 旧→新，和原 Table 顺序一致
+  for (int i = all.size() - 1; i >= 0; --i) {
+    const DayRecord &d = all.at(i);
+    text += "\n" + formatDateForDisplay(d.date, chineseLocale) + " " +
+            QString::number(d.steps);
+  }
+  return text;
+}

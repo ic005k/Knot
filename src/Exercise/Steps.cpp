@@ -2999,3 +2999,7 @@ void Steps::onTodayStepsChanged(qint64 steps) {
   //       Qt 默认信号槽跨线程就是 Queued，一般无需额外处理
   refreshStepTableForAndroid();
 }
+
+QString Steps::aiStepsText() const {
+  return m_stepsTracker ? m_stepsTracker->toAiText(isZH_CN) : QString();
+}

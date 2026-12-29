@@ -179,7 +179,7 @@ Mandatory rules that must be fully followed without omission:
 }
 
 void MainWindow::btnAISteps_clicked() {
-  QString text = m_Steps->ai_stepstext;
+  QString text = m_Steps->aiStepsText();
   QString trimText = text.trimmed();
   if (trimText.isEmpty()) {
     return;

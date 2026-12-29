@@ -79,13 +79,14 @@ public:
 
   StepsTracker *m_stepsTracker = nullptr;
 
+  QString aiStepsText() const; // 转发给 tracker
+
   QString strCurrentTemp, strCurrentWeatherIcon;
 
   QString ai_latlon_text = "";
 
   QDialog *m_remarksDialog = nullptr;
 
-  QString ai_stepstext = "";
   bool isAiSteps = false;
   bool isAiSport = false;
 
