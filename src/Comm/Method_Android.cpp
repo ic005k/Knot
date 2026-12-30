@@ -230,7 +230,7 @@ void Method::refreshMainDate() {
                               jStr.object());
   }
 
-  qInfo() << "MainData=" << list1;
+  // qInfo() << "MainDate=" << list1;
 
 #endif
 }
@@ -256,7 +256,7 @@ void Method::refreshMainDateDetail() {
                               "(Ljava/util/ArrayList;)V", jArrayList.object());
   }
 
-  qInfo() << "MainDataDetail=" << list1;
+  // qInfo() << "MainDataDetail=" << list1;
 
 #endif
 }
@@ -291,7 +291,7 @@ void Method::openActivity(QString callJavaName, QStringList list) {
   activity.callMethod<void>(callJavaName.toUtf8().constData(),
                             "(Ljava/util/ArrayList;)V", jArrayList.object());
 
-  qInfo() << callJavaName << "=" << list;
+  // qInfo() << callJavaName << "=" << list;
 #endif
 }
 
@@ -317,7 +317,7 @@ void Method::refreshJavaData(QString callJavaName, QString className,
                               "(Ljava/util/ArrayList;)V", jArrayList.object());
   }
 
-  qInfo() << callJavaName << "=" << list;
+  // qInfo() << callJavaName << "=" << list;
 
 #endif
 }
@@ -345,7 +345,7 @@ void Method::refreshJavaData(QString mInstance, QString callJavaName,
                               "(Ljava/util/ArrayList;)V", jArrayList.object());
   }
 
-  qInfo() << callJavaName << "=" << list;
+  // qInfo() << callJavaName << "=" << list;
 
 #endif
 }
