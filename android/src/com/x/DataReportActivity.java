@@ -234,7 +234,8 @@ public class DataReportActivity extends AppCompatActivity {
     private void showYearPicker() {
         Calendar cal = Calendar.getInstance();
         int curYear = cal.get(Calendar.YEAR);
-        int minY = curYear - 15;
+        final int MIN_YEAR = 2022;
+        int minY = MIN_YEAR;
         int maxY = curYear;
 
         LinearLayout container = new LinearLayout(this);
@@ -244,7 +245,8 @@ public class DataReportActivity extends AppCompatActivity {
         NumberPicker np = new NumberPicker(this);
         np.setMinValue(minY);
         np.setMaxValue(maxY);
-        np.setValue(curYear);
+        // 如果当前年份比下限还小，就选中下限
+        np.setValue(Math.max(curYear, MIN_YEAR));
         np.setWrapSelectorWheel(false);
         container.addView(np);
 
@@ -263,7 +265,8 @@ public class DataReportActivity extends AppCompatActivity {
         Calendar cal = Calendar.getInstance();
         int curY = cal.get(Calendar.YEAR);
         int curM = cal.get(Calendar.MONTH) + 1;
-        int minY = curY - 2;
+        final int MIN_YEAR = 2022;
+        int minY = MIN_YEAR;
         int maxY = curY;
 
         LinearLayout container = new LinearLayout(this);
@@ -274,7 +277,7 @@ public class DataReportActivity extends AppCompatActivity {
         NumberPicker npY = new NumberPicker(this);
         npY.setMinValue(minY);
         npY.setMaxValue(maxY);
-        npY.setValue(curY);
+        npY.setValue(Math.max(curY, MIN_YEAR));
         npY.setWrapSelectorWheel(false);
         LinearLayout.LayoutParams lpY = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -305,15 +308,13 @@ public class DataReportActivity extends AppCompatActivity {
         b.show();
     }
 
-    /**
-     * 区间选择：起始年/月/日，结束年/月/日，全部NumberPicker滚轮
-     */
     private void showDateRangePicker() {
         Calendar cal = Calendar.getInstance();
         int curY = cal.get(Calendar.YEAR);
         int curM = cal.get(Calendar.MONTH) + 1;
         int curD = cal.get(Calendar.DAY_OF_MONTH);
-        int minY = curY - 10;
+        final int MIN_YEAR = 2022;
+        int minY = MIN_YEAR;
 
         LinearLayout rootLl = new LinearLayout(this);
         rootLl.setOrientation(LinearLayout.VERTICAL);
@@ -333,7 +334,7 @@ public class DataReportActivity extends AppCompatActivity {
         NumberPicker npSYear = new NumberPicker(this);
         npSYear.setMinValue(minY);
         npSYear.setMaxValue(curY);
-        npSYear.setValue(curY);
+        npSYear.setValue(Math.max(curY, MIN_YEAR));
         npSYear.setWrapSelectorWheel(false);
 
         NumberPicker npSMonth = new NumberPicker(this);
@@ -364,7 +365,7 @@ public class DataReportActivity extends AppCompatActivity {
         NumberPicker npEYear = new NumberPicker(this);
         npEYear.setMinValue(minY);
         npEYear.setMaxValue(curY);
-        npEYear.setValue(curY);
+        npEYear.setValue(Math.max(curY, MIN_YEAR));
         npEYear.setWrapSelectorWheel(false);
 
         NumberPicker npEMonth = new NumberPicker(this);
